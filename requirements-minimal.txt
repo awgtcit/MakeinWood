@@ -1,0 +1,41 @@
+# Minimal requirements for Python 3.14 compatibility
+# Use this if full requirements.txt fails
+
+# Core Framework
+Flask==3.0.0
+Werkzeug==3.0.1
+
+# Database
+pyodbc==5.1.0
+
+# Authentication
+PyJWT==2.8.0
+bcrypt==4.1.2
+
+# Validation
+marshmallow==3.20.2
+
+# AI / LLM
+openai==1.12.0
+
+# HTTP Client
+requests==2.31.0
+
+# Rate Limiting
+flask-limiter==3.5.0
+
+# CORS
+flask-cors==4.0.0
+
+# Environment
+python-dotenv==1.0.1
+
+# Observability
+structlog==24.1.0
+
+# Payment SDKs
+stripe==7.12.0
+razorpay==1.4.1
+
+# Note: This skips image processing dependencies (Pillow, scikit-learn, numpy, colormath)
+# The theme engine color extraction feature will be disabled, but core app works fine

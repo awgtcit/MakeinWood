@@ -1,0 +1,69 @@
+{% extends "admin/base_admin.html" %}
+{% set admin_page = 'cms' %}
+
+{% block title %}Pages & Banners — MakeinWood Admin{% endblock %}
+
+{% block admin_content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;">
+    <div>
+        <h1>📝 Pages & Banners</h1>
+        <p style="color:#888;">Manage CMS pages, banners, and FAQs.</p>
+    </div>
+    <button class="btn-admin btn-admin-primary" onclick="openPageForm()">+ New Page</button>
+</div>
+
+<div style="display:flex;gap:1rem;margin-bottom:1.5rem;">
+    <button class="btn-admin btn-admin-primary cms-tab active" onclick="showCmsTab('pages')">Pages</button>
+    <button class="btn-admin cms-tab" onclick="showCmsTab('banners')">Banners</button>
+    <button class="btn-admin cms-tab" onclick="showCmsTab('faqs')">FAQs</button>
+</div>
+
+<div id="tab-pages">
+    <table style="width:100%;border-collapse:collapse;">
+        <thead><tr><th style="text-align:left;padding:.75rem;">Title</th><th>Slug</th><th>Status</th><th>Updated</th><th>Actions</th></tr></thead>
+        <tbody id="pages-body"><tr><td colspan="5" style="text-align:center;padding:2rem;color:#888;">Loading...</td></tr></tbody>
+    </table>
+</div>
+
+<div id="tab-banners" style="display:none;">
+    <p style="padding:2rem;text-align:center;color:#888;">Banner management coming soon.</p>
+</div>
+
+<div id="tab-faqs" style="display:none;">
+    <p style="padding:2rem;text-align:center;color:#888;">FAQ management coming soon.</p>
+</div>
+{% endblock %}
+
+{% block admin_js %}
+<script>
+const token=localStorage.getItem('miw_token');
+const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+
+function showCmsTab(tab){
+    document.querySelectorAll('.cms-tab').forEach(b=>b.classList.remove('active'));
+    event.target.classList.add('active');
+    ['pages','banners','faqs'].forEach(t=>document.getElementById('tab-'+t).style.display=t===tab?'block':'none');
+}
+
+function openPageForm(){ alert('Page editor coming soon.'); }
+
+document.addEventListener('DOMContentLoaded', async ()=>{
+    try {
+        const r = await fetch('/api/v1/admin/cms/pages', {headers});
+        const d = await r.json();
+        const body = document.getElementById('pages-body');
+        if(d.data && d.data.length){
+            body.innerHTML = d.data.map(p=>`<tr>
+                <td style="padding:.75rem;"><strong>${p.title}</strong></td>
+                <td style="padding:.75rem;">${p.slug}</td>
+                <td style="padding:.75rem;"><span class="badge badge-${p.status}">${p.status}</span></td>
+                <td style="padding:.75rem;">${new Date(p.updated_at).toLocaleDateString()}</td>
+                <td style="padding:.75rem;"><button class="btn-admin" onclick="openPageForm()">Edit</button></td>
+            </tr>`).join('');
+        } else {
+            body.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;color:#888;">No pages yet.</td></tr>';
+        }
+    } catch(e) { console.log('CMS not available.'); }
+});
+</script>
+{% endblock %}

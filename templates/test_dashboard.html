@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MakeinWood - Live Testing Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            height: 100vh;
+            background: #1a1a1a;
+            color: #fff;
+            overflow: hidden;
+        }
+        
+        .sidebar {
+            background: linear-gradient(180deg, #2d2d2d 0%, #252525 100%);
+            padding: 20px;
+            overflow-y: auto;
+            border-right: 1px solid #404040;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.3);
+        }
+        
+        .sidebar h2 {
+            font-size: 20px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .page-list {
+            list-style: none;
+        }
+        
+        .page-item {
+            padding: 14px 18px;
+            margin: 8px 0;
+            background: #3d3d3d;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            border: 2px solid transparent;
+        }
+        
+        .page-item:hover {
+            background: #4d4d4d;
+            transform: translateX(4px);
+            border-color: #555;
+        }
+        
+        .page-item.active {
+            background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%);
+            border-color: #0077dd;
+            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.4);
+        }
+        
+        .page-item .emoji {
+            font-size: 18px;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-rows: 70px 1fr;
+        }
+        
+        .toolbar {
+            background: linear-gradient(180deg, #2d2d2d 0%, #252525 100%);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid #404040;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        .toolbar h1 {
+            font-size: 18px;
+            font-weight: 600;
+            flex: 1;
+        }
+        
+        .btn {
+            padding: 10px 18px;
+            background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .btn:hover {
+            background: linear-gradient(135deg, #0077dd 0%, #0066cc 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #555 0%, #444 100%);
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #666 0%, #555 100%);
+            box-shadow: 0 4px 12px rgba(85, 85, 85, 0.4);
+        }
+        
+        .viewer {
+            display: grid;
+            grid-template-columns: 1fr 450px;
+            gap: 0;
+            height: 100%;
+        }
+        
+        .preview-pane {
+            background: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .preview-pane iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(26, 26, 26, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .loading-overlay.active {
+            display: flex;
+        }
+        
+        .spinner {
+            border: 4px solid #333;
+            border-top: 4px solid #0066cc;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .inspector-pane {
+            background: #2d2d2d;
+            padding: 24px;
+            overflow-y: auto;
+            border-left: 1px solid #404040;
+        }
+        
+        .inspector-section {
+            margin-bottom: 28px;
+        }
+        
+        .inspector-section h3 {
+            font-size: 13px;
+            text-transform: uppercase;
+            color: #999;
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+        
+        .suggestion {
+            background: #3d3d3d;
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border-left: 4px solid #ffc107;
+            transition: all 0.2s ease;
+        }
+        
+        .suggestion:hover {
+            background: #454545;
+            transform: translateX(4px);
+        }
+        
+        .suggestion.high { border-color: #f44336; }
+        .suggestion.medium { border-color: #ff9800; }
+        .suggestion.low { border-color: #4caf50; }
+        .suggestion.success { border-color: #00bcd4; }
+        
+        .suggestion strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+        
+        .suggestion p {
+            font-size: 12px;
+            color: #ccc;
+            line-height: 1.6;
+        }
+        
+        .code-block {
+            background: #1a1a1a;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-family: 'Courier New', 'Consolas', monospace;
+            font-size: 11px;
+            margin-top: 8px;
+            overflow-x: auto;
+            color: #4caf50;
+            border: 1px solid #333;
+        }
+        
+        .refresh-indicator {
+            padding: 6px 14px;
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .refresh-indicator::before {
+            content: '●';
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: #3d3d3d;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-card .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #0066cc;
+            display: block;
+        }
+        
+        .stat-card .label {
+            font-size: 11px;
+            color: #999;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+        
+        .quick-action {
+            width: 100%;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%);
+            justify-content: center;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #555;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #666;
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <h2>📄 Pages</h2>
+        <ul class="page-list" id="pageList">
+            <li class="page-item active" data-url="/" data-name="Homepage">
+                <span class="emoji">🏠</span> <span>Home</span>
+            </li>
+            <li class="page-item" data-url="/shop" data-name="Shop">
+                <span class="emoji">🛍️</span> <span>Shop</span>
+            </li>
+            <li class="page-item" data-url="/services" data-name="Services">
+                <span class="emoji">⚙️</span> <span>Services</span>
+            </li>
+            <li class="page-item" data-url="/about" data-name="About">
+                <span class="emoji">ℹ️</span> <span>About</span>
+            </li>
+            <li class="page-item" data-url="/contact" data-name="Contact">
+                <span class="emoji">📧</span> <span>Contact</span>
+            </li>
+            <li class="page-item" data-url="/login" data-name="Login">
+                <span class="emoji">🔐</span> <span>Login</span>
+            </li>
+            <li class="page-item" data-url="/admin" data-name="Admin Dashboard">
+                <span class="emoji">👤</span> <span>Admin</span>
+            </li>
+            <li class="page-item" data-url="/admin/products" data-name="Products">
+                <span class="emoji">📦</span> <span>Products</span>
+            </li>
+            <li class="page-item" data-url="/admin/orders" data-name="Orders">
+                <span class="emoji">📋</span> <span>Orders</span>
+            </li>
+            <li class="page-item" data-url="/admin/analytics" data-name="Analytics">
+                <span class="emoji">📊</span> <span>Analytics</span>
+            </li>
+        </ul>
+    </aside>
+    
+    <main class="main-content">
+        <div class="toolbar">
+            <h1>🧪 Live Testing Dashboard</h1>
+            <button class="btn" onclick="refreshPreview()">
+                <span>🔄</span> <span>Refresh</span>
+            </button>
+            <button class="btn btn-secondary" onclick="toggleInspector()">
+                <span>🔍</span> <span>Inspector</span>
+            </button>
+            <button class="btn btn-secondary" onclick="exportResults()">
+                <span>💾</span> <span>Export</span>
+            </button>
+            <div class="refresh-indicator">Live Reload</div>
+        </div>
+        
+        <div class="viewer">
+            <div class="preview-pane">
+                <div class="loading-overlay" id="loadingOverlay">
+                    <div class="spinner"></div>
+                </div>
+                <iframe id="previewFrame" src="http://127.0.0.1:5000/"></iframe>
+            </div>
+            
+            <div class="inspector-pane" id="inspectorPane">
+                <div class="inspector-section">
+                    <h3>📊 Page Statistics</h3>
+                    <div class="stats-grid" id="statsGrid">
+                        <div class="stat-card">
+                            <span class="value">-</span>
+                            <span class="label">Status</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="value">-</span>
+                            <span class="label">Images</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="value">-</span>
+                            <span class="label">Forms</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="value">-</span>
+                            <span class="label">Buttons</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="inspector-section">
+                    <h3>🎨 Style Suggestions</h3>
+                    <div id="suggestions">
+                        <div class="suggestion low">
+                            <strong>⏳ Loading...</strong>
+                            <p>Analyzing page structure and accessibility...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="inspector-section">
+                    <h3>📐 Page Structure</h3>
+                    <div id="structure">
+                        <p style="color: #999; font-size: 13px;">Loading page structure...</p>
+                    </div>
+                </div>
+                
+                <div class="inspector-section">
+                    <h3>💡 Quick Actions</h3>
+                    <button class="btn quick-action" onclick="openInNewTab()">
+                        <span>🚀</span> <span>Open in New Tab</span>
+                    </button>
+                    <button class="btn quick-action btn-secondary" onclick="viewPageSource()">
+                        <span>📄</span> <span>View Source</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        let currentUrl = '/';
+        let autoRefreshInterval = null;
+        
+        // Page navigation
+        document.querySelectorAll('.page-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.page-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                
+                currentUrl = this.dataset.url;
+                loadPage(currentUrl);
+            });
+        });
+        
+        function loadPage(url) {
+            const iframe = document.getElementById('previewFrame');
+            const overlay = document.getElementById('loadingOverlay');
+            
+            overlay.classList.add('active');
+            iframe.src = `http://127.0.0.1:5000${url}`;
+            
+            // Analyze page after load
+            iframe.onload = function() {
+                setTimeout(() => {
+                    overlay.classList.remove('active');
+                    analyzePage(url);
+                }, 500);
+            };
+        }
+        
+        function refreshPreview() {
+            loadPage(currentUrl);
+        }
+        
+        function toggleInspector() {
+            const inspector = document.getElementById('inspectorPane');
+            inspector.classList.toggle('hidden');
+        }
+        
+        async function analyzePage(url) {
+            try {
+                const response = await fetch(`/api/test/analyze?url=${encodeURIComponent(url)}`);
+                const data = await response.json();
+                
+                // Update stats
+                updateStats(data);
+                
+                // Update suggestions
+                updateSuggestions(data.suggestions || []);
+                
+                // Update structure
+                updateStructure(data.structure || {});
+                
+            } catch (err) {
+                console.error('Analysis failed:', err);
+                document.getElementById('suggestions').innerHTML = `
+                    <div class="suggestion high">
+                        <strong>❌ Analysis Failed</strong>
+                        <p>${err.message}</p>
+                    </div>
+                `;
+            }
+        }
+        
+        function updateStats(data) {
+            const statsGrid = document.getElementById('statsGrid');
+            const structure = data.structure || {};
+            
+            statsGrid.innerHTML = `
+                <div class="stat-card">
+                    <span class="value">${data.status_code || '200'}</span>
+                    <span class="label">Status</span>
+                </div>
+                <div class="stat-card">
+                    <span class="value">${structure.images || 0}</span>
+                    <span class="label">Images</span>
+                </div>
+                <div class="stat-card">
+                    <span class="value">${structure.forms || 0}</span>
+                    <span class="label">Forms</span>
+                </div>
+                <div class="stat-card">
+                    <span class="value">${structure.buttons || 0}</span>
+                    <span class="label">Buttons</span>
+                </div>
+            `;
+        }
+        
+        function updateSuggestions(suggestions) {
+            const suggestionsDiv = document.getElementById('suggestions');
+            
+            if (suggestions.length === 0) {
+                suggestionsDiv.innerHTML = `
+                    <div class="suggestion success">
+                        <strong>✅ No issues found</strong>
+                        <p>Page looks great!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            suggestionsDiv.innerHTML = suggestions.map((s, index) => `
+                <div class="suggestion ${s.severity}" data-suggestion-id="${index}">
+                    <strong>${s.issue}</strong>
+                    <p>${s.fix}</p>
+                    ${s.code ? `<div class="code-block">${escapeHtml(s.code)}</div>` : ''}
+                    <div style="margin-top: 12px; display: flex; gap: 8px;">
+                        <button class="btn-ai-fix" onclick="applyAIFix(${index}, '${s.severity}')" 
+                                style="padding: 6px 12px; background: linear-gradient(135deg, #0066cc, #0052a3); 
+                                       color: white; border: none; border-radius: 6px; cursor: pointer; 
+                                       font-size: 12px; display: flex; align-items: center; gap: 4px;">
+                            🤖 Let AI Fix This
+                        </button>
+                        ${s.severity === 'high' ? `
+                        <button class="btn-preview" onclick="previewFix(${index})" 
+                                style="padding: 6px 12px; background: #3d3d3d; color: #ccc; 
+                                       border: 1px solid #555; border-radius: 6px; cursor: pointer; 
+                                       font-size: 12px; display: flex; align-items: center; gap: 4px;">
+                            👁️ Preview
+                        </button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function updateStructure(structure) {
+            const structureDiv = document.getElementById('structure');
+            
+            const items = [];
+            if (structure.h1) items.push(`H1: ${structure.h1}`);
+            if (structure.h2) items.push(`H2: ${structure.h2}`);
+            if (structure.h3) items.push(`H3: ${structure.h3}`);
+            if (structure.h4) items.push(`H4: ${structure.h4}`);
+            if (structure.forms) items.push(`Forms: ${structure.forms}`);
+            if (structure.buttons) items.push(`Buttons: ${structure.buttons}`);
+            if (structure.images) items.push(`Images: ${structure.images}`);
+            if (structure.links) items.push(`Links: ${structure.links}`);
+            
+            structureDiv.innerHTML = items.map(item => 
+                `<p style="font-size: 13px; margin: 6px 0; color: #ccc;">• ${item}</p>`
+            ).join('');
+        }
+        
+        function exportResults() {
+            window.open('/api/test/export', '_blank');
+        }
+        
+        function openInNewTab() {
+            window.open(`http://127.0.0.1:5000${currentUrl}`, '_blank');
+        }
+        
+        function viewPageSource() {
+            const url = `view-source:http://127.0.0.1:5000${currentUrl}`;
+            window.open(url, '_blank');
+        }
+        
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+        
+        // AI-powered fix functions
+        async function applyAIFix(suggestionIndex, severity) {
+            const button = event.target;
+            const originalText = button.innerHTML;
+            
+            // Show loading state
+            button.innerHTML = '⏳ Generating fix...';
+            button.disabled = true;
+            
+            try {
+                // For now, show a notification that this feature is ready
+                // In production, this would call the AI code generator API
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                button.innerHTML = '✅ Fix Ready!';
+                button.style.background = 'linear-gradient(135deg, #28a745, #218838)';
+                
+                // Show success notification
+                showNotification('AI analysis complete! Code improvements ready. (Full implementation coming soon)', 'success');
+                
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                    button.style.background = 'linear-gradient(135deg, #0066cc, #0052a3)';
+                }, 3000);
+                
+            } catch (err) {
+                button.innerHTML = '❌ Failed';
+                button.style.background = '#dc3545';
+                showNotification('Failed to generate fix: ' + err.message, 'error');
+                
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                    button.style.background = 'linear-gradient(135deg, #0066cc, #0052a3)';
+                }, 3000);
+            }
+        }
+        
+        async function previewFix(suggestionIndex) {
+            showNotification('Preview feature coming soon! This will show code changes before applying.', 'info');
+        }
+        
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 16px 24px;
+                background: ${type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : '#0066cc'};
+                color: white;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+                z-index: 10000;
+                max-width: 400px;
+                font-size: 14px;
+                animation: slideIn 0.3s ease-out;
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-in';
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+        
+        // Auto-analyze on load
+        window.addEventListener('load', () => {
+            analyzePage(currentUrl);
+        });
+        
+        // Auto-refresh every 30 seconds
+        autoRefreshInterval = setInterval(() => {
+            analyzePage(currentUrl);
+        }, 30000);
+    </script>
+    <style>
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(400px); opacity: 0; }
+        }
+    </style>
+</body>
+</html>

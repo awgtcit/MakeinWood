@@ -1,0 +1,53 @@
+{% extends "admin/base_admin.html" %}
+{% set admin_page = 'social' %}
+
+{% block title %}Social Agent — MakeinWood Admin{% endblock %}
+
+{% block admin_content %}
+<div style="margin-bottom:2rem;">
+    <h1>🤖 Social Agent</h1>
+    <p style="color:#888;">Manage your AI-powered social commerce chatbot.</p>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-label">Active Sessions</div>
+        <div class="stat-value" id="sa-active">—</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Total Conversations</div>
+        <div class="stat-value" id="sa-total">—</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Conversion Rate</div>
+        <div class="stat-value" id="sa-conv">—</div>
+    </div>
+</div>
+
+<div style="margin-top:2rem;">
+    <h3>Recent Conversations</h3>
+    <table class="admin-table" style="width:100%;border-collapse:collapse;margin-top:1rem;">
+        <thead><tr><th>Session</th><th>Customer</th><th>Platform</th><th>Status</th><th>Started</th></tr></thead>
+        <tbody id="sa-sessions"><tr><td colspan="5" style="text-align:center;padding:2rem;color:#888;">Loading conversations...</td></tr></tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block admin_js %}
+<script>
+const token=localStorage.getItem('miw_token');
+const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+
+document.addEventListener('DOMContentLoaded', async ()=>{
+    try {
+        const r = await fetch('/api/v1/admin/analytics/social', {headers});
+        const d = await r.json();
+        if(d.data){
+            document.getElementById('sa-active').textContent = d.data.active_sessions || 0;
+            document.getElementById('sa-total').textContent = d.data.total_conversations || 0;
+            document.getElementById('sa-conv').textContent = (d.data.conversion_rate || 0) + '%';
+        }
+    } catch(e) { console.log('Social analytics not available yet.'); }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,61 @@
+# Core Framework
+Flask==3.0.0
+Werkzeug==3.0.1
+
+# Database
+pyodbc== 5.3.0
+
+# Authentication
+PyJWT==2.8.0
+bcrypt==4.1.2
+
+# Validation
+marshmallow==3.20.2
+
+# Image Processing (Theme Engine)
+# Note: Using flexible versioning for Python 3.14+ compatibility
+Pillow>=10.2.0
+scikit-learn>=1.4.0
+numpy>=1.26.3
+colormath==3.0.0
+
+# AI / LLM
+openai==1.12.0
+
+# HTTP Client
+requests==2.31.0
+
+# Async Tasks
+celery[redis]==5.3.6
+redis==5.0.1
+
+# Rate Limiting
+flask-limiter==3.5.0
+
+# CORS
+flask-cors==4.0.0
+
+# Environment
+python-dotenv==1.0.1
+
+# File Upload
+python-magic-bin==0.4.14;sys_platform=='win32'
+python-magic==0.4.27;sys_platform!='win32'
+
+# Utilities
+uuid6==2024.1.12
+python-dateutil==2.8.2
+
+# Observability
+structlog==24.1.0
+
+# WSGI Server
+gunicorn==21.2.0;sys_platform!='win32'
+
+# Payment SDKs
+stripe==7.12.0
+razorpay==1.4.1
+
+# Testing
+pytest==8.0.0
+pytest-cov==4.1.0

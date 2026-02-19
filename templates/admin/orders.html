@@ -1,0 +1,164 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Orders Management{% endblock %}
+
+{% block admin_content %}
+<div class="page-header">
+  <h1>Orders</h1>
+  <div class="header-actions">
+    <select id="status-filter" onchange="loadOrders()">
+      <option value="">All Statuses</option>
+      <option value="pending">Pending</option>
+      <option value="confirmed">Confirmed</option>
+      <option value="processing">Processing</option>
+      <option value="shipped">Shipped</option>
+      <option value="delivered">Delivered</option>
+      <option value="cancelled">Cancelled</option>
+    </select>
+    <button class="btn btn-outline" onclick="exportOrders()">⬇ Export</button>
+  </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="stat-cards">
+  <div class="stat-card"><div class="stat-value" id="total-orders">–</div><div class="stat-label">Total Orders</div></div>
+  <div class="stat-card"><div class="stat-value" id="pending-count">–</div><div class="stat-label">Pending</div></div>
+  <div class="stat-card"><div class="stat-value" id="processing-count">–</div><div class="stat-label">Processing</div></div>
+  <div class="stat-card"><div class="stat-value" id="shipped-count">–</div><div class="stat-label">Shipped</div></div>
+</div>
+
+<!-- Orders Table -->
+<div class="card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Order #</th>
+        <th>Customer</th>
+        <th>Status</th>
+        <th>Payment</th>
+        <th>Channel</th>
+        <th>Total</th>
+        <th>Date</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="orders-body">
+      <tr><td colspan="8" style="text-align:center;padding:2rem;">Loading...</td></tr>
+    </tbody>
+  </table>
+  <div id="orders-pagination" class="pagination"></div>
+</div>
+
+<!-- Order Detail Modal -->
+<div id="order-modal" class="admin-modal" style="display:none;">
+  <div class="admin-modal-content wide-modal">
+    <div class="modal-header">
+      <h2 id="om-title">Order Details</h2>
+      <button onclick="closeOrderModal()">&times;</button>
+    </div>
+    <div id="om-body">Loading...</div>
+  </div>
+</div>
+
+<style>
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;}
+.header-actions{display:flex;gap:.75rem;}
+.header-actions select{padding:.5rem;border:1px solid #ddd;border-radius:6px;}
+.card{background:#fff;border-radius:12px;padding:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.pagination{display:flex;gap:.5rem;justify-content:center;margin-top:1rem;}
+.pagination button{padding:.4rem .8rem;border:1px solid #ddd;border-radius:6px;background:#fff;cursor:pointer;}
+.pagination button.active{background:var(--admin-primary,#6A4A2F);color:#fff;border-color:var(--admin-primary,#6A4A2F);}
+.admin-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:3000;display:flex;align-items:center;justify-content:center;}
+.admin-modal-content{background:#fff;border-radius:12px;padding:2rem;max-width:700px;width:95%;max-height:85vh;overflow-y:auto;}
+.wide-modal{max-width:800px;}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;}
+.modal-header button{background:none;border:none;font-size:1.5rem;cursor:pointer;}
+.order-items-table{width:100%;border-collapse:collapse;margin:1rem 0;}
+.order-items-table th,.order-items-table td{padding:.5rem;text-align:left;border-bottom:1px solid #eee;}
+.status-select{padding:.3rem .5rem;border:1px solid #ddd;border-radius:4px;}
+</style>
+
+<script>
+const token=localStorage.getItem('miw_token');
+const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+let currentPage=1;
+
+document.addEventListener('DOMContentLoaded',loadOrders);
+
+async function loadOrders(page=1){
+  currentPage=page;
+  const status=document.getElementById('status-filter').value;
+  let url=`/api/v1/admin/orders?page=${page}&per_page=15`;
+  if(status) url+=`&status=${status}`;
+  try{
+    const r=await fetch(url,{headers});
+    const d=await r.json();
+    const body=document.getElementById('orders-body');
+    if(!d.data||!d.data.length){body.innerHTML='<tr><td colspan="8" style="text-align:center;padding:2rem;">No orders found.</td></tr>';return;}
+    body.innerHTML=d.data.map(o=>`<tr>
+      <td><strong>${o.order_number}</strong></td>
+      <td>${o.customer_name||o.customer_email||'–'}</td>
+      <td><span class="badge badge-${o.status}">${o.status}</span></td>
+      <td><span class="badge badge-${o.payment_status}">${o.payment_status}</span></td>
+      <td>${o.channel||'web'}</td>
+      <td>₹${Number(o.total).toLocaleString()}</td>
+      <td>${new Date(o.created_at).toLocaleDateString()}</td>
+      <td><button class="btn btn-sm" onclick="viewOrder('${o.id}')">View</button></td>
+    </tr>`).join('');
+    // Pagination
+    if(d.pagination){
+      const pg=d.pagination;
+      let html='';
+      for(let i=1;i<=pg.total_pages;i++){
+        html+=`<button class="${i===pg.page?'active':''}" onclick="loadOrders(${i})">${i}</button>`;
+      }
+      document.getElementById('orders-pagination').innerHTML=html;
+    }
+  }catch(e){console.error(e);}
+}
+
+async function viewOrder(id){
+  document.getElementById('order-modal').style.display='flex';
+  document.getElementById('om-body').innerHTML='Loading...';
+  try{
+    const r=await fetch(`/api/v1/admin/orders/${id}`,{headers});
+    const d=await r.json();
+    const o=d.data;
+    document.getElementById('om-title').textContent='Order '+o.order_number;
+    document.getElementById('om-body').innerHTML=`
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+        <div><strong>Status:</strong>
+          <select class="status-select" id="os-status" onchange="updateOrderStatus('${o.id}',this.value)">
+            ${['pending','confirmed','processing','shipped','delivered','cancelled'].map(s=>`<option value="${s}" ${s===o.status?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>
+        <div><strong>Payment:</strong> <span class="badge badge-${o.payment_status}">${o.payment_status}</span></div>
+        <div><strong>Channel:</strong> ${o.channel||'web'}</div>
+        <div><strong>Date:</strong> ${new Date(o.created_at).toLocaleString()}</div>
+      </div>
+      <h4>Items</h4>
+      <table class="order-items-table">
+        <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Subtotal</th></tr></thead>
+        <tbody>${(o.items||[]).map(i=>`<tr><td>${i.product_name}</td><td>${i.quantity}</td><td>₹${Number(i.unit_price).toLocaleString()}</td><td>₹${Number(i.subtotal).toLocaleString()}</td></tr>`).join('')}</tbody>
+      </table>
+      <div style="text-align:right;margin-top:1rem;">
+        <p>Subtotal: ₹${Number(o.subtotal).toLocaleString()}</p>
+        <p>Tax: ₹${Number(o.tax_amount).toLocaleString()}</p>
+        <p>Shipping: ₹${Number(o.shipping_amount).toLocaleString()}</p>
+        <p><strong>Total: ₹${Number(o.total).toLocaleString()}</strong></p>
+      </div>
+      ${o.tracking_number?`<p style="margin-top:1rem;"><strong>Tracking:</strong> ${o.tracking_number} (${o.carrier||''})</p>`:''}
+    `;
+  }catch(e){document.getElementById('om-body').innerHTML='Error loading order.';}
+}
+
+async function updateOrderStatus(id,status){
+  try{
+    await fetch(`/api/v1/admin/orders/${id}/status`,{method:'PATCH',headers,body:JSON.stringify({status})});
+    loadOrders(currentPage);
+  }catch(e){alert('Failed to update status.');}
+}
+
+function closeOrderModal(){document.getElementById('order-modal').style.display='none';}
+function exportOrders(){alert('CSV export coming soon.');}
+</script>
+{% endblock %}

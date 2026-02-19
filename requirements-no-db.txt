@@ -1,0 +1,39 @@
+# Super minimal requirements - No database drivers
+# Use this for initial setup, then install pyodbc separately with VS Build Tools
+
+# Core Framework
+Flask==3.0.0
+Werkzeug==3.0.1
+
+# Authentication
+PyJWT==2.8.0
+bcrypt==4.1.2
+
+# Validation
+marshmallow==3.20.2
+
+# Environment
+python-dotenv==1.0.1
+
+# Observability
+structlog==24.1.0
+
+# HTTP Client
+requests==2.31.0
+
+# Rate Limiting
+flask-limiter==3.5.0
+
+# CORS
+flask-cors==4.0.0
+
+# AI / LLM
+openai==1.12.0
+
+# Payment SDKs
+stripe==7.12.0
+razorpay==1.4.1
+
+# Note: pyodbc skipped - requires Visual C++ Build Tools
+# Install separately: pip install pyodbc
+# Or download wheel from: https://www.lfd.uci.edu/~gohlke/pythonlibs/#pyodbc

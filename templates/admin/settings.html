@@ -1,0 +1,216 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Store Settings{% endblock %}
+
+{% block admin_content %}
+<div class="page-header">
+  <h1>Settings</h1>
+</div>
+
+<div class="settings-tabs">
+  <button class="stab active" onclick="showSettingsTab('general')">General</button>
+  <button class="stab" onclick="showSettingsTab('shipping')">Shipping</button>
+  <button class="stab" onclick="showSettingsTab('tax')">Tax</button>
+  <button class="stab" onclick="showSettingsTab('policy')">Policies</button>
+  <button class="stab" onclick="showSettingsTab('flags')">Feature Flags</button>
+  <button class="stab" onclick="showSettingsTab('theme')">Theme</button>
+</div>
+
+<!-- General -->
+<div id="tab-general" class="settings-panel card">
+  <h3>General Settings</h3>
+  <form onsubmit="saveSettings(event,'general')">
+    <div class="form-group"><label>Store Name</label><input type="text" id="s-store_name"></div>
+    <div class="form-group"><label>Contact Email</label><input type="email" id="s-store_email"></div>
+    <div class="form-group"><label>Contact Phone</label><input type="text" id="s-store_phone"></div>
+    <div class="form-group"><label>Currency</label><input type="text" id="s-store_currency" maxlength="3"></div>
+    <div class="form-group"><label>Country</label><input type="text" id="s-store_country" maxlength="5"></div>
+    <button type="submit" class="btn btn-primary">Save</button>
+  </form>
+</div>
+
+<!-- Shipping -->
+<div id="tab-shipping" class="settings-panel card" style="display:none;">
+  <h3>Shipping Settings</h3>
+  <form onsubmit="saveSettings(event,'shipping')">
+    <div class="form-group"><label>Free Shipping Threshold (₹)</label><input type="number" id="s-free_shipping_threshold"></div>
+    <div class="form-group"><label>Default Shipping Rate (₹)</label><input type="number" id="s-default_shipping_rate"></div>
+    <button type="submit" class="btn btn-primary">Save</button>
+  </form>
+</div>
+
+<!-- Tax -->
+<div id="tab-tax" class="settings-panel card" style="display:none;">
+  <h3>Tax Settings</h3>
+  <form onsubmit="saveSettings(event,'tax')">
+    <div class="form-group"><label>Default Tax Rate (%)</label><input type="number" id="s-tax_rate" step="0.01"></div>
+    <button type="submit" class="btn btn-primary">Save</button>
+  </form>
+</div>
+
+<!-- Policies -->
+<div id="tab-policy" class="settings-panel card" style="display:none;">
+  <h3>Store Policies</h3>
+  <form onsubmit="saveSettings(event,'policy')">
+    <div class="form-group"><label>Return Window (days)</label><input type="number" id="s-return_window_days"></div>
+    <div class="form-group"><label>Exchange Window (days)</label><input type="number" id="s-exchange_window_days"></div>
+    <button type="submit" class="btn btn-primary">Save</button>
+  </form>
+</div>
+
+<!-- Feature Flags -->
+<div id="tab-flags" class="settings-panel card" style="display:none;">
+  <h3>Feature Flags</h3>
+  <div id="flags-list"></div>
+</div>
+
+<!-- Theme -->
+<div id="tab-theme" class="settings-panel card" style="display:none;">
+  <h3>Theme Engine</h3>
+  <p>Upload your logo to generate a complete design system.</p>
+  <form id="theme-form" onsubmit="generateTheme(event)" enctype="multipart/form-data">
+    <div class="form-group">
+      <label>Logo Image</label>
+      <input type="file" id="theme-logo" accept="image/*" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Generate Theme</button>
+  </form>
+  <div id="theme-result" style="margin-top:1rem;"></div>
+  <h4 style="margin-top:2rem;">Existing Themes</h4>
+  <div id="themes-list" style="margin-top:.5rem;"></div>
+</div>
+
+<style>
+.page-header{margin-bottom:1.5rem;}
+.settings-tabs{display:flex;gap:0;margin-bottom:1.5rem;flex-wrap:wrap;}
+.stab{padding:.6rem 1.2rem;border:none;background:#e8e0d0;cursor:pointer;font-weight:600;transition:.2s;font-size:.9rem;}
+.stab:first-child{border-radius:8px 0 0 8px;}
+.stab:last-child{border-radius:0 8px 8px 0;}
+.stab.active{background:var(--admin-primary,#6A4A2F);color:#fff;}
+.card{background:#fff;border-radius:12px;padding:2rem;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.form-group{margin-bottom:1rem;max-width:400px;}
+.form-group label{display:block;font-weight:600;margin-bottom:.25rem;font-size:.85rem;}
+.form-group input,.form-group select{width:100%;padding:.5rem;border:1px solid #ddd;border-radius:6px;}
+.flag-row{display:flex;justify-content:space-between;align-items:center;padding:.75rem 0;border-bottom:1px solid #f0f0f0;}
+.flag-row:last-child{border:none;}
+.toggle{position:relative;width:44px;height:24px;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle .slider{position:absolute;inset:0;background:#ccc;border-radius:24px;cursor:pointer;transition:.3s;}
+.toggle .slider:before{content:"";position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s;}
+.toggle input:checked+.slider{background:var(--admin-primary,#6A4A2F);}
+.toggle input:checked+.slider:before{transform:translateX(20px);}
+.theme-card{background:#f9f6f0;padding:1rem;border-radius:8px;margin-bottom:.75rem;display:flex;justify-content:space-between;align-items:center;}
+</style>
+
+<script>
+const token=localStorage.getItem('miw_token');
+const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+const settingsKeys=['store_name','store_email','store_phone','store_currency','store_country','free_shipping_threshold','default_shipping_rate','tax_rate','return_window_days','exchange_window_days'];
+
+document.addEventListener('DOMContentLoaded',()=>{loadSettings();loadFlags();loadThemes();});
+
+function showSettingsTab(tab){
+  document.querySelectorAll('.stab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.settings-panel').forEach(p=>p.style.display='none');
+  event.target.classList.add('active');
+  document.getElementById('tab-'+tab).style.display='block';
+}
+
+async function loadSettings(){
+  try{
+    const r=await fetch('/api/v1/admin/settings',{headers});
+    const d=await r.json();
+    if(d.data){
+      Object.entries(d.data).forEach(([k,v])=>{
+        const el=document.getElementById('s-'+k);
+        if(el) el.value=v;
+      });
+    }
+  }catch(e){}
+}
+
+async function saveSettings(e,category){
+  e.preventDefault();
+  const settings={};
+  settingsKeys.forEach(k=>{
+    const el=document.getElementById('s-'+k);
+    if(el&&el.value) settings[k]=el.value;
+  });
+  try{
+    const r=await fetch('/api/v1/admin/settings',{method:'PUT',headers,body:JSON.stringify({settings})});
+    if(r.ok) alert('Settings saved!');
+    else alert('Save failed.');
+  }catch(e){alert('Network error.');}
+}
+
+async function loadFlags(){
+  try{
+    const r=await fetch('/api/v1/admin/feature-flags',{headers});
+    const d=await r.json();
+    const el=document.getElementById('flags-list');
+    if(d.data&&d.data.length){
+      el.innerHTML=d.data.map(f=>`
+        <div class="flag-row">
+          <div>
+            <strong>${f.flag_key}</strong>
+            <div style="font-size:.85rem;color:#888;">${f.description||''}</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" ${f.is_enabled?'checked':''} onchange="toggleFlag('${f.flag_key}',this.checked)">
+            <span class="slider"></span>
+          </label>
+        </div>
+      `).join('');
+    }else{el.innerHTML='<p style="color:#888;">No feature flags configured.</p>';}
+  }catch(e){}
+}
+
+async function toggleFlag(key,enabled){
+  try{
+    await fetch(`/api/v1/admin/feature-flags/${key}`,{method:'PATCH',headers,body:JSON.stringify({is_enabled:enabled})});
+  }catch(e){alert('Toggle failed.');loadFlags();}
+}
+
+async function loadThemes(){
+  try{
+    const r=await fetch('/api/v1/admin/themes',{headers});
+    const d=await r.json();
+    const el=document.getElementById('themes-list');
+    if(d.data&&d.data.length){
+      el.innerHTML=d.data.map(t=>`
+        <div class="theme-card">
+          <div><strong>${t.name}</strong> ${t.is_active?'<span class="badge badge-active">Active</span>':''}</div>
+          ${!t.is_active?`<button class="btn btn-sm" onclick="activateTheme('${t.id}')">Activate</button>`:''}
+        </div>
+      `).join('');
+    }else{el.innerHTML='<p style="color:#888;">No themes generated yet.</p>';}
+  }catch(e){}
+}
+
+async function generateTheme(e){
+  e.preventDefault();
+  const file=document.getElementById('theme-logo').files[0];
+  if(!file)return;
+  const fd=new FormData();
+  fd.append('logo',file);
+  document.getElementById('theme-result').innerHTML='<p>Generating theme... ⏳</p>';
+  try{
+    const r=await fetch('/api/v1/admin/themes/generate',{method:'POST',headers:{'Authorization':'Bearer '+token},body:fd});
+    const d=await r.json();
+    if(r.ok){
+      document.getElementById('theme-result').innerHTML='<p style="color:green;">Theme generated! Reload to see changes.</p>';
+      loadThemes();
+    }else{
+      document.getElementById('theme-result').innerHTML=`<p style="color:#c00;">${d.error?.message||'Generation failed.'}</p>`;
+    }
+  }catch(e){document.getElementById('theme-result').innerHTML='<p style="color:#c00;">Network error.</p>';}
+}
+
+async function activateTheme(id){
+  try{
+    await fetch(`/api/v1/admin/themes/${id}/activate`,{method:'POST',headers});
+    loadThemes();
+    alert('Theme activated! Reload the storefront to see changes.');
+  }catch(e){alert('Activation failed.');}
+}
+</script>
+{% endblock %}

@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Custom Woodworking Services — MakeinWood{% endblock %}
+{% block meta_description %}Book professional CNC routing, custom furniture design, wood restoration and carpentry consultation services from MakeinWood.{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="services-hero">
+  <div class="container">
+    <h1>Our <span class="text-accent">Services</span></h1>
+    <p>Expert craftsmanship meets modern technology. Book a session with our skilled artisans.</p>
+  </div>
+</section>
+
+<!-- Services List -->
+<section class="services-list section">
+  <div class="container">
+    <div id="services-grid" class="services-grid">
+      <!-- Populated via JS -->
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="how-it-works section" style="background:var(--color-neutral);">
+  <div class="container text-center">
+    <h2>How It Works</h2>
+    <div class="steps-row">
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <h3>Choose a Service</h3>
+        <p>Browse our range of professional woodworking services.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <h3>Pick a Slot</h3>
+        <p>Select a date and time that works for you.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <h3>Confirm Booking</h3>
+        <p>Provide details and confirm. We'll handle the rest.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Booking Modal -->
+<div id="booking-modal" class="modal-overlay" style="display:none;">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeBookingModal()">&times;</button>
+    <h2 id="bm-service-name">Book Service</h2>
+    <form id="booking-form" onsubmit="submitBooking(event)">
+      <input type="hidden" id="bm-service-id">
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="bm-date" required min="">
+      </div>
+      <div class="form-group">
+        <label>Available Slots</label>
+        <div id="bm-slots" class="slots-grid"></div>
+      </div>
+      <div class="form-group">
+        <label>Notes (optional)</label>
+        <textarea id="bm-notes" rows="3" placeholder="Describe your requirements..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Confirm Booking</button>
+    </form>
+  </div>
+</div>
+
+<style>
+.services-hero{background:linear-gradient(135deg,var(--color-primary),var(--color-secondary));color:#fff;padding:5rem 0;text-align:center;}
+.services-hero h1{font-size:2.5rem;margin-bottom:.5rem;}
+.services-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2rem;}
+.service-card{background:#fff;border-radius:var(--radius-lg);padding:2rem;box-shadow:var(--shadow-md);transition:transform .2s;}
+.service-card:hover{transform:translateY(-4px);}
+.service-card h3{color:var(--color-primary);margin-bottom:.5rem;}
+.service-card .price{font-size:1.3rem;font-weight:700;color:var(--color-accent);margin:.5rem 0;}
+.service-card .duration{font-size:.9rem;color:#888;margin-bottom:1rem;}
+.steps-row{display:flex;gap:2rem;justify-content:center;margin-top:2rem;flex-wrap:wrap;}
+.step-card{flex:1;min-width:200px;max-width:260px;text-align:center;}
+.step-number{width:48px;height:48px;border-radius:50%;background:var(--color-primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700;margin-bottom:.75rem;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2000;display:flex;align-items:center;justify-content:center;}
+.modal-content{background:#fff;border-radius:var(--radius-lg);padding:2rem;max-width:480px;width:90%;position:relative;}
+.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:none;font-size:1.5rem;cursor:pointer;}
+.form-group{margin-bottom:1rem;}
+.form-group label{display:block;font-weight:600;margin-bottom:.25rem;}
+.form-group input,.form-group textarea{width:100%;padding:.6rem;border:1px solid #ddd;border-radius:var(--radius-sm);}
+.slots-grid{display:flex;flex-wrap:wrap;gap:.5rem;}
+.slot-btn{padding:.4rem .8rem;border:1px solid var(--color-primary);border-radius:var(--radius-sm);background:none;cursor:pointer;transition:all .2s;}
+.slot-btn:hover,.slot-btn.selected{background:var(--color-primary);color:#fff;}
+.btn-full{width:100%;}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', loadServices);
+
+async function loadServices(){
+  try{
+    const r=await fetch('/api/v1/bookings/services');
+    const d=await r.json();
+    const grid=document.getElementById('services-grid');
+    if(!d.data||!d.data.length){grid.innerHTML='<p>No services available at the moment.</p>';return;}
+    grid.innerHTML=d.data.map(s=>`
+      <div class="service-card">
+        ${s.image_url?`<img src="${s.image_url}" alt="${s.name}" style="width:100%;border-radius:var(--radius-md);margin-bottom:1rem;">`:''}
+        <h3>${s.name}</h3>
+        <p>${s.description||''}</p>
+        <div class="price">₹${Number(s.price).toLocaleString()}</div>
+        <div class="duration">${s.duration_minutes} minutes</div>
+        <button class="btn btn-secondary" onclick="openBooking('${s.id}','${s.name}')">Book Now</button>
+      </div>
+    `).join('');
+  }catch(e){console.error(e);}
+}
+
+let selectedSlot=null;
+
+function openBooking(id,name){
+  document.getElementById('bm-service-id').value=id;
+  document.getElementById('bm-service-name').textContent='Book: '+name;
+  const dateInput=document.getElementById('bm-date');
+  const today=new Date().toISOString().split('T')[0];
+  dateInput.min=today;dateInput.value='';
+  document.getElementById('bm-slots').innerHTML='<p style="color:#888;">Select a date first.</p>';
+  selectedSlot=null;
+  document.getElementById('booking-modal').style.display='flex';
+}
+
+function closeBookingModal(){document.getElementById('booking-modal').style.display='none';}
+
+document.getElementById('bm-date').addEventListener('change',async function(){
+  const sid=document.getElementById('bm-service-id').value;
+  const dt=this.value;
+  if(!dt)return;
+  try{
+    const r=await fetch(`/api/v1/bookings/services/${sid}/slots?date=${dt}`);
+    const d=await r.json();
+    const container=document.getElementById('bm-slots');
+    if(!d.data||!d.data.length){container.innerHTML='<p style="color:#888;">No slots available on this date.</p>';return;}
+    container.innerHTML=d.data.map(s=>`<button type="button" class="slot-btn" onclick="pickSlot(this,'${s}')">${s}</button>`).join('');
+  }catch(e){console.error(e);}
+});
+
+function pickSlot(el,time){
+  document.querySelectorAll('.slot-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedSlot=time;
+}
+
+async function submitBooking(e){
+  e.preventDefault();
+  if(!selectedSlot){alert('Please select a time slot.');return;}
+  const token=localStorage.getItem('access_token');
+  if(!token){alert('Please log in to book a service.');return;}
+  const body={service_id:document.getElementById('bm-service-id').value,booking_date:document.getElementById('bm-date').value,booking_time:selectedSlot,notes:document.getElementById('bm-notes').value};
+  try{
+    const r=await fetch('/api/v1/bookings',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(body)});
+    const d=await r.json();
+    if(r.ok){alert('Booking confirmed! We will contact you shortly.');closeBookingModal();}
+    else{alert(d.error?.message||'Booking failed.');}
+  }catch(e){alert('Network error.');}
+}
+</script>
+{% endblock %}

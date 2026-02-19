@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Setup — MakeinWood{% endblock %}</title>
+
+    <!-- Prevent FOUC -->
+    <script>
+      (function(){
+        var t = localStorage.getItem('miw_theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      })();
+    </script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Reuse existing design-token stylesheet -->
+    <link rel="stylesheet" href="/static/css/main.css">
+
+    <style>
+        /* ── Setup-specific overrides ── */
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            background: var(--color-bg);
+            padding: 0;
+            margin: 0;
+        }
+        .setup-wrapper {
+            width: 100%;
+            max-width: 640px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .setup-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .setup-header .logo-text {
+            font-family: var(--font-heading);
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            text-decoration: none;
+        }
+        .setup-header .subtitle {
+            font-family: var(--font-body);
+            color: var(--color-text-secondary);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        /* ── Step indicator ── */
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+        .step-dot {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 0.8rem;
+            font-weight: 600;
+            font-family: var(--font-body);
+            background: var(--color-surface-alt);
+            color: var(--color-text-secondary);
+            border: 2px solid var(--color-border);
+            transition: all 0.2s;
+        }
+        .step-dot.active {
+            background: var(--color-primary);
+            color: var(--color-primary-on);
+            border-color: var(--color-primary);
+        }
+        .step-dot.completed {
+            background: var(--color-success);
+            color: #fff;
+            border-color: var(--color-success);
+        }
+        .step-connector {
+            width: 32px;
+            height: 2px;
+            background: var(--color-border);
+            align-self: center;
+        }
+        .step-connector.completed {
+            background: var(--color-success);
+        }
+
+        /* ── Card ── */
+        .setup-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+        }
+        .setup-card h2 {
+            font-family: var(--font-heading);
+            font-size: 1.4rem;
+            color: var(--color-text);
+            margin: 0 0 0.5rem;
+        }
+        .setup-card p.desc {
+            color: var(--color-text-secondary);
+            font-size: 0.9rem;
+            margin: 0 0 1.5rem;
+            line-height: 1.5;
+        }
+
+        /* ── Form styles ── */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--color-text);
+            margin-bottom: 0.35rem;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            background: var(--color-surface);
+            color: var(--color-text);
+            box-sizing: border-box;
+            transition: border-color 0.15s;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--color-border-focus);
+            box-shadow: var(--focus-ring);
+        }
+        .form-group .hint {
+            font-size: 0.78rem;
+            color: var(--color-text-secondary);
+            margin-top: 0.25rem;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* ── Flash messages ── */
+        .flash-messages {
+            margin-bottom: 1rem;
+        }
+        .flash {
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+        .flash.success {
+            background: var(--color-success-subtle);
+            color: var(--color-success);
+            border: 1px solid var(--color-success);
+        }
+        .flash.error {
+            background: var(--color-error-subtle);
+            color: var(--color-error);
+            border: 1px solid var(--color-error);
+        }
+        .flash.warning {
+            background: var(--color-warning-subtle);
+            color: var(--color-warning);
+            border: 1px solid var(--color-warning);
+        }
+        .flash.info {
+            background: var(--color-info-subtle);
+            color: var(--color-info);
+            border: 1px solid var(--color-info);
+        }
+
+        /* ── Buttons ── */
+        .setup-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1.5rem;
+        }
+        .btn-setup {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 12px 28px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+            text-decoration: none;
+        }
+        .btn-setup:active { transform: scale(0.98); }
+        .btn-primary-setup {
+            background: var(--color-primary);
+            color: var(--color-primary-on);
+        }
+        .btn-primary-setup:hover { background: var(--color-primary-hover); }
+        .btn-secondary-setup {
+            background: var(--color-surface-alt);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+        .btn-secondary-setup:hover { background: var(--color-border); }
+        .btn-success-setup {
+            background: var(--color-success);
+            color: #fff;
+        }
+        .btn-success-setup:hover { opacity: 0.9; }
+        .btn-setup:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ── Loading spinner ── */
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--color-border);
+            border-top-color: var(--color-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Theme toggle (small, top-right) ── */
+        .setup-theme-toggle {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            background: var(--color-surface-alt);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-full);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.1rem;
+            z-index: 100;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 480px) {
+            .setup-wrapper { padding: 0 0.75rem; margin: 1rem auto; }
+            .setup-card { padding: 1.25rem; }
+            .form-row { grid-template-columns: 1fr; }
+            .setup-actions { flex-direction: column-reverse; gap: 0.75rem; }
+            .setup-actions .btn-setup { width: 100%; justify-content: center; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Theme toggle -->
+    <button class="setup-theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">
+        <span class="theme-icon">🌙</span>
+    </button>
+
+    <div class="setup-wrapper">
+        <!-- Logo -->
+        <div class="setup-header">
+            <div class="logo-text">🪵 MAKE IN WOOD</div>
+            <div class="subtitle">Setup Wizard</div>
+        </div>
+
+        <!-- Step indicator -->
+        {% set steps = [1, 2, 3, 4] %}
+        <div class="step-indicator">
+            {% for s in steps %}
+                {% if s < step %}
+                    <div class="step-dot completed">✓</div>
+                {% elif s == step %}
+                    <div class="step-dot active">{{ s }}</div>
+                {% else %}
+                    <div class="step-dot">{{ s }}</div>
+                {% endif %}
+                {% if not loop.last %}
+                    <div class="step-connector {% if s < step %}completed{% endif %}"></div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Page content -->
+        <div class="setup-card">
+            {% block setup_content %}{% endblock %}
+        </div>
+    </div>
+
+    <script>
+        function toggleTheme() {
+            var html = document.documentElement;
+            var current = html.getAttribute('data-theme');
+            var next = current === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            localStorage.setItem('miw_theme', next);
+            var icon = document.querySelector('.theme-icon');
+            if (icon) icon.textContent = next === 'dark' ? '☀️' : '🌙';
+        }
+        (function(){
+            var saved = localStorage.getItem('miw_theme');
+            if (saved) {
+                var icon = document.querySelector('.theme-icon');
+                if (icon) icon.textContent = saved === 'dark' ? '☀️' : '🌙';
+            }
+        })();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

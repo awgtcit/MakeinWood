@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MakeinWood — Handcrafted Wood Products{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Premium handcrafted wood products, custom CNC routing, and bespoke woodworking services.{% endblock %}">
+
+    <!-- Prevent FOUC: apply saved theme before render -->
+    <script>
+      (function(){
+        var t = localStorage.getItem('miw_theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      })();
+    </script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Token-based stylesheet -->
+    <link rel="stylesheet" href="/static/css/main.css">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Skip to content -->
+    <a href="#main-content" class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0;">Skip to content</a>
+
+    <!-- Promotional Banner -->
+    <div id="promo-banner" style="display:none;background:var(--color-primary);color:var(--color-primary-on);text-align:center;padding:0.6rem 1.5rem;font-size:0.85rem;font-weight:600;position:relative;z-index:1001;letter-spacing:0.3px;">
+        <span id="promo-banner-text"></span>
+        <a id="promo-banner-link" href="#" style="color:var(--color-primary-on);text-decoration:underline;margin-left:0.5rem;font-weight:700;display:none;">Shop Now</a>
+        <button onclick="dismissBanner()" aria-label="Dismiss banner"
+                style="position:absolute;right:1rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--color-primary-on);font-size:1.1rem;cursor:pointer;opacity:0.8;padding:4px;">&times;</button>
+    </div>
+
+    <!-- Header -->
+    <header class="site-header">
+        <div class="header-inner container">
+            <a href="/" class="logo" style="display:flex;align-items:center;gap:.5rem;">
+                <img src="/static/images/logo.png" alt="MakeinWood Logo" width="48" height="48" loading="eager">
+                <span style="font-family:var(--font-heading);font-size:1.2rem;font-weight:700;color:var(--color-primary);">MAKE IN WOOD</span>
+            </a>
+
+            <button class="menu-toggle" aria-label="Toggle navigation"
+                    style="display:none;background:none;border:none;font-size:1.5rem;color:var(--color-text);cursor:pointer;min-width:44px;min-height:44px;"
+                    onclick="document.querySelector('.main-nav').classList.toggle('open')">☰</button>
+
+            <nav class="main-nav" role="navigation" aria-label="Main navigation">
+                <a href="/">Home</a>
+                <a href="/shop">Shop</a>
+                <a href="/services">Services</a>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+            </nav>
+
+            <div class="header-actions" style="display:flex;align-items:center;gap:1rem;">
+                <!-- Search -->
+                <div class="header-search" style="position:relative;">
+                    <button class="search-toggle" onclick="toggleSearch()" aria-label="Search products" title="Search"
+                            style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--color-text);min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--radius-full);transition:background .2s;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </button>
+                    <div id="search-dropdown" style="display:none;position:absolute;top:calc(100% + 8px);right:0;width:380px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-xl);z-index:1001;overflow:hidden;">
+                        <div style="padding:0.75rem;border-bottom:1px solid var(--color-border);">
+                            <input type="text" id="search-input" placeholder="Search products..."
+                                   oninput="debounceSearch(this.value)"
+                                   onkeydown="if(event.key==='Escape')toggleSearch()"
+                                   style="width:100%;padding:0.625rem 0.875rem;font-family:var(--font-body);font-size:0.95rem;color:var(--color-text);background:var(--color-bg);border:1px solid var(--color-border);border-radius:var(--radius-md);outline:none;"
+                                   autocomplete="off">
+                        </div>
+                        <div id="search-results" style="max-height:340px;overflow-y:auto;padding:0.5rem;">
+                            <p style="text-align:center;color:var(--color-text-secondary);font-size:0.85rem;padding:1.5rem;">Type to search products...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode" title="Toggle dark mode">
+                    <span class="theme-icon">🌙</span>
+                </button>
+                <!-- Cart: only visible when logged in -->
+                <a href="/cart" id="header-cart-link" aria-label="Shopping cart" title="Cart"
+                   style="display:none;position:relative;color:var(--color-text);">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    <span id="cart-count" style="display:none;position:absolute;top:-6px;right:-8px;background:var(--color-accent);color:var(--color-accent-on);font-size:.65rem;font-weight:700;width:18px;height:18px;border-radius:50%;align-items:center;justify-content:center;">0</span>
+                </a>
+                <!-- User area: dynamically rendered by JS -->
+                <div id="header-user-area" style="display:flex;align-items:center;"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content" role="main">
+        <script src="/static/js/admin_product_modal.js"></script>
+        {% block content %}{% endblock %}
+        {% include "admin/partials/product_modal.html" %}
+    </main>
+
+    <!-- Chat Widget -->
+    <div id="chat-widget" style="position:fixed;bottom:24px;right:24px;z-index:1000;">
+        <button onclick="toggleChat()" aria-label="Open chat"
+                style="width:56px;height:56px;border-radius:50%;background:var(--color-primary);color:var(--color-primary-on);border:none;font-size:1.5rem;cursor:pointer;box-shadow:var(--shadow-lg);">💬</button>
+        <div id="chat-panel" style="display:none;position:absolute;bottom:70px;right:0;width:380px;height:500px;background:var(--color-surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-xl);overflow:hidden;flex-direction:column;border:1px solid var(--color-border);">
+            <div style="background:var(--color-primary);color:var(--color-primary-on);padding:1rem;font-family:var(--font-heading);">
+                <strong>MakeinWood Assistant</strong>
+                <button onclick="toggleChat()" style="float:right;background:none;border:none;color:var(--color-primary-on);font-size:1.2rem;cursor:pointer;">✕</button>
+            </div>
+            <div id="chat-messages" style="flex:1;overflow-y:auto;padding:1rem;min-height:350px;"></div>
+            <div style="padding:.5rem;border-top:1px solid var(--color-border);display:flex;gap:.5rem;">
+                <input type="text" id="chat-input" placeholder="Ask about our products..."
+                       style="flex:1;padding:10px;border:1px solid var(--color-border);border-radius:var(--radius-md);font-family:var(--font-body);background:var(--color-surface);color:var(--color-text);"
+                       onkeypress="if(event.key==='Enter')sendChat()">
+                <button onclick="sendChat()" class="btn btn-primary btn-sm">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h4>MakeinWood</h4>
+                    <p style="color:inherit;opacity:.8;">Premium handcrafted wood products made with passion and precision. From custom furniture to CNC routing services — every piece tells a story.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <ul><li><a href="/shop">Shop All</a></li><li><a href="/services">Our Services</a></li><li><a href="/about">About Us</a></li><li><a href="/page/custom-orders">Custom Orders</a></li></ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Help</h4>
+                    <ul><li><a href="/page/shipping">Shipping Info</a></li><li><a href="/page/returns">Returns &amp; Refunds</a></li><li><a href="/contact">Contact Us</a></li><li><a href="/page/faq">FAQ</a></li></ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Connect</h4>
+                    <ul><li><a href="#">Instagram</a></li><li><a href="#">WhatsApp</a></li><li><a href="#">Facebook</a></li><li><a href="#">YouTube</a></li></ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 MakeinWood. All rights reserved. Developed and Designed @ <a style="color: var(--color-accent);" href="https://www.infotech.hofbegroups.com" target="_blank" rel="noopener noreferrer">HOFBE INFO TECH</a></p>
+                <div class="payment-badges">
+                    <span style="font-size:0.8rem;opacity:0.7;margin-right:0.25rem;">We accept:</span>
+                    <!-- Visa -->
+                    <svg width="38" height="24" viewBox="0 0 38 24" fill="none"><rect width="38" height="24" rx="4" fill="#1A1F71"/><path d="M15.6 16.2h-2.4l1.5-9.4h2.4l-1.5 9.4zm-4.8 0H8.2l-2.4-7.2c-.1-.4-.3-.6-.7-.7-.6-.3-1.5-.5-2.3-.7l.1-.4h3.8c.5 0 .9.3 1 .9l.9 5.1 2.4-6h2.6l-3.8 9zm17.4-6.1c0-2.4-3.3-2.5-3.3-3.6 0-.3.3-.7 1-.7.5 0 1 .1 1.4.3l.3-1.3c-.5-.2-1.1-.3-1.7-.3-1.8 0-3 1-3 2.3 0 1 .9 1.6 1.6 1.9.7.3 1 .6 1 .9 0 .5-.6.7-1.1.7-.6 0-1.2-.1-1.8-.4l-.3 1.3c.6.3 1.2.4 2 .4 1.9 0 3.2-.9 3.2-2.4zm5.6 6.1h2.2l-1.9-9.4h-2c-.4 0-.8.3-1 .6l-3.4 8.8h2.4l.5-1.3h2.9l.3 1.3zm-2.5-3.2l1.2-3.3.7 3.3h-1.9z" fill="white"/></svg>
+                    <!-- Mastercard -->
+                    <svg width="38" height="24" viewBox="0 0 38 24" fill="none"><rect width="38" height="24" rx="4" fill="#252525"/><circle cx="15" cy="12" r="7" fill="#EB001B"/><circle cx="23" cy="12" r="7" fill="#F79E1B"/><path d="M19 6.8a7 7 0 0 1 2.6 5.2A7 7 0 0 1 19 17.2a7 7 0 0 1-2.6-5.2A7 7 0 0 1 19 6.8z" fill="#FF5F00"/></svg>
+                    <!-- UPI -->
+                    <svg width="38" height="24" viewBox="0 0 38 24" fill="none"><rect width="38" height="24" rx="4" fill="#fff" stroke="#ddd"/><text x="19" y="15" text-anchor="middle" font-size="9" font-weight="bold" fill="#5F259F" font-family="sans-serif">UPI</text></svg>
+                    <!-- PayPal -->
+                    <svg width="38" height="24" viewBox="0 0 38 24" fill="none"><rect width="38" height="24" rx="4" fill="#fff" stroke="#ddd"/><text x="19" y="15" text-anchor="middle" font-size="7" font-weight="bold" fill="#003087" font-family="sans-serif">PayPal</text></svg>
+                    <!-- RuPay -->
+                    <svg width="38" height="24" viewBox="0 0 38 24" fill="none"><rect width="38" height="24" rx="4" fill="#fff" stroke="#ddd"/><text x="19" y="15" text-anchor="middle" font-size="7" font-weight="bold" fill="#097A44" font-family="sans-serif">RuPay</text></svg>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        /* ── Promotional Banner ── */
+        (async function loadPromoBanner() {
+            try {
+                var dismissed = sessionStorage.getItem('miw_banner_dismissed');
+                if (dismissed) return;
+                var res = await fetch('/api/v1/cms/banners');
+                var data = await res.json();
+                var banners = (data.data || []).filter(function(b){ return b.is_active; });
+                if (banners.length === 0) return;
+                var banner = banners[0];
+                var el = document.getElementById('promo-banner');
+                document.getElementById('promo-banner-text').textContent = banner.text || banner.title || '';
+                if (banner.link_url) {
+                    var linkEl = document.getElementById('promo-banner-link');
+                    linkEl.href = banner.link_url;
+                    linkEl.textContent = banner.link_text || 'Shop Now';
+                    linkEl.style.display = 'inline';
+                }
+                if (banner.background_color) el.style.background = banner.background_color;
+                if (banner.text_color) { el.style.color = banner.text_color; }
+                el.style.display = 'block';
+            } catch(e) { /* banners API not available */ }
+        })();
+        function dismissBanner() {
+            document.getElementById('promo-banner').style.display = 'none';
+            sessionStorage.setItem('miw_banner_dismissed', '1');
+        }
+
+        /* ── Theme toggle ── */
+        function toggleTheme() {
+            var html = document.documentElement;
+            var current = html.getAttribute('data-theme');
+            var next = current === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            localStorage.setItem('miw_theme', next);
+            updateThemeIcon(next);
+        }
+        function updateThemeIcon(theme) {
+            var icon = document.querySelector('.theme-icon');
+            if (icon) icon.textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+        (function(){
+            var saved = localStorage.getItem('miw_theme');
+            if (saved) updateThemeIcon(saved);
+            else if (window.matchMedia && window.matchMedia('(prefers-color-scheme:dark)').matches) updateThemeIcon('dark');
+        })();
+
+        /* ── Auth-aware header: cart + user name ── */
+        (function miwInitHeader() {
+            var token = localStorage.getItem('miw_token');
+            var cartLink = document.getElementById('header-cart-link');
+            var userArea = document.getElementById('header-user-area');
+
+            if (!token) {
+                // Not logged in: hide cart, show Login pill
+                if (cartLink) cartLink.style.display = 'none';
+                if (userArea) userArea.innerHTML =
+                    '<a href="/account" style="display:inline-flex;align-items:center;gap:6px;padding:7px 18px;' +
+                    'background:var(--color-primary);color:var(--color-primary-on);' +
+                    'border-radius:var(--radius-full);font-size:0.85rem;font-weight:700;text-decoration:none;transition:opacity .2s;"' +
+                    ' onmouseover="this.style.opacity=.85" onmouseout="this.style.opacity=1">' +
+                    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' +
+                    'Login</a>';
+                return;
+            }
+
+            // Logged in: show cart icon
+            if (cartLink) cartLink.style.display = 'inline-flex';
+
+            // Decode JWT for userId + name without a library
+            var userId = null, firstName = 'You';
+            try {
+                var pl = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+                userId = pl.sub;
+                if (pl.name) firstName = pl.name.split(' ')[0];
+                else if (pl.first_name) firstName = pl.first_name;
+            } catch (e) {}
+
+            // Expose user-scoped cart key globally so all pages use it
+            var cartKey = userId ? ('miw_cart_' + userId) : 'miw_cart';
+            window._miwUserId  = userId;
+            window._miwCartKey = cartKey;
+
+            // Populate cart badge from user-scoped key
+            try {
+                var cart = JSON.parse(localStorage.getItem(cartKey) || '[]');
+                var badge = document.getElementById('cart-count');
+                if (badge && cart.length) {
+                    var total = cart.reduce(function(s, i) { return s + (i.quantity || 1); }, 0);
+                    badge.textContent = total;
+                    badge.style.display = 'flex';
+                }
+            } catch (e) {}
+
+            // User name pill
+            if (userArea) userArea.innerHTML =
+                '<a href="/account" id="header-acct-link"' +
+                ' style="display:inline-flex;align-items:center;gap:7px;padding:6px 14px;' +
+                'background:var(--color-bg-secondary);border:1px solid var(--color-border);' +
+                'border-radius:var(--radius-full);font-size:0.85rem;font-weight:600;color:var(--color-text);' +
+                'text-decoration:none;transition:border-color .2s;"' +
+                ' onmouseover="this.style.borderColor=\'var(--color-primary)\'"' +
+                ' onmouseout="this.style.borderColor=\'var(--color-border)\'">' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' +
+                '<span id="header-user-name">' + firstName + '</span>' +
+                '</a>';
+
+            // Fetch real first name from profile
+            fetch('/api/v1/customers/me', { headers: { 'Authorization': 'Bearer ' + token } })
+                .then(function(r) { return r.ok ? r.json() : null; })
+                .then(function(d) {
+                    if (!d || !d.data) return;
+                    var name = d.data.first_name || (d.data.full_name ? d.data.full_name.split(' ')[0] : null);
+                    if (name) {
+                        var el = document.getElementById('header-user-name');
+                        if (el) el.textContent = name;
+                    }
+                }).catch(function() {});
+        })();
+
+        /* Expose global badge updater used by cart/product pages */
+        window.miwUpdateCartBadge = function(count) {
+            var badge = document.getElementById('cart-count');
+            if (!badge) return;
+            if (count > 0) { badge.textContent = count; badge.style.display = 'flex'; }
+            else badge.style.display = 'none';
+        };
+
+        /* ── Search ── */
+        let searchOpen = false;
+        let searchTimer = null;
+        function toggleSearch() {
+            var dd = document.getElementById('search-dropdown');
+            searchOpen = !searchOpen;
+            dd.style.display = searchOpen ? 'block' : 'none';
+            if (searchOpen) {
+                setTimeout(function(){ document.getElementById('search-input').focus(); }, 50);
+            }
+        }
+        // Close search on outside click
+        document.addEventListener('click', function(e) {
+            if (searchOpen && !e.target.closest('.header-search')) {
+                document.getElementById('search-dropdown').style.display = 'none';
+                searchOpen = false;
+            }
+        });
+        function debounceSearch(query) {
+            clearTimeout(searchTimer);
+            var resultsDiv = document.getElementById('search-results');
+            if (query.length < 2) {
+                resultsDiv.innerHTML = '<p style="text-align:center;color:var(--color-text-secondary);font-size:0.85rem;padding:1.5rem;">Type to search products...</p>';
+                return;
+            }
+            resultsDiv.innerHTML = '<p style="text-align:center;color:var(--color-text-secondary);font-size:0.85rem;padding:1rem;">Searching...</p>';
+            searchTimer = setTimeout(function(){ performSearch(query); }, 350);
+        }
+        async function performSearch(query) {
+            var resultsDiv = document.getElementById('search-results');
+            try {
+                var res = await fetch('/api/v1/products?search=' + encodeURIComponent(query) + '&per_page=6');
+                var data = await res.json();
+                var items = Array.isArray(data.data) ? data.data : (data.data?.items || []);
+                if (items.length === 0) {
+                    resultsDiv.innerHTML = '<p style="text-align:center;color:var(--color-text-secondary);font-size:0.85rem;padding:1.5rem;">No products found for "' + query + '"</p>';
+                    return;
+                }
+                resultsDiv.innerHTML = items.map(function(p) {
+                    return '<a href="/product/' + p.slug + '" style="display:flex;gap:0.75rem;padding:0.6rem;border-radius:var(--radius-md);text-decoration:none;color:inherit;transition:background .15s;align-items:center;" onmouseover="this.style.background=\'var(--color-surface-alt)\'" onmouseout="this.style.background=\'transparent\'">'
+                        + (p.primary_image ? '<img src="' + p.primary_image + '" alt="" style="width:48px;height:48px;border-radius:var(--radius-sm);object-fit:cover;flex-shrink:0;" loading="lazy">' : '<div style="width:48px;height:48px;border-radius:var(--radius-sm);background:var(--color-surface-alt);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.2rem;">🪵</div>')
+                        + '<div style="min-width:0;">'
+                        + '<p style="font-weight:600;font-size:0.9rem;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + p.name + '</p>'
+                        + '<p style="color:var(--color-primary);font-weight:700;font-size:0.85rem;margin:0.15rem 0 0 0;">₹' + Number(p.base_price).toLocaleString('en-IN') + '</p>'
+                        + '</div></a>';
+                }).join('') + '<a href="/shop?search=' + encodeURIComponent(query) + '" style="display:block;text-align:center;padding:0.75rem;color:var(--color-primary);font-weight:600;font-size:0.85rem;border-top:1px solid var(--color-border);text-decoration:none;">View all results &rarr;</a>';
+            } catch(e) {
+                resultsDiv.innerHTML = '<p style="text-align:center;color:var(--color-error);font-size:0.85rem;padding:1rem;">Search failed. Try again.</p>';
+            }
+        }
+
+        /* ── Chat widget ── */
+        var chatSessionId = null;
+        function toggleChat() {
+            var panel = document.getElementById('chat-panel');
+            panel.style.display = panel.style.display === 'none' ? 'flex' : 'none';
+            if (!chatSessionId) {
+                chatSessionId = 'web_' + Math.random().toString(36).substring(2, 14);
+                addChatMessage('assistant', 'Welcome to MakeinWood! 🌿 How can I help you today?');
+            }
+        }
+        function addChatMessage(role, text) {
+            var div = document.createElement('div');
+            div.style.cssText = 'margin-bottom:12px;padding:10px 14px;border-radius:12px;max-width:80%;font-size:0.9rem;line-height:1.4;' +
+                (role === 'user'
+                    ? 'background:var(--color-primary);color:var(--color-primary-on);margin-left:auto;border-bottom-right-radius:4px;'
+                    : 'background:var(--color-surface-alt);color:var(--color-text);border-bottom-left-radius:4px;');
+            div.textContent = text;
+            document.getElementById('chat-messages').appendChild(div);
+            document.getElementById('chat-messages').scrollTop = 999999;
+        }
+        async function sendChat() {
+            var input = document.getElementById('chat-input');
+            var msg = input.value.trim();
+            if (!msg) return;
+            input.value = '';
+            addChatMessage('user', msg);
+            try {
+                var res = await fetch('/api/v1/social/webchat/message', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ session_id: chatSessionId, message: msg })
+                });
+                var data = await res.json();
+                addChatMessage('assistant', data.data?.reply || 'Sorry, something went wrong.');
+            } catch(e) {
+                addChatMessage('assistant', 'Connection error. Please try again.');
+            }
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

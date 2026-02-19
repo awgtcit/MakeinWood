@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% set active_page = "shop" %}
+
+{% block title %}Shop — MakeinWood{% endblock %}
+
+{% block extra_css %}
+<style>
+    .shop-layout { display: grid; grid-template-columns: 260px 1fr; gap: var(--spacing-xl); padding: var(--spacing-xl) 0; }
+    .shop-sidebar { position: sticky; top: calc(var(--header-height) + 24px); align-self: start; background:var(--color-bg-card); padding:var(--spacing-lg); border-radius:var(--radius-md); box-shadow:var(--shadow-sm); }
+    .filter-section { margin-bottom: var(--spacing-lg); padding-bottom:var(--spacing-lg); border-bottom:1px solid var(--color-border); }
+    .filter-section:last-child { border-bottom:none; }
+    .filter-section h4 { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: var(--spacing-md); color: var(--color-text-primary); }
+    .filter-section label { display: flex; align-items: center; gap: var(--spacing-sm); font-size: 0.9rem; margin-bottom: var(--spacing-sm); cursor: pointer; color: var(--color-text-secondary); transition:color 0.2s; }
+    .filter-section label:hover { color:var(--color-primary); }
+    .filter-section input[type="checkbox"] { accent-color: var(--color-primary); }
+    .view-toggle { display:flex; gap:8px; background:var(--color-bg-secondary); padding:4px; border-radius:var(--radius-sm); }
+    .view-toggle button { padding:8px 16px; border:none; background:transparent; cursor:pointer; border-radius:4px; transition:all 0.2s; }
+    .view-toggle button.active { background:white; box-shadow:0 2px 4px rgba(0,0,0,0.1); }
+    .product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-lg); }
+    .product-grid.list-view { grid-template-columns: 1fr; }
+    .product-card {
+        background: var(--color-bg-card); border-radius: var(--radius-md); overflow: hidden;
+        box-shadow: var(--shadow-sm); transition: all 0.3s; position:relative;
+    }
+    .product-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+    .product-card .quick-view { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); opacity:0; transition:opacity 0.3s; z-index:10; }
+    .product-card:hover .quick-view { opacity:1; }
+    .product-img { aspect-ratio: 1; background: linear-gradient(135deg, #f5f3f0 0%, #fff 100%); overflow: hidden; position:relative; }
+    .product-img img { width: 100%; height: 100%; object-fit: cover; transition:transform 0.3s; }
+    .product-card:hover .product-img img { transform:scale(1.05); }
+    .product-info { padding: var(--spacing-md); }
+    .product-category { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--color-accent-dark); margin-bottom: 4px; font-weight:600; }
+    .product-name { font-family: var(--font-heading); font-size: 1rem; margin-bottom: var(--spacing-sm); line-height:1.4; }
+    .product-price { font-weight: 700; color: var(--color-primary); font-size: 1.05rem; }
+    .product-grid.list-view .product-card { display:flex; }
+    .product-grid.list-view .product-img { aspect-ratio:4/3; width:280px; flex-shrink:0; }
+    .product-grid.list-view .product-info { flex:1; display:flex; flex-direction:column; justify-content:center; padding:var(--spacing-lg); }
+    .empty-state { text-align:center; padding:var(--spacing-xxl) var(--spacing-xl); }
+    .empty-state svg { width:120px; height:120px; opacity:0.3; margin-bottom:var(--spacing-lg); }
+    .sort-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg); padding-bottom: var(--spacing-md); border-bottom: 1px solid var(--color-border); }
+    .sort-bar select { padding: 8px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-family: var(--font-body); }
+    .pagination { display: flex; justify-content: center; gap: var(--spacing-sm); margin-top: var(--spacing-xl); }
+    .pagination a, .pagination span { padding: 8px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.9rem; transition:all 0.2s; }
+    .pagination a:hover { background:var(--color-primary); color:white; border-color:var(--color-primary); text-decoration:none; }
+    .pagination .active { background: var(--color-primary); color: white; border-color: var(--color-primary); }
+    @media (max-width: 768px) {
+        .shop-layout { grid-template-columns: 1fr; }
+        .product-grid { grid-template-columns: repeat(2, 1fr); }
+        .shop-sidebar { display: none; }
+        .product-grid.list-view .product-card { flex-direction:column; }
+        .product-grid.list-view .product-img { width:100%; aspect-ratio:1; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section style="padding:var(--spacing-xl) 0;background:var(--color-bg-secondary);border-bottom:1px solid var(--color-border);">
+    <div class="container">
+        <h1 style="font-size:2rem;">Shop All Products</h1>
+        <p style="color:var(--color-text-muted);">Handcrafted wood products made with love and precision</p>
+    </div>
+</section>
+
+<div class="container">
+    <div class="shop-layout">
+        <!-- Sidebar Filters -->
+        <aside class="shop-sidebar">
+            <div class="filter-section">
+                <h4>Categories</h4>
+                <div id="category-filters"></div>
+            </div>
+            <div class="filter-section">
+                <h4>Price Range</h4>
+                <label><input type="checkbox" name="price" value="0-1000"> Under ₹1,000</label>
+                <label><input type="checkbox" name="price" value="1000-5000"> ₹1,000 – ₹5,000</label>
+                <label><input type="checkbox" name="price" value="5000-15000"> ₹5,000 – ₹15,000</label>
+                <label><input type="checkbox" name="price" value="15000-50000"> ₹15,000 – ₹50,000</label>
+                <label><input type="checkbox" name="price" value="50000+"> ₹50,000+</label>
+            </div>
+            <div class="filter-section">
+                <h4>Material</h4>
+                <label><input type="checkbox" name="material" value="teak"> Teak</label>
+                <label><input type="checkbox" name="material" value="walnut"> Walnut</label>
+                <label><input type="checkbox" name="material" value="oak"> Oak</label>
+                <label><input type="checkbox" name="material" value="pine"> Pine</label>
+                <label><input type="checkbox" name="material" value="mdf"> MDF</label>
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="applyFilters()">Apply Filters</button>
+        </aside>
+
+        <!-- Product Grid -->
+        <div>
+            <div class="sort-bar">
+                <span id="result-count" style="font-size:0.9rem;color:var(--color-text-muted);">Loading...</span>
+                <div style="display:flex;align-items:center;gap:var(--spacing-md);">
+                    <div class="view-toggle">
+                        <button onclick="toggleView('grid')" id="view-grid" class="active" title="Grid View">☰</button>
+                        <button onclick="toggleView('list')" id="view-list" title="List View">≡</button>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:var(--spacing-sm);">
+                        <label for="sort" style="font-size:0.9rem;">Sort:</label>
+                        <select id="sort" onchange="loadProducts()">
+                        <option value="newest">Newest</option>
+                        <option value="price_asc">Price: Low to High</option>
+                        <option value="price_desc">Price: High to Low</option>
+                        <option value="name_asc">Name: A–Z</option>
+                    </select>
+                </div>
+                </div>
+            </div>
+            <div class="product-grid" id="product-grid"></div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentPage = 1;
+    let currentView = 'grid';
+    
+    function toggleView(view) {
+        currentView = view;
+        document.getElementById('product-grid').className = view === 'list' ? 'product-grid list-view' : 'product-grid';
+        document.getElementById('view-grid').classList.toggle('active', view === 'grid');
+        document.getElementById('view-list').classList.toggle('active', view === 'list');
+    }
+    
+    async function loadProducts(page = 1) {
+        currentPage = page;
+        const sort = document.getElementById('sort').value;
+        const params = new URLSearchParams({ page, per_page: 12, sort });
+        
+        // Get URL search params for category etc.
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('category')) params.set('category', urlParams.get('category'));
+        if (urlParams.get('search')) params.set('search', urlParams.get('search'));
+        
+        try {
+            const res = await fetch(`/api/v1/products?${params}`);
+            const data = await res.json();
+            const items = Array.isArray(data.data) ? data.data : (data.data?.items || []);
+            const total = data.meta?.pagination?.total || data.data?.total || items.length;
+            
+            document.getElementById('result-count').textContent = `${total} products`;
+            
+            document.getElementById('product-grid').innerHTML = items.length ? items.map(p => `
+                <a href="/product/${p.slug}" style="text-decoration:none;color:inherit;">
+                    <div class="product-card">
+                        <div class="product-img">
+                            ${p.primary_image ? `<img src="${p.primary_image}" alt="${p.name}">` : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--color-text-muted);font-size:3rem;opacity:0.2;">🪵</div>'}
+                            <button class="quick-view btn btn-sm btn-accent" onclick="event.preventDefault();alert('Quick view coming soon!');" style="padding:8px 20px;">Quick View</button>
+                        </div>
+                        <div class="product-info">
+                            <p class="product-category">${p.category_name || 'WOOD PRODUCT'}</p>
+                            <h3 class="product-name">${p.name}</h3>
+                            <div style="display:flex;justify-content:space-between;align-items:center;">
+                                <p class="product-price">₹${Number(p.base_price).toLocaleString('en-IN')}</p>
+                                <span style="font-size:0.85rem;color:var(--color-text-muted);">★ 4.8</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            `).join('') : `
+                <div style="grid-column:1/-1;" class="empty-state">
+                    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="2"/>
+                        <path d="M35 45 Q35 35, 42 35 Q50 35, 50 42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M65 45 Q65 35, 58 35 Q50 35, 50 42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M30 60 Q50 75, 70 60" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <h3 style="font-size:1.5rem;margin-bottom:var(--spacing-sm);color:var(--color-text-primary);">No products found</h3>
+                    <p style="color:var(--color-text-muted);margin-bottom:var(--spacing-lg);">Try adjusting your filters or search terms</p>
+                    <a href="/shop" class="btn btn-primary">Clear Filters</a>
+                </div>
+            `;
+            
+            // Pagination
+            const totalPages = Math.ceil(total / 12);
+            let pagHtml = '';
+            for (let i = 1; i <= totalPages && i <= 10; i++) {
+                pagHtml += `<a href="#" onclick="loadProducts(${i});return false;" class="${i === currentPage ? 'active' : ''}">${i}</a>`;
+            }
+            document.getElementById('pagination').innerHTML = pagHtml;
+        } catch(e) {
+            document.getElementById('product-grid').innerHTML = '<p style="text-align:center;padding:40px;color:var(--color-text-muted);">Failed to load products.</p>';
+        }
+    }
+    
+    loadProducts();
+</script>
+{% endblock %}

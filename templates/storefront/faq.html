@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% set active_page = "faq" %}
+
+{% block title %}Frequently Asked Questions — MakeinWood{% endblock %}
+
+{% block content %}
+
+<!-- FAQ Section -->
+<section class="faq-section" id="faq-section">
+    <div class="container">
+        <div style="text-align:center;margin-bottom:3rem;">
+            <p style="text-transform:uppercase;letter-spacing:3px;font-size:0.85rem;color:var(--color-primary);margin-bottom:1rem;font-weight:600;">FAQ</p>
+            <h2 style="font-size:2.5rem;color:var(--color-text);letter-spacing:-0.5px;margin:0;">Frequently Asked Questions</h2>
+        </div>
+        <div id="faq-list" style="max-width:800px;margin:0 auto;">
+            <!-- Static FAQs (dynamic ones loaded from API if available) -->
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    <span>Do you offer custom woodworking services?</span>
+                    <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+                <div class="faq-answer">Yes! We specialize in custom CNC routing, furniture making, and wood restoration. You can book a consultation through our Services page or chat with our AI assistant for quick estimates.</div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    <span>What types of wood do you use?</span>
+                    <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+                <div class="faq-answer">We work with a variety of premium woods including teak, rosewood, walnut, oak, and pine. All our materials are sustainably sourced from certified suppliers.</div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    <span>How long does delivery take?</span>
+                    <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+                <div class="faq-answer">Standard products ship within 5-7 business days across India. Custom orders typically take 2-4 weeks depending on complexity. International shipping is available upon request.</div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    <span>Do you ship internationally?</span>
+                    <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+                <div class="faq-answer">Yes, we ship to UAE, UK, US, and other select countries. International shipping costs are calculated at checkout based on weight and destination.</div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    <span>What is your return policy?</span>
+                    <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+                <div class="faq-answer">We offer a 7-day return window for ready-made products in their original condition. Custom-made items are non-returnable but are covered by our quality guarantee. Contact us for any concerns.</div>
+            </div>
+        </div>
+    </div>
+</section>
+<script>
+// Simple FAQ toggle
+Array.from(document.querySelectorAll('.faq-question')).forEach(btn => {
+    btn.addEventListener('click', function() {
+        this.classList.toggle('open');
+        const answer = this.nextElementSibling;
+        if (answer.style.maxHeight) {
+            answer.style.maxHeight = null;
+        } else {
+            answer.style.maxHeight = answer.scrollHeight + 'px';
+        }
+    });
+});
+</script>
+{% endblock %}

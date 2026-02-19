@@ -1,0 +1,121 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Customer Management{% endblock %}
+
+{% block admin_content %}
+<div class="page-header">
+  <h1>Customers</h1>
+  <div class="header-actions">
+    <input type="text" id="cust-search" placeholder="Search by name or email..." style="padding:.5rem;border:1px solid #ddd;border-radius:6px;width:280px;" onkeyup="debounceCust()">
+  </div>
+</div>
+
+<div class="card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Orders</th>
+        <th>Lifetime Value</th>
+        <th>Joined</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="cust-body">
+      <tr><td colspan="7" style="text-align:center;padding:2rem;">Loading...</td></tr>
+    </tbody>
+  </table>
+  <div id="cust-pagination" class="pagination"></div>
+</div>
+
+<!-- Customer Detail Modal -->
+<div id="cust-modal" class="admin-modal" style="display:none;">
+  <div class="admin-modal-content wide-modal">
+    <div class="modal-header">
+      <h2 id="cm-title">Customer Details</h2>
+      <button onclick="closeCustModal()">&times;</button>
+    </div>
+    <div id="cm-body">Loading...</div>
+  </div>
+</div>
+
+<style>
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;}
+.header-actions{display:flex;gap:.75rem;}
+.card{background:#fff;border-radius:12px;padding:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.pagination{display:flex;gap:.5rem;justify-content:center;margin-top:1rem;}
+.pagination button{padding:.4rem .8rem;border:1px solid #ddd;border-radius:6px;background:#fff;cursor:pointer;}
+.pagination button.active{background:var(--admin-primary,#6A4A2F);color:#fff;}
+.admin-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:3000;display:flex;align-items:center;justify-content:center;}
+.admin-modal-content{background:#fff;border-radius:12px;padding:2rem;max-width:700px;width:95%;max-height:85vh;overflow-y:auto;}
+.wide-modal{max-width:800px;}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;}
+.modal-header button{background:none;border:none;font-size:1.5rem;cursor:pointer;}
+.cust-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.cust-detail-grid p{margin:.25rem 0;}
+</style>
+
+<script>
+const token=localStorage.getItem('miw_token');
+const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+let custTimer;
+function debounceCust(){clearTimeout(custTimer);custTimer=setTimeout(()=>loadCustomers(),300);}
+
+document.addEventListener('DOMContentLoaded',loadCustomers);
+
+async function loadCustomers(page=1){
+  const search=document.getElementById('cust-search').value;
+  let url=`/api/v1/admin/customers?page=${page}&per_page=20`;
+  if(search) url+=`&search=${encodeURIComponent(search)}`;
+  try{
+    const r=await fetch(url,{headers});
+    const d=await r.json();
+    const body=document.getElementById('cust-body');
+    if(!d.data||!d.data.length){body.innerHTML='<tr><td colspan="7" style="text-align:center;padding:2rem;">No customers found.</td></tr>';return;}
+    body.innerHTML=d.data.map(c=>`<tr>
+      <td><strong>${c.full_name}</strong></td>
+      <td>${c.email}</td>
+      <td>${c.phone||'—'}</td>
+      <td>${c.order_count||0}</td>
+      <td>₹${Number(c.lifetime_value||0).toLocaleString()}</td>
+      <td>${new Date(c.created_at).toLocaleDateString()}</td>
+      <td><button class="btn btn-sm" onclick="viewCustomer('${c.id}')">View</button></td>
+    </tr>`).join('');
+    if(d.pagination){
+      const pg=d.pagination;
+      let html='';
+      for(let i=1;i<=Math.min(pg.total_pages,10);i++){
+        html+=`<button class="${i===pg.page?'active':''}" onclick="loadCustomers(${i})">${i}</button>`;
+      }
+      document.getElementById('cust-pagination').innerHTML=html;
+    }
+  }catch(e){console.error(e);}
+}
+
+async function viewCustomer(id){
+  document.getElementById('cust-modal').style.display='flex';
+  document.getElementById('cm-body').innerHTML='Loading...';
+  try{
+    const r=await fetch(`/api/v1/admin/customers/${id}`,{headers});
+    const d=await r.json();
+    const c=d.data;
+    document.getElementById('cm-title').textContent=c.full_name;
+    document.getElementById('cm-body').innerHTML=`
+      <div class="cust-detail-grid">
+        <p><strong>Email:</strong> ${c.email}</p>
+        <p><strong>Phone:</strong> ${c.phone||'—'}</p>
+        <p><strong>Status:</strong> ${c.is_active?'Active':'Inactive'}</p>
+        <p><strong>Joined:</strong> ${new Date(c.created_at).toLocaleDateString()}</p>
+        <p><strong>Last Login:</strong> ${c.last_login_at?new Date(c.last_login_at).toLocaleString():'Never'}</p>
+        <p><strong>Language:</strong> ${c.preferred_language||'en'}</p>
+      </div>
+      <h4 style="margin-top:1.5rem;">Addresses</h4>
+      ${(c.addresses||[]).length?c.addresses.map(a=>`<p>${a.label}: ${a.address_line1}, ${a.city} ${a.postal_code}</p>`).join(''):'<p style="color:#888;">No addresses.</p>'}
+    `;
+  }catch(e){document.getElementById('cm-body').innerHTML='Error loading customer.';}
+}
+
+function closeCustModal(){document.getElementById('cust-modal').style.display='none';}
+</script>
+{% endblock %}

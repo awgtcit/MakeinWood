@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Shopping Cart — MakeinWood{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1 style="margin-bottom:2rem;">Your Cart</h1>
+
+    <div class="cart-layout">
+      <!-- Cart Items -->
+      <div id="cart-items" class="cart-items">
+        <p class="empty-cart">Your cart is empty. <a href="/shop">Browse products</a></p>
+      </div>
+
+      <!-- Order Summary -->
+      <div id="cart-summary" class="cart-summary" style="display:none;">
+        <h3>Order Summary</h3>
+        <div class="summary-line"><span>Subtotal</span><span id="cs-subtotal">₹0</span></div>
+        <div class="summary-line"><span>Shipping</span><span id="cs-shipping">Calculated at checkout</span></div>
+        <div class="summary-line"><span>Tax (GST 18%)</span><span id="cs-tax">₹0</span></div>
+        <hr>
+        <div class="summary-line total"><span>Total</span><span id="cs-total">₹0</span></div>
+        <button class="btn btn-primary btn-full" onclick="proceedToCheckout()" style="margin-top:1.5rem;">Proceed to Checkout</button>
+        <a href="/shop" class="btn btn-outline btn-full" style="margin-top:.75rem;">Continue Shopping</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.cart-layout{display:grid;grid-template-columns:1fr 360px;gap:2rem;align-items:flex-start;}
+.cart-items{display:flex;flex-direction:column;gap:1rem;}
+.cart-item{display:grid;grid-template-columns:100px 1fr auto;gap:1.5rem;align-items:center;background:#fff;padding:1.25rem;border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);}
+.cart-item img{width:100px;height:100px;object-fit:cover;border-radius:var(--radius-md);}
+.cart-item-info h4{margin-bottom:.25rem;}
+.cart-item-info .material{font-size:.85rem;color:#888;}
+.cart-item-info .price{font-weight:700;color:var(--color-primary);margin-top:.25rem;}
+.cart-item-actions{display:flex;flex-direction:column;align-items:flex-end;gap:.5rem;}
+.qty-control{display:flex;align-items:center;gap:.5rem;}
+.qty-control button{width:30px;height:30px;border:1px solid #ddd;border-radius:var(--radius-sm);background:none;cursor:pointer;font-size:1.1rem;}
+.qty-control span{min-width:20px;text-align:center;}
+.remove-btn{color:#c00;font-size:.85rem;cursor:pointer;background:none;border:none;}
+.cart-summary{background:#fff;padding:2rem;border-radius:var(--radius-lg);box-shadow:var(--shadow-md);position:sticky;top:100px;}
+.summary-line{display:flex;justify-content:space-between;padding:.5rem 0;font-size:.95rem;}
+.summary-line.total{font-size:1.2rem;font-weight:700;color:var(--color-primary);}
+.empty-cart{text-align:center;padding:3rem;color:#888;font-size:1.1rem;}
+.empty-cart a{color:var(--color-primary);font-weight:600;}
+.btn-full{width:100%;text-align:center;}
+@media(max-width:768px){.cart-layout{grid-template-columns:1fr;}}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Require login to view cart
+  var token = localStorage.getItem('miw_token');
+  if (!token) {
+    sessionStorage.setItem('miw_redirect_after_login', '/cart');
+    window.location.replace('/account');
+    return;
+  }
+  renderCart();
+});
+
+function _cartKey() {
+  if (window._miwCartKey) return window._miwCartKey;
+  // Fallback: decode userId from token
+  try {
+    var token = localStorage.getItem('miw_token');
+    var pl = JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+    return 'miw_cart_' + pl.sub;
+  } catch(e) { return 'miw_cart'; }
+}
+function getCart(){
+  try{return JSON.parse(localStorage.getItem(_cartKey())||'[]');}
+  catch(e){return [];}
+}
+function saveCart(cart){localStorage.setItem(_cartKey(),JSON.stringify(cart));}
+
+function renderCart(){
+  const cart=getCart();
+  const container=document.getElementById('cart-items');
+  const summary=document.getElementById('cart-summary');
+  if(!cart.length){
+    container.innerHTML='<p class="empty-cart">Your cart is empty. <a href="/shop">Browse products</a></p>';
+    summary.style.display='none';
+    return;
+  }
+  summary.style.display='block';
+  container.innerHTML=cart.map((item,i)=>`
+    <div class="cart-item">
+      <img src="${item.image||'/static/images/placeholder.png'}" alt="${item.name}">
+      <div class="cart-item-info">
+        <h4>${item.name}</h4>
+        <p class="material">${item.material||''}</p>
+        <p class="price">₹${Number(item.price).toLocaleString()}</p>
+      </div>
+      <div class="cart-item-actions">
+        <div class="qty-control">
+          <button onclick="changeQty(${i},-1)">−</button>
+          <span>${item.quantity||1}</span>
+          <button onclick="changeQty(${i},1)">+</button>
+        </div>
+        <p style="font-weight:700;">₹${(item.price*(item.quantity||1)).toLocaleString()}</p>
+        <button class="remove-btn" onclick="removeItem(${i})">✕ Remove</button>
+      </div>
+    </div>
+  `).join('');
+  updateSummary(cart);
+}
+
+function changeQty(index,delta){
+  const cart=getCart();
+  cart[index].quantity=Math.max(1,(cart[index].quantity||1)+delta);
+  saveCart(cart);renderCart();
+}
+
+function removeItem(index){
+  const cart=getCart();
+  cart.splice(index,1);
+  saveCart(cart);renderCart();
+}
+
+function updateSummary(cart){
+  const subtotal=cart.reduce((s,i)=>s+i.price*(i.quantity||1),0);
+  const taxRate=0.18;
+  const tax=Math.round(subtotal*taxRate);
+  const shipping=subtotal>=2000?0:150;
+  const total=subtotal+tax+shipping;
+  document.getElementById('cs-subtotal').textContent='₹'+subtotal.toLocaleString();
+  document.getElementById('cs-shipping').textContent=shipping===0?'FREE':'₹'+shipping;
+  document.getElementById('cs-tax').textContent='₹'+tax.toLocaleString();
+  document.getElementById('cs-total').textContent='₹'+total.toLocaleString();
+}
+
+function proceedToCheckout(){
+  const token=localStorage.getItem('miw_token');
+  if(!token){
+    // Store intended destination and redirect to login
+    sessionStorage.setItem('miw_redirect_after_login', '/cart');
+    window.location.href='/account';
+    return;
+  }
+  window.location.href='/checkout';
+}
+</script>
+{% endblock %}

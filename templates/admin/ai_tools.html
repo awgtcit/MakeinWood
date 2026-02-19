@@ -1,0 +1,29 @@
+{% extends "admin/base_admin.html" %}
+{% set admin_page = 'ai' %}
+
+{% block title %}AI Tools — MakeinWood Admin{% endblock %}
+
+{% block admin_content %}
+<div style="margin-bottom:2rem;">
+    <h1>🧠 AI Tools</h1>
+    <p style="color:#888;">AI-powered tools for product descriptions, image tagging, and more.</p>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <h3 style="margin-bottom:1rem;">📝 Product Description Generator</h3>
+        <p style="color:#888;margin-bottom:1rem;">Generate compelling product descriptions using AI.</p>
+        <button class="btn-admin btn-admin-primary" onclick="alert('Select a product from the Products page to generate descriptions.')">Generate Description</button>
+    </div>
+    <div class="stat-card">
+        <h3 style="margin-bottom:1rem;">🏷️ Auto-Tagging</h3>
+        <p style="color:#888;margin-bottom:1rem;">Automatically tag products based on their attributes.</p>
+        <button class="btn-admin btn-admin-primary" onclick="alert('Auto-tagging will be available soon.')">Auto-Tag Products</button>
+    </div>
+    <div class="stat-card">
+        <h3 style="margin-bottom:1rem;">💬 Chat Insights</h3>
+        <p style="color:#888;margin-bottom:1rem;">Analyze customer conversations for trends and feedback.</p>
+        <button class="btn-admin btn-admin-primary" onclick="alert('Chat insights will be available soon.')">View Insights</button>
+    </div>
+</div>
+{% endblock %}

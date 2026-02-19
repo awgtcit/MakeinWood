@@ -1,0 +1,80 @@
+{% extends "setup/base_setup.html" %}
+
+{% block title %}Database — MakeinWood Setup{% endblock %}
+
+{% block setup_content %}
+<h2>Database Connection</h2>
+<p class="desc">Enter your SQL Server details. We'll test the connection before proceeding.</p>
+
+<form method="POST" action="{{ url_for('setup.database_submit') }}" id="dbForm">
+    <div class="form-group">
+        <label for="db_driver">ODBC Driver</label>
+        <select id="db_driver" name="db_driver">
+            <option value="ODBC Driver 17 for SQL Server" {% if db.get('db_driver','') == 'ODBC Driver 17 for SQL Server' %}selected{% endif %}>
+                ODBC Driver 17 for SQL Server
+            </option>
+            <option value="ODBC Driver 18 for SQL Server" {% if db.get('db_driver','') == 'ODBC Driver 18 for SQL Server' %}selected{% endif %}>
+                ODBC Driver 18 for SQL Server
+            </option>
+        </select>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label for="db_server">Server / Host</label>
+            <input type="text" id="db_server" name="db_server"
+                   value="{{ db.get('db_server', 'localhost') }}"
+                   placeholder="localhost" required>
+        </div>
+        <div class="form-group">
+            <label for="db_port">Port</label>
+            <input type="number" id="db_port" name="db_port"
+                   value="{{ db.get('db_port', '1433') }}"
+                   placeholder="1433" required>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="db_name">Database Name</label>
+        <input type="text" id="db_name" name="db_name"
+               value="{{ db.get('db_name', 'makeinwood') }}"
+               placeholder="makeinwood" required>
+        <div class="hint">We'll create this database if it doesn't exist.</div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label for="db_user">Username</label>
+            <input type="text" id="db_user" name="db_user"
+                   value="{{ db.get('db_user', 'sa') }}"
+                   placeholder="sa" required>
+        </div>
+        <div class="form-group">
+            <label for="db_password">Password</label>
+            <input type="password" id="db_password" name="db_password"
+                   value="{{ db.get('db_password', '') }}"
+                   placeholder="••••••••" required>
+        </div>
+    </div>
+
+    <div class="setup-actions">
+        <a href="{{ url_for('setup.welcome') }}" class="btn-setup btn-secondary-setup">← Back</a>
+        <button type="submit" class="btn-setup btn-primary-setup" id="testBtn">
+            <span class="spinner" id="spinner"></span>
+            Test Connection →
+        </button>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('dbForm').addEventListener('submit', function() {
+    var btn = document.getElementById('testBtn');
+    var spinner = document.getElementById('spinner');
+    btn.disabled = true;
+    spinner.style.display = 'inline-block';
+    btn.innerHTML = '<span class="spinner" style="display:inline-block"></span> Testing…';
+});
+</script>
+{% endblock %}

@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+{% block title %}My Account — MakeinWood{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <!-- Not logged in -->
+    <div id="auth-section">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="showTab('login')">Login</button>
+        <button class="auth-tab" onclick="showTab('register')">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <div id="login-form" class="auth-form">
+        <h2>Welcome Back</h2>
+        <form onsubmit="doLogin(event)">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="login-email" required>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="login-password" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Login</button>
+          <p id="login-error" class="form-error"></p>
+        </form>
+      </div>
+
+      <!-- Register Form -->
+      <div id="register-form" class="auth-form" style="display:none;">
+        <h2>Create Account</h2>
+        <form onsubmit="doRegister(event)">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" id="reg-first-name" required>
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" id="reg-last-name" required>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="reg-email" required>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" id="reg-phone" placeholder="+91-XXXXX XXXXX">
+          </div>
+          <div class="form-group">
+            <label>Password (min 8 chars)</label>
+            <input type="password" id="reg-password" required minlength="8">
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+          <p id="reg-error" class="form-error"></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- Logged-in Dashboard -->
+    <div id="account-dashboard" style="display:none;">
+      <div class="dashboard-header">
+        <div>
+          <h1>My Account</h1>
+          <p id="welcome-msg"></p>
+        </div>
+        <button class="btn btn-outline" onclick="doLogout()">Logout</button>
+      </div>
+
+      <div class="account-grid">
+        <!-- Orders -->
+        <div class="account-card">
+          <h3>📦 My Orders</h3>
+          <div id="my-orders"><p>Loading...</p></div>
+        </div>
+
+        <!-- Addresses -->
+        <div class="account-card">
+          <h3>📍 Addresses</h3>
+          <div id="my-addresses"><p>Loading...</p></div>
+          <button class="btn btn-sm btn-outline" onclick="showAddressForm()" style="margin-top:.75rem;">+ Add Address</button>
+          <form id="address-form" onsubmit="addAddress(event)" style="display:none;margin-top:1rem;">
+            <div class="form-group"><label>Label</label><input type="text" id="addr-label" value="Home"></div>
+            <div class="form-group"><label>Address Line 1</label><input type="text" id="addr-line1" required></div>
+            <div class="form-group"><label>City</label><input type="text" id="addr-city" required></div>
+            <div class="form-group"><label>State</label><input type="text" id="addr-state" required></div>
+            <div class="form-group"><label>Postal Code</label><input type="text" id="addr-postal" required></div>
+            <button type="submit" class="btn btn-primary btn-sm">Save Address</button>
+          </form>
+        </div>
+
+        <!-- Wishlist -->
+        <div class="account-card">
+          <h3>❤️ Wishlist</h3>
+          <div id="my-wishlist"><p>Loading...</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.auth-tabs{display:flex;gap:0;margin-bottom:2rem;max-width:400px;margin-left:auto;margin-right:auto;}
+.auth-tab{flex:1;padding:.75rem;border:none;background:var(--color-neutral);cursor:pointer;font-weight:600;transition:.2s;}
+.auth-tab:first-child{border-radius:var(--radius-md) 0 0 var(--radius-md);}
+.auth-tab:last-child{border-radius:0 var(--radius-md) var(--radius-md) 0;}
+.auth-tab.active{background:var(--color-primary);color:#fff;}
+.auth-form{max-width:400px;margin:0 auto;background:#fff;padding:2rem;border-radius:var(--radius-lg);box-shadow:var(--shadow-md);}
+.form-group{margin-bottom:1rem;}
+.form-group label{display:block;font-weight:600;margin-bottom:.25rem;font-size:.9rem;}
+.form-group input{width:100%;padding:.6rem;border:1px solid #ddd;border-radius:var(--radius-sm);}
+.form-error{color:#c00;margin-top:.5rem;font-size:.9rem;}
+.btn-full{width:100%;}
+.dashboard-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;}
+.account-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:2rem;}
+.account-card{background:#fff;padding:1.5rem;border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);}
+.account-card h3{margin-bottom:1rem;border-bottom:2px solid var(--color-neutral);padding-bottom:.5rem;}
+.order-row{display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid #f0f0f0;font-size:.9rem;}
+.btn-sm{padding:.35rem .75rem;font-size:.85rem;}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const token=localStorage.getItem('miw_token');
+  if(token) showDashboard();
+});
+
+function showTab(tab){
+  document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
+  if(tab==='login'){
+    document.getElementById('login-form').style.display='block';
+    document.getElementById('register-form').style.display='none';
+    document.querySelectorAll('.auth-tab')[0].classList.add('active');
+  }else{
+    document.getElementById('login-form').style.display='none';
+    document.getElementById('register-form').style.display='block';
+    document.querySelectorAll('.auth-tab')[1].classList.add('active');
+  }
+}
+
+function _afterAuth(token) {
+  // Decode userId from new token
+  var userId = null;
+  try {
+    var pl = JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+    userId = pl.sub;
+  } catch(e) {}
+  var cartKey = userId ? ('miw_cart_' + userId) : 'miw_cart';
+  window._miwUserId  = userId;
+  window._miwCartKey = cartKey;
+
+  // Flush any pending add-to-cart item from before login
+  var pending = sessionStorage.getItem('miw_pending_cart');
+  if (pending) {
+    sessionStorage.removeItem('miw_pending_cart');
+    try {
+      var item = JSON.parse(pending);
+      var cart = JSON.parse(localStorage.getItem(cartKey) || '[]');
+      var existing = cart.find(function(i){ return i.id === item.id; });
+      if (existing) existing.quantity = (existing.quantity || 1) + 1;
+      else cart.push(Object.assign({}, item, { quantity: 1 }));
+      localStorage.setItem(cartKey, JSON.stringify(cart));
+    } catch(e) {}
+  }
+
+  // Redirect back or show dashboard
+  var redirectTo = sessionStorage.getItem('miw_redirect_after_login');
+  sessionStorage.removeItem('miw_redirect_after_login');
+  if (redirectTo && redirectTo !== '/account') {
+    window.location.href = redirectTo;
+  } else {
+    showDashboard();
+  }
+}
+
+async function doLogin(e){
+  e.preventDefault();
+  const err=document.getElementById('login-error');
+  err.textContent='';
+  try{
+    const r=await fetch('/api/v1/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('login-email').value,password:document.getElementById('login-password').value})});
+    const d=await r.json();
+    if(r.ok){
+      localStorage.setItem('miw_token',d.data.access_token);
+      localStorage.setItem('miw_refresh_token',d.data.refresh_token);
+      _afterAuth(d.data.access_token);
+    } else{err.textContent=d.error?.message||'Login failed.';}
+  }catch(e){err.textContent='Network error.';}
+}
+
+async function doRegister(e){
+  e.preventDefault();
+  const err=document.getElementById('reg-error');
+  err.textContent='';
+  try{
+    const r=await fetch('/api/v1/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({first_name:document.getElementById('reg-first-name').value,last_name:document.getElementById('reg-last-name').value,email:document.getElementById('reg-email').value,phone:document.getElementById('reg-phone').value,password:document.getElementById('reg-password').value})});
+    const d=await r.json();
+    if(r.ok){
+      localStorage.setItem('miw_token',d.data.access_token);
+      localStorage.setItem('miw_refresh_token',d.data.refresh_token);
+      _afterAuth(d.data.access_token);
+    } else{err.textContent=d.error?.message||'Registration failed.';}
+  }catch(e){err.textContent='Network error.';}
+}
+
+function doLogout(){
+  // Clear user-scoped cart on logout
+  var userId = window._miwUserId;
+  if (!userId) {
+    try {
+      var t = localStorage.getItem('miw_token');
+      var pl = JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+      userId = pl.sub;
+    } catch(e) {}
+  }
+  if (userId) localStorage.removeItem('miw_cart_' + userId);
+  localStorage.removeItem('miw_token');
+  localStorage.removeItem('miw_refresh_token');
+  localStorage.removeItem('miw_user');
+  window.location.href = '/';
+}
+
+async function showDashboard(){
+  document.getElementById('auth-section').style.display='none';
+  document.getElementById('account-dashboard').style.display='block';
+  const token=localStorage.getItem('miw_token');
+  const headers={'Authorization':'Bearer '+token};
+  // Profile
+  try{
+    const r=await fetch('/api/v1/customers/me',{headers});
+    const d=await r.json();
+    if(d.data) document.getElementById('welcome-msg').textContent='Hello, '+d.data.full_name+'!';
+  }catch(e){}
+  // Orders
+  try{
+    const r=await fetch('/api/v1/orders',{headers});
+    const d=await r.json();
+    const el=document.getElementById('my-orders');
+    if(d.data&&d.data.length){
+      el.innerHTML=d.data.slice(0,5).map(o=>`<div class="order-row"><span>${o.order_number}</span><span>${o.status}</span><span>₹${Number(o.total).toLocaleString()}</span></div>`).join('');
+    }else{el.innerHTML='<p style="color:#888;">No orders yet.</p>';}
+  }catch(e){}
+  // Addresses
+  try{
+    const r=await fetch('/api/v1/customers/me/addresses',{headers});
+    const d=await r.json();
+    const el=document.getElementById('my-addresses');
+    if(d.data&&d.data.length){
+      el.innerHTML=d.data.map(a=>`<p><strong>${a.label}</strong>: ${a.address_line1}, ${a.city} ${a.postal_code}</p>`).join('');
+    }else{el.innerHTML='<p style="color:#888;">No saved addresses.</p>';}
+  }catch(e){}
+  // Wishlist
+  try{
+    const r=await fetch('/api/v1/customers/me/wishlist',{headers});
+    const d=await r.json();
+    const el=document.getElementById('my-wishlist');
+    if(d.data&&d.data.length){
+      el.innerHTML=d.data.map(w=>`<p><a href="/product/${w.slug||''}">${w.product_name||'Product'}</a></p>`).join('');
+    }else{el.innerHTML='<p style="color:#888;">Wishlist is empty.</p>';}
+  }catch(e){}
+}
+
+function showAddressForm(){document.getElementById('address-form').style.display='block';}
+
+async function addAddress(e){
+  e.preventDefault();
+  const token=localStorage.getItem('miw_token');
+  const body={label:document.getElementById('addr-label').value,address_line1:document.getElementById('addr-line1').value,city:document.getElementById('addr-city').value,state:document.getElementById('addr-state').value,postal_code:document.getElementById('addr-postal').value};
+  try{
+    const r=await fetch('/api/v1/customers/me/addresses',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(body)});
+    if(r.ok){document.getElementById('address-form').style.display='none';showDashboard();}
+  }catch(e){}
+}
+</script>
+{% endblock %}

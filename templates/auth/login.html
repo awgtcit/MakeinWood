@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — MakeinWood</title>
+
+    <script>
+      (function(){
+        var t = localStorage.getItem('miw_theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/main.css">
+
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--color-bg);
+            margin: 0;
+            padding: 1rem;
+        }
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .login-header .logo-text {
+            font-family: var(--font-heading);
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--color-primary);
+        }
+        .login-header .subtitle {
+            font-family: var(--font-body);
+            color: var(--color-text-secondary);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+        .login-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+        }
+        .login-card h2 {
+            font-family: var(--font-heading);
+            font-size: 1.3rem;
+            color: var(--color-text);
+            margin: 0 0 0.25rem;
+            text-align: center;
+        }
+        .login-card .desc {
+            text-align: center;
+            color: var(--color-text-secondary);
+            font-size: 0.85rem;
+            margin: 0 0 1.5rem;
+        }
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--color-text);
+            margin-bottom: 0.35rem;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            background: var(--color-surface);
+            color: var(--color-text);
+            box-sizing: border-box;
+            transition: border-color 0.15s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--color-border-focus);
+            box-shadow: var(--focus-ring);
+        }
+        .alert {
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            display: none;
+            line-height: 1.4;
+        }
+        .alert-error {
+            background: var(--color-error-subtle);
+            color: var(--color-error);
+            border: 1px solid var(--color-error);
+        }
+        .alert-success {
+            background: var(--color-success-subtle);
+            color: var(--color-success);
+            border: 1px solid var(--color-success);
+        }
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: var(--font-body);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: var(--color-primary);
+            color: var(--color-primary-on);
+            transition: background 0.15s, transform 0.1s;
+        }
+        .btn-login:hover { background: var(--color-primary-hover); }
+        .btn-login:active { transform: scale(0.98); }
+        .btn-login:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 1.25rem;
+            font-size: 0.82rem;
+            color: var(--color-text-secondary);
+        }
+        .login-footer a {
+            color: var(--color-primary);
+            text-decoration: none;
+        }
+        .login-footer a:hover { text-decoration: underline; }
+
+        /* Theme toggle */
+        .login-theme-toggle {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            background: var(--color-surface-alt);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-full);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        /* Password visibility toggle */
+        .password-wrapper {
+            position: relative;
+        }
+        .password-wrapper input {
+            padding-right: 40px;
+        }
+        .password-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: var(--color-text-secondary);
+            padding: 0;
+        }
+
+        /* Spinner */
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 3px solid var(--color-primary-on);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <button class="login-theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">
+        <span class="theme-icon">🌙</span>
+    </button>
+
+    <div class="login-container">
+        <div class="login-header">
+            <div class="logo-text">🪵 MAKE IN WOOD</div>
+            <div class="subtitle">Admin Portal</div>
+        </div>
+
+        <div class="login-card">
+            <h2>Welcome back</h2>
+            <p class="desc">Sign in to your admin account</p>
+
+            <div class="alert alert-error" id="alertError"></div>
+            <div class="alert alert-success" id="alertSuccess"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email"
+                           placeholder="admin@makeinwood.com"
+                           required autocomplete="email" autofocus>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password" name="password"
+                               placeholder="••••••••"
+                               required autocomplete="current-password">
+                        <button type="button" class="password-toggle" onclick="togglePassword()">
+                            <span id="eyeIcon">👁</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login" id="loginBtn">
+                    Sign In
+                </button>
+            </form>
+
+            <div class="login-footer">
+                <a href="/">← Back to Store</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ── Theme toggle ── */
+        function toggleTheme() {
+            var html = document.documentElement;
+            var current = html.getAttribute('data-theme');
+            var next = current === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            localStorage.setItem('miw_theme', next);
+            document.querySelector('.theme-icon').textContent = next === 'dark' ? '☀️' : '🌙';
+        }
+        (function(){
+            var saved = localStorage.getItem('miw_theme');
+            if (saved) document.querySelector('.theme-icon').textContent = saved === 'dark' ? '☀️' : '🌙';
+        })();
+
+        /* ── Password visibility ── */
+        function togglePassword() {
+            var input = document.getElementById('password');
+            var icon = document.getElementById('eyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                icon.textContent = '👁';
+            }
+        }
+
+        /* ── Login form submit ── */
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            var alertError = document.getElementById('alertError');
+            var alertSuccess = document.getElementById('alertSuccess');
+            var btn = document.getElementById('loginBtn');
+
+            alertError.style.display = 'none';
+            alertSuccess.style.display = 'none';
+
+            var email = document.getElementById('email').value.trim();
+            var password = document.getElementById('password').value;
+
+            if (!email || !password) {
+                alertError.textContent = 'Please enter both email and password.';
+                alertError.style.display = 'block';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Signing in…';
+
+            fetch('/api/v1/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: email, password: password })
+            })
+            .then(function(res) {
+                return res.json().then(function(data) {
+                    return { status: res.status, data: data };
+                });
+            })
+            .then(function(result) {
+                if (result.status === 200 && result.data.data && result.data.data.access_token) {
+                    var token = result.data.data.access_token;
+                    var user = result.data.data.user || {};
+
+                    localStorage.setItem('miw_token', token);
+                    localStorage.setItem('miw_refresh_token', result.data.data.refresh_token || '');
+                    localStorage.setItem('miw_user', JSON.stringify(user));
+
+                    // Flush any pending add-to-cart item
+                    (function flushPendingCart() {
+                        var pending = sessionStorage.getItem('miw_pending_cart');
+                        if (!pending) return;
+                        sessionStorage.removeItem('miw_pending_cart');
+                        try {
+                            var pl = JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+                            var cartKey = 'miw_cart_' + pl.sub;
+                            var cart = JSON.parse(localStorage.getItem(cartKey) || '[]');
+                            var item = JSON.parse(pending);
+                            var existing = cart.find(function(i){ return i.id === item.id; });
+                            if (existing) existing.quantity = (existing.quantity || 1) + 1;
+                            else cart.push(Object.assign({}, item, { quantity: 1 }));
+                            localStorage.setItem(cartKey, JSON.stringify(cart));
+                        } catch(e) {}
+                    })();
+
+                    alertSuccess.textContent = 'Login successful! Redirecting…';
+                    alertSuccess.style.display = 'block';
+
+                    // Redirect based on role
+                    var roles = user.roles || [];
+                    var isAdmin = roles.indexOf('super_admin') !== -1 ||
+                                  roles.indexOf('admin') !== -1 ||
+                                  roles.indexOf('store_manager') !== -1;
+
+                    setTimeout(function() {
+                        var redirectTo = sessionStorage.getItem('miw_redirect_after_login');
+                        sessionStorage.removeItem('miw_redirect_after_login');
+                        if (redirectTo) {
+                            window.location.href = redirectTo;
+                        } else {
+                            window.location.href = isAdmin ? '/admin' : '/';
+                        }
+                    }, 600);
+                } else {
+                    var msg = (result.data && result.data.error && result.data.error.message)
+                              || 'Invalid email or password.';
+                    alertError.textContent = msg;
+                    alertError.style.display = 'block';
+                    btn.disabled = false;
+                    btn.textContent = 'Sign In';
+                }
+            })
+            .catch(function(err) {
+                alertError.textContent = 'Network error. Please try again.';
+                alertError.style.display = 'block';
+                btn.disabled = false;
+                btn.textContent = 'Sign In';
+            });
+        });
+    </script>
+</body>
+</html>

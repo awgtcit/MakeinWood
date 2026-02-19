@@ -1,0 +1,60 @@
+{% extends "admin/base_admin.html" %}
+{% set admin_page = 'theme' %}
+
+{% block title %}Theme Engine — MakeinWood Admin{% endblock %}
+
+{% block admin_content %}
+<div style="margin-bottom:2rem;">
+    <h1>🎨 Theme Engine</h1>
+    <p style="color:#888;">Customize your store's look and feel with AI-powered theming.</p>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;">
+    <div class="stat-card">
+        <h3 style="margin-bottom:1rem;">Current Theme</h3>
+        <div id="current-theme" style="padding:1rem;background:var(--color-bg-primary,#f9f6f0);border-radius:8px;">
+            <p>Loading theme...</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <h3 style="margin-bottom:1rem;">Generate from Image</h3>
+        <p style="color:#888;margin-bottom:1rem;">Upload a wood product image to extract a color palette.</p>
+        <input type="file" id="theme-image" accept="image/*" style="margin-bottom:1rem;">
+        <button class="btn-admin btn-admin-primary" onclick="generateTheme()">Extract Colors</button>
+        <div id="extracted-colors" style="margin-top:1rem;"></div>
+    </div>
+</div>
+
+<div class="stat-card" style="margin-top:2rem;">
+    <h3 style="margin-bottom:1rem;">Color Palette</h3>
+    <div id="palette-preview" style="display:flex;gap:1rem;flex-wrap:wrap;">
+        <p style="color:#888;">Loading palette...</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block admin_js %}
+<script>
+const token=localStorage.getItem('miw_token');
+const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+
+document.addEventListener('DOMContentLoaded', async ()=>{
+    try {
+        const r = await fetch('/api/v1/admin/theme', {headers});
+        const d = await r.json();
+        if(d.data){
+            document.getElementById('current-theme').innerHTML = `
+                <p><strong>Name:</strong> ${d.data.name || 'Default'}</p>
+                <p><strong>Mode:</strong> ${d.data.mode || 'light'}</p>
+            `;
+        }
+    } catch(e) { console.log('Theme engine not available yet.'); }
+});
+
+function generateTheme(){
+    const file = document.getElementById('theme-image').files[0];
+    if(!file){ alert('Please select an image first.'); return; }
+    alert('Theme extraction will process your image. This feature requires AI configuration.');
+}
+</script>
+{% endblock %}

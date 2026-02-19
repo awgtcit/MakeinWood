@@ -1,0 +1,55 @@
+{% extends "setup/base_setup.html" %}
+
+{% block title %}Create Tables — MakeinWood Setup{% endblock %}
+
+{% block setup_content %}
+<h2>Create Tables &amp; Seed Data</h2>
+<p class="desc">
+    We'll create the database <strong>{{ db_name }}</strong> (if needed) and run the
+    migration to build all required tables.
+</p>
+
+<div style="background: var(--color-surface-alt); border-radius: var(--radius-md); padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
+    <p style="font-weight: 600; font-size: 0.9rem; margin: 0 0 0.5rem; color: var(--color-text);">This will create:</p>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem 1rem; font-size: 0.82rem; color: var(--color-text-secondary); line-height: 1.7;">
+        <span>✓ users &amp; roles</span>
+        <span>✓ products &amp; variants</span>
+        <span>✓ orders &amp; items</span>
+        <span>✓ payments &amp; events</span>
+        <span>✓ bookings &amp; slots</span>
+        <span>✓ customers</span>
+        <span>✓ CMS pages</span>
+        <span>✓ store settings</span>
+        <span>✓ audit logs</span>
+        <span>✓ conversations</span>
+        <span>✓ shipping zones</span>
+        <span>✓ discount codes</span>
+        <span>✓ analytics events</span>
+        <span>✓ media library</span>
+    </div>
+</div>
+
+<form method="POST" action="{{ url_for('setup.tables_submit') }}" id="tablesForm">
+    <div style="background: var(--color-warning-subtle); border: 1px solid var(--color-warning); border-radius: var(--radius-md); padding: 10px 14px; font-size: 0.82rem; color: var(--color-warning); margin-bottom: 0.5rem;">
+        ⚠️ If tables already exist, they will be skipped — this is safe to re-run.
+    </div>
+
+    <div class="setup-actions">
+        <a href="{{ url_for('setup.database_form') }}" class="btn-setup btn-secondary-setup">← Back</a>
+        <button type="submit" class="btn-setup btn-primary-setup" id="createBtn">
+            <span class="spinner" id="spinner"></span>
+            Create Tables →
+        </button>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('tablesForm').addEventListener('submit', function() {
+    var btn = document.getElementById('createBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner" style="display:inline-block"></span> Creating tables…';
+});
+</script>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}About Us — MakeinWood{% endblock %}
+{% block meta_description %}Learn about MakeinWood's journey, our passion for handcrafted wood products, and the artisans behind every piece.{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="about-hero">
+  <div class="container">
+    <h1>Our Story</h1>
+    <p>Where tradition meets technology in every piece of wood.</p>
+  </div>
+</section>
+
+<!-- Story -->
+<section class="section">
+  <div class="container about-story">
+    <div class="story-text">
+      <h2>Crafting with <span class="text-accent">Purpose</span></h2>
+      <p>MakeinWood was born from a simple belief: that beautifully crafted wood products deserve to reach every home. We combine the timeless art of woodworking with modern CNC technology to create pieces that are precise, durable, and full of character.</p>
+      <p>Every product in our collection is designed with care and crafted with responsibly sourced wood. From kitchen essentials to decorative masterpieces, we pour our passion into every grain.</p>
+    </div>
+    <div class="story-image">
+      <img src="/static/images/workshop.jpg" alt="MakeinWood workshop" onerror="this.style.display='none'">
+    </div>
+  </div>
+</section>
+
+<!-- Values -->
+<section class="section" style="background:var(--color-neutral);">
+  <div class="container text-center">
+    <h2>What Drives Us</h2>
+    <div class="values-grid">
+      <div class="value-card">
+        <div class="value-icon">🌿</div>
+        <h3>Sustainability</h3>
+        <p>We source responsibly and minimise waste in every production run.</p>
+      </div>
+      <div class="value-card">
+        <div class="value-icon">🎯</div>
+        <h3>Precision</h3>
+        <p>CNC routing ensures every cut is exact, every detail intentional.</p>
+      </div>
+      <div class="value-card">
+        <div class="value-icon">🤝</div>
+        <h3>Community</h3>
+        <p>We empower local artisans and invest in skill development.</p>
+      </div>
+      <div class="value-card">
+        <div class="value-icon">💡</div>
+        <h3>Innovation</h3>
+        <p>AI-powered design and personalisation set us apart.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Team -->
+<section class="section">
+  <div class="container text-center">
+    <h2>Meet the Team</h2>
+    <p class="section-subtitle">The artisans and engineers behind MakeinWood.</p>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-avatar">👨‍🎨</div>
+        <h4>Founder & Lead Designer</h4>
+        <p>Bringing two decades of woodworking expertise to every project.</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">👩‍💻</div>
+        <h4>Tech Lead</h4>
+        <p>Building the AI engines that power our platform.</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">🧑‍🔧</div>
+        <h4>Master Craftsman</h4>
+        <p>Operating our CNC machines with artisan-level finesse.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.about-hero{background:linear-gradient(135deg,var(--color-primary),var(--color-secondary));color:#fff;padding:5rem 0;text-align:center;}
+.about-hero h1{font-size:2.5rem;margin-bottom:.5rem;}
+.about-story{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;}
+.about-story img{width:100%;border-radius:var(--radius-lg);box-shadow:var(--shadow-md);}
+.values-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2rem;margin-top:2rem;}
+.value-card{background:#fff;padding:2rem;border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);}
+.value-icon{font-size:2.5rem;margin-bottom:.75rem;}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2rem;margin-top:2rem;}
+.team-card{background:var(--color-neutral);padding:2rem;border-radius:var(--radius-lg);}
+.team-avatar{font-size:3rem;margin-bottom:.75rem;}
+.section-subtitle{color:#888;max-width:480px;margin:0 auto 1rem;}
+@media(max-width:768px){.about-story{grid-template-columns:1fr;}}
+</style>
+{% endblock %}

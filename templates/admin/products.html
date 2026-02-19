@@ -1,0 +1,267 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Product Management{% endblock %}
+
+{% block admin_content %}
+<div class="page-header">
+  <h1>Products</h1>
+  <div class="header-actions">
+    <button class="btn btn-primary" onclick="openProductForm()">+ Add Product</button>
+    <button class="btn btn-outline" onclick="loadProducts()">↻ Refresh</button>
+  </div>
+</div>
+
+<div class="stat-cards">
+  <div class="stat-card"><div class="stat-value" id="active-count">–</div><div class="stat-label">Active</div></div>
+  <div class="stat-card"><div class="stat-value" id="draft-count">–</div><div class="stat-label">Draft</div></div>
+  <div class="stat-card"><div class="stat-value" id="low-stock">–</div><div class="stat-label">Low Stock</div></div>
+  <div class="stat-card"><div class="stat-value" id="total-skus">–</div><div class="stat-label">Total SKUs</div></div>
+</div>
+
+<!-- Filters -->
+<div class="card" style="margin-bottom:1rem;padding:1rem;">
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+    <input type="text" id="pf-search" placeholder="Search products..." style="padding:.5rem;border:1px solid #ddd;border-radius:6px;flex:1;min-width:200px;" onkeyup="debounceSearch()">
+    <select id="pf-status" onchange="loadProducts()" style="padding:.5rem;border:1px solid #ddd;border-radius:6px;">
+      <option value="">All Statuses</option>
+      <option value="active">Active</option>
+      <option value="draft">Draft</option>
+      <option value="archived">Archived</option>
+    </select>
+  </div>
+</div>
+
+<!-- Products Table -->
+<div class="card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Image</th>
+        <th>Name</th>
+        <th>SKU</th>
+        <th>Price</th>
+        <th>Stock</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="products-body">
+      <tr><td colspan="7" style="text-align:center;padding:2rem;">Loading...</td></tr>
+    </tbody>
+  </table>
+  <div id="products-pagination" class="pagination"></div>
+</div>
+
+{% include "admin/partials/product_modal.html" %}
+
+<style>
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;}
+.header-actions{display:flex;gap:.75rem;}
+/* Stat cards strip */
+.stat-cards{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem;}
+.stat-cards .stat-card{flex:1;min-width:140px;background:#fff;border-radius:12px;padding:1.25rem 1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.08);border:1px solid #e2e8f0;}
+.stat-value{font-size:1.8rem;font-weight:700;color:#1a1a2e;}
+.stat-label{font-size:.78rem;text-transform:uppercase;letter-spacing:.5px;color:#888;margin-top:.25rem;}
+/* Table cards override */
+.card{background:#fff;border-radius:12px;padding:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.08);border:1px solid #e2e8f0;}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:.35rem;padding:.5rem 1rem;border:none;border-radius:8px;font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer;transition:background .15s,opacity .15s;}
+.btn-primary{background:var(--admin-primary,#6A4A2F);color:#fff;}
+.btn-primary:hover{background:#553A24;}
+.btn-outline{background:#fff;color:var(--admin-primary,#6A4A2F);border:1.5px solid var(--admin-primary,#6A4A2F);}
+.btn-outline:hover{background:#faf7f4;}
+.btn-sm{padding:.3rem .7rem;font-size:.8rem;border-radius:6px;background:#f1f5f9;color:#334155;border:1px solid #e2e8f0;}
+.btn-sm:hover{background:#e2e8f0;}
+.btn-danger{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;}
+.btn-danger:hover{background:#fecaca;}
+/* Badge status colours */
+.badge{padding:3px 10px;border-radius:20px;font-size:.74rem;font-weight:700;display:inline-block;}
+.badge-active{background:#dcfce7;color:#166534;}
+.badge-draft{background:#f1f5f9;color:#475569;}
+.badge-archived{background:#fef9c3;color:#854d0e;}
+/* Form grid */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.form-group{display:flex;flex-direction:column;}
+.form-group.full{grid-column:1/-1;}
+.form-group label{font-weight:600;margin-bottom:.25rem;font-size:.85rem;color:#374151;}
+.form-group input,.form-group select,.form-group textarea{padding:.5rem .75rem;border:1.5px solid #e2e8f0;border-radius:8px;font-family:inherit;font-size:.9rem;transition:border-color .15s;outline:none;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--admin-primary,#6A4A2F);}
+/* Pagination */
+.pagination{display:flex;gap:.5rem;justify-content:center;margin-top:1rem;}
+.pagination button{padding:.4rem .8rem;border:1px solid #ddd;border-radius:6px;background:#fff;cursor:pointer;}
+.pagination button.active{background:var(--admin-primary,#6A4A2F);color:#fff;border-color:var(--admin-primary,#6A4A2F);}
+/* Modal overrides */
+.admin-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:3000;display:flex;align-items:center;justify-content:center;}
+.admin-modal-content{background:#fff;border-radius:14px;padding:2rem;max-width:700px;width:95%;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);}
+.wide-modal{max-width:820px;}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;}
+.modal-header h2{font-size:1.2rem;font-weight:700;}
+.modal-header button{background:none;border:none;font-size:1.6rem;cursor:pointer;color:#888;line-height:1;}
+.modal-header button:hover{color:#333;}
+/* Product thumb in table */
+.product-thumb{width:44px;height:44px;object-fit:cover;border-radius:8px;background:#f5f0e8;display:block;}
+</style>
+
+<script>
+const token=localStorage.getItem('miw_token');
+const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+let searchTimer;
+
+document.addEventListener('DOMContentLoaded', () => { loadProducts(1); loadStats(); });
+
+async function loadStats(){
+  try{
+    const r=await fetch('/api/v1/admin/products/stats',{headers});
+    const d=await r.json();
+    if(!d.data) return;
+    const s=d.data;
+    document.getElementById('active-count').textContent = s.active_count ?? '0';
+    document.getElementById('draft-count').textContent  = s.draft_count  ?? '0';
+    document.getElementById('low-stock').textContent    = s.low_stock    ?? '0';
+    document.getElementById('total-skus').textContent   = s.total_skus   ?? '0';
+  }catch(e){ console.error('Stats load failed', e); }
+}
+
+function debounceSearch(){clearTimeout(searchTimer);searchTimer=setTimeout(()=>loadProducts(),300);}
+
+async function loadProducts(page=1){
+  const search=document.getElementById('pf-search').value;
+  const status=document.getElementById('pf-status').value;
+  let url=`/api/v1/admin/products?page=${page}&per_page=15`;
+  if(search) url+=`&search=${encodeURIComponent(search)}`;
+  if(status) url+=`&status=${status}`;
+  try{
+    const r=await fetch(url,{headers});
+    const d=await r.json();
+    const body=document.getElementById('products-body');
+    if(!d.data||!d.data.length){body.innerHTML='<tr><td colspan="7" style="text-align:center;padding:2rem;">No products found.</td></tr>';return;}
+    body.innerHTML=d.data.map(p=>{
+      const stock = p.stock_quantity ?? '—';
+      const stockHtml = (p.stock_quantity != null && p.stock_quantity <= 5)
+        ? `<span style="color:#c00;font-weight:700;">${p.stock_quantity}</span>`
+        : stock;
+      const statusBadge = {'active':'badge-active','draft':'badge-draft','archived':'badge-archived'}[p.status]||'badge-draft';
+      return `<tr>
+        <td>${p.primary_image?`<img src="${p.primary_image}" class="product-thumb" onerror="this.style.display='none'">`:''}</td>
+        <td><strong>${p.name}</strong><br><small style="color:#888;">${p.slug||''}</small></td>
+        <td style="font-family:monospace;font-size:.82rem;">${p.sku||'—'}</td>
+        <td>₹${Number(p.base_price||0).toLocaleString('en-IN')}</td>
+        <td>${stockHtml}</td>
+        <td><span class="badge ${statusBadge}">${p.status}</span></td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-sm" onclick="editProduct('${p.id}')">✏️ Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteProduct('${p.id}')">🗑 Delete</button>
+        </td>
+      </tr>`;
+    }).join('');
+    if(d.pagination){
+      const pg=d.pagination;
+      let html='';
+      for(let i=1;i<=Math.min(pg.total_pages,10);i++){
+        html+=`<button class="${i===pg.page?'active':''}" onclick="loadProducts(${i})">${i}</button>`;
+      }
+      document.getElementById('products-pagination').innerHTML=html;
+    }
+  }catch(e){console.error(e);}
+}
+
+function openProductForm(){
+  document.getElementById('pm-id').value='';
+  document.getElementById('pm-title').textContent='Add Product';
+  document.getElementById('product-form').reset();
+  document.getElementById('btn-enrich').style.display='none';
+  if(typeof pmResetImages==='function') pmResetImages();
+  document.getElementById('product-modal').style.display='flex';
+}
+
+async function editProduct(id){
+  try{
+    const r=await fetch(`/api/v1/admin/products/${id}`,{headers});
+    const d=await r.json();
+    const p=d.data;
+    document.getElementById('pm-id').value=p.id;
+    document.getElementById('pm-title').textContent='Edit Product';
+    document.getElementById('pm-name').value=p.name;
+    document.getElementById('pm-price').value=p.base_price;
+    document.getElementById('pm-compare').value=p.compare_at_price||'';
+    document.getElementById('pm-sku').value=p.sku||'';
+    document.getElementById('pm-stock').value=p.stock_quantity;
+    document.getElementById('pm-material').value=p.material||'';
+    document.getElementById('pm-status').value=p.status;
+    document.getElementById('pm-short-desc').value=p.short_description||'';
+    document.getElementById('pm-description').value=p.description||'';
+    document.getElementById('pm-tags').value=(Array.isArray(p.tags)?p.tags:(typeof p.tags==='string'&&p.tags?JSON.parse(p.tags):[])).join(', ');
+    document.getElementById('btn-enrich').style.display='inline-block';
+    // Load existing product images (p.images is array of {id,url,...})
+    if(typeof pmLoadExistingImages==='function'){
+      const primaryUrl = p.images && p.images.find(i=>i.is_primary)?.url || '';
+      const allUrls = p.images ? p.images.sort((a,b)=>(b.is_primary-a.is_primary)).map(i=>i.url) : [];
+      pmLoadExistingImages(allUrls);
+    }
+    document.getElementById('product-modal').style.display='flex';
+  }catch(e){console.error(e);alert('Error loading product. Check console.');}
+}
+
+async function saveProduct(e){
+  e.preventDefault();
+  const id=document.getElementById('pm-id').value;
+  const compareInput=document.getElementById('pm-compare').value;
+  const skuValue=document.getElementById('pm-sku').value.trim();
+  const descriptionValue=document.getElementById('pm-description').value.trim();
+  const body={
+    name:document.getElementById('pm-name').value,
+    base_price:parseFloat(document.getElementById('pm-price').value),
+    stock_quantity:parseInt(document.getElementById('pm-stock').value),
+    status:document.getElementById('pm-status').value,
+    tags:document.getElementById('pm-tags').value?document.getElementById('pm-tags').value.split(',').map(t=>t.trim()):[]
+  };
+  if(compareInput){
+    body.compare_at_price=parseFloat(compareInput);
+  }
+  if(skuValue){
+    body.sku=skuValue;
+  }
+  if(descriptionValue){
+    body.description=descriptionValue;
+  }
+  // Attach uploaded image URLs (image_urls is what the service expects)
+  if(typeof pmGetUploadedUrls==='function'){
+    const imgUrls=pmGetUploadedUrls();
+    if(imgUrls.length){
+      body.image_urls=imgUrls;
+    }
+  }
+  const url=id?`/api/v1/admin/products/${id}`:'/api/v1/admin/products';
+  const method=id?'PUT':'POST';
+  try{
+    const r=await fetch(url,{method,headers,body:JSON.stringify(body)});
+    const d=await r.json();
+    if(r.ok){closeProductModal();loadProducts();}
+    else{document.getElementById('pm-error').textContent=d.error?.message||'Save failed.';}
+  }catch(e){document.getElementById('pm-error').textContent='Network error.';}
+}
+
+async function deleteProduct(id){
+  if(!confirm('Delete this product?'))return;
+  try{
+    await fetch(`/api/v1/admin/products/${id}`,{method:'DELETE',headers});
+    loadProducts();
+  }catch(e){alert('Delete failed.');}
+}
+
+async function enrichProduct(){
+  const id=document.getElementById('pm-id').value;
+  if(!id){alert('Save the product first, then enrich.');return;}
+  try{
+    const r=await fetch('/api/v1/admin/ai/enrich-product',{method:'POST',headers,body:JSON.stringify({product_id:id,auto_apply:true})});
+    const d=await r.json();
+    if(r.ok){alert('Product enriched with AI! Reloading...');editProduct(id);}
+    else{alert(d.error?.message||'Enrichment failed.');}
+  }catch(e){alert('Network error.');}
+}
+
+function closeProductModal(){
+  document.getElementById('product-modal').style.display='none';
+  if(typeof pmResetImages==='function') pmResetImages();
+}
+</script>
+{% endblock %}

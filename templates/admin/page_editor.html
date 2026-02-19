@@ -1,0 +1,657 @@
+{% extends "admin/base_admin.html" %}
+{% set admin_page = 'page_editor' %}
+
+{% block title %}Page Editor — MakeinWood Admin{% endblock %}
+
+{% block admin_content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;">
+    <div>
+        <h1>🎨 Page Content Editor</h1>
+        <p style="color:#888;">Edit homepage hero images, sections, and content.</p>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div style="display:flex;gap:1rem;margin-bottom:2rem;border-bottom:1px solid #ddd;">
+    <button class="tab-btn active" onclick="switchTab('hero')">Hero Images</button>
+    <button class="tab-btn" onclick="switchTab('sections')">Page Sections</button>
+    <button class="tab-btn" onclick="switchTab('categories')">Categories</button>
+</div>
+
+<!-- Hero Images Tab -->
+<div id="tab-hero" class="tab-content">
+    <div style="background:#f8f8f8;padding:1.5rem;border-radius:8px;margin-bottom:2rem;">
+        <h3 style="margin-bottom:1rem;">📤 Upload Hero Images (Max 5)</h3>
+        <form id="upload-form" enctype="multipart/form-data">
+            <input type="file" id="file-input" name="files" multiple accept="image/*" 
+                   style="margin-bottom:1rem;padding:0.5rem;border:2px dashed #ccc;border-radius:4px;width:100%;">
+            <button type="submit" class="btn-admin btn-admin-primary">Upload Images</button>
+            <p style="color:#666;font-size:0.9rem;margin-top:0.5rem;">Select up to 5 images. Supported formats: JPG, PNG, GIF, WebP</p>
+        </form>
+        <div id="upload-progress" style="display:none;margin-top:1rem;">
+            <div style="background:#e0e0e0;border-radius:4px;height:24px;overflow:hidden;">
+                <div id="progress-bar" style="background:#4caf50;height:100%;width:0%;transition:width 0.3s;"></div>
+            </div>
+            <p id="upload-status" style="margin-top:0.5rem;color:#666;">Uploading...</p>
+        </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h3>Current Hero Images (<span id="image-count">0</span>/5)</h3>
+        <button class="btn-admin btn-admin-primary" onclick="addNewHeroImage()">+ Add From URL</button>
+    </div>
+
+    <div id="hero-images-list" style="display:grid;gap:1.5rem;">
+        <p style="text-align:center;color:#888;padding:2rem;">Loading images...</p>
+    </div>
+</div>
+
+<!-- Page Sections Tab -->
+<div id="tab-sections" class="tab-content" style="display:none;">
+    <div style="background:#f8f8f8;padding:1.5rem;border-radius:8px;">
+        <h3 style="margin-bottom:1rem;">Edit Homepage Sections</h3>
+        <div id="sections-list">
+            <p style="color:#888;">Loading sections...</p>
+        </div>
+    </div>
+</div>
+
+<!-- Categories Tab -->
+<div id="tab-categories" class="tab-content" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+        <h3>Category Images</h3>
+        <select id="category-filter" onchange="loadCategoryImages()" 
+                style="padding:0.5rem 1rem;border:1px solid #ddd;border-radius:4px;">
+            <option value="">All Categories</option>
+            <option value="furniture">Furniture</option>
+            <option value="decor">Decor</option>
+            <option value="cnc">CNC Creations</option>
+        </select>
+    </div>
+
+    <!-- Upload Category Images -->
+    <div style="background:#f8f8f8;padding:1.5rem;border-radius:8px;margin-bottom:2rem;">
+        <h3 style="margin-bottom:1rem;">📤 Upload Category Images</h3>
+        <div style="display:flex;gap:1rem;margin-bottom:1rem;flex-wrap:wrap;">
+            <select id="cat-upload-category" required
+                    style="padding:0.5rem 1rem;border:1px solid #ddd;border-radius:4px;min-width:180px;">
+                <option value="">Select Category</option>
+                <option value="furniture">Furniture</option>
+                <option value="decor">Decor</option>
+                <option value="cnc">CNC Creations</option>
+            </select>
+            <input type="file" id="cat-file-input" multiple accept="image/*"
+                   style="flex:1;padding:0.5rem;border:2px dashed #ccc;border-radius:4px;">
+            <button class="btn-admin btn-admin-primary" onclick="uploadCategoryImages()">Upload</button>
+        </div>
+        <p style="color:#666;font-size:0.9rem;">Select a category, then choose up to 5 images.</p>
+    </div>
+
+    <div id="category-images-list" style="display:grid;gap:1.5rem;">
+        <p style="text-align:center;color:#888;padding:2rem;">Loading category images...</p>
+    </div>
+</div>
+
+<!-- Modal for adding/editing hero image -->
+<div id="hero-modal" class="modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;">
+    <div style="background:white;padding:2rem;border-radius:8px;max-width:600px;width:90%;">
+        <h3 id="modal-title" style="margin-bottom:1.5rem;">Add Hero Image</h3>
+        <form id="hero-form">
+            <input type="hidden" id="hero-id">
+            
+            <label style="display:block;margin-bottom:1rem;">
+                <strong>Image URL *</strong>
+                <input type="text" id="hero-image-url" required 
+                       style="width:100%;padding:0.5rem;margin-top:0.25rem;border:1px solid #ddd;border-radius:4px;">
+            </label>
+            
+            <label style="display:block;margin-bottom:1rem;">
+                <strong>Title (HTML allowed)</strong>
+                <textarea id="hero-title" rows="2" 
+                          style="width:100%;padding:0.5rem;margin-top:0.25rem;border:1px solid #ddd;border-radius:4px;"></textarea>
+            </label>
+            
+            <label style="display:block;margin-bottom:1rem;">
+                <strong>Subtitle/Description</strong>
+                <textarea id="hero-subtitle" rows="3" 
+                          style="width:100%;padding:0.5rem;margin-top:0.25rem;border:1px solid #ddd;border-radius:4px;"></textarea>
+            </label>
+            
+            <label style="display:block;margin-bottom:1rem;">
+                <strong>Button Text</strong>
+                <input type="text" id="hero-button-text" 
+                       style="width:100%;padding:0.5rem;margin-top:0.25rem;border:1px solid #ddd;border-radius:4px;">
+            </label>
+            
+            <label style="display:block;margin-bottom:1rem;">
+                <strong>Button Link</strong>
+                <input type="text" id="hero-button-link" 
+                       style="width:100%;padding:0.5rem;margin-top:0.25rem;border:1px solid #ddd;border-radius:4px;">
+            </label>
+            
+            <label style="display:block;margin-bottom:1.5rem;">
+                <strong>Sort Order</strong>
+                <input type="number" id="hero-sort-order" value="0" 
+                       style="width:100%;padding:0.5rem;margin-top:0.25rem;border:1px solid #ddd;border-radius:4px;">
+            </label>
+            
+            <div style="display:flex;gap:1rem;justify-content:flex-end;">
+                <button type="button" class="btn-admin" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn-admin btn-admin-primary">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.tab-btn {
+    background:none;
+    border:none;
+    padding:0.75rem 1.5rem;
+    cursor:pointer;
+    color:#666;
+    font-size:1rem;
+    font-weight:500;
+    border-bottom:3px solid transparent;
+    transition:all 0.2s;
+}
+.tab-btn:hover { color:#333; }
+.tab-btn.active {
+    color:#b79a61;
+    border-bottom-color:#b79a61;
+}
+.tab-content { animation: fadeIn 0.3s; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.hero-image-card {
+    background:white;
+    border:1px solid #ddd;
+    border-radius:8px;
+    padding:1rem;
+    display:flex;
+    gap:1rem;
+    transition:box-shadow 0.2s;
+}
+.hero-image-card:hover { box-shadow:0 4px 12px rgba(0,0,0,0.1); }
+.hero-image-card img {
+    width:200px;
+    height:120px;
+    object-fit:cover;
+    border-radius:4px;
+}
+.hero-image-card .details { flex:1; }
+.hero-image-card .actions {
+    display:flex;
+    flex-direction:column;
+    gap:0.5rem;
+}
+</style>
+{% endblock %}
+
+{% block admin_js %}
+<script>
+// ────────────────────────────────────────────────────
+// Token Management with Auto-Refresh
+// ────────────────────────────────────────────────────
+let currentToken = localStorage.getItem('miw_token');
+
+function getHeaders(json = true) {
+    const h = { 'Authorization': 'Bearer ' + currentToken };
+    if (json) h['Content-Type'] = 'application/json';
+    return h;
+}
+
+function isTokenExpired(token) {
+    if (!token) return true;
+    try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        return (payload.exp * 1000) < Date.now();
+    } catch { return true; }
+}
+
+async function refreshToken() {
+    const refreshTok = localStorage.getItem('miw_refresh_token');
+    if (!refreshTok) {
+        alert('Session expired. Please log in again.');
+        window.location.href = '/auth/login';
+        return false;
+    }
+    try {
+        const res = await fetch('/api/v1/auth/refresh', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refresh_token: refreshTok })
+        });
+        const data = await res.json();
+        if (res.ok && data.data && data.data.access_token) {
+            currentToken = data.data.access_token;
+            localStorage.setItem('miw_token', currentToken);
+            console.log('[PageEditor] Token refreshed');
+            return true;
+        }
+    } catch (e) {
+        console.error('Token refresh failed:', e);
+    }
+    alert('Session expired. Please log in again.');
+    window.location.href = '/auth/login';
+    return false;
+}
+
+async function adminFetch(url, options = {}) {
+    if (isTokenExpired(currentToken)) {
+        const ok = await refreshToken();
+        if (!ok) return null;
+    }
+    if (!options.headers) options.headers = {};
+    options.headers['Authorization'] = 'Bearer ' + currentToken;
+
+    let res = await fetch(url, options);
+    if (res.status === 401) {
+        const ok = await refreshToken();
+        if (!ok) return null;
+        options.headers['Authorization'] = 'Bearer ' + currentToken;
+        res = await fetch(url, options);
+    }
+    return res;
+}
+
+let heroImages = [];
+let categoryImages = [];
+
+// ────────────────────────────────────────────────────
+// Tab Switching
+// ────────────────────────────────────────────────────
+function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.style.display = 'none');
+    event.target.classList.add('active');
+    document.getElementById('tab-' + tab).style.display = 'block';
+
+    if (tab === 'hero') loadHeroImages();
+    if (tab === 'sections') loadPageSections();
+    if (tab === 'categories') loadCategoryImages();
+}
+
+// ────────────────────────────────────────────────────
+// Hero Images
+// ────────────────────────────────────────────────────
+async function loadHeroImages() {
+    try {
+        const res = await adminFetch('/api/v1/admin/page-editor/hero-images');
+        if (!res) return;
+        const data = await res.json();
+
+        if (data.success) {
+            heroImages = data.data;
+            document.getElementById('image-count').textContent = heroImages.length;
+            renderHeroImages();
+        } else {
+            alert('Failed to load hero images: ' + (data.message || 'Unknown error'));
+        }
+    } catch (err) {
+        console.error('Failed to load hero images:', err);
+        alert('Failed to load hero images');
+    }
+}
+
+function renderHeroImages() {
+    const container = document.getElementById('hero-images-list');
+
+    if (heroImages.length === 0) {
+        container.innerHTML = '<p style="text-align:center;color:#888;padding:2rem;">No hero images yet. Upload or add images to get started!</p>';
+        return;
+    }
+
+    container.innerHTML = heroImages.map((img, index) => {
+        // Strip HTML tags for alt text, but render title with innerHTML
+        const plainTitle = (img.title || '').replace(/<[^>]*>/g, '') || 'Untitled';
+        return `
+        <div class="hero-image-card">
+            <img src="${img.image_url}" alt="${plainTitle}">
+            <div class="details">
+                <h4 style="margin-bottom:0.5rem;" class="hero-title-render">${img.title || 'Untitled'}</h4>
+                <p style="color:#666;font-size:0.9rem;margin-bottom:0.5rem;">${img.subtitle || 'No description'}</p>
+                <div style="display:flex;gap:1rem;font-size:0.85rem;color:#888;">
+                    <span>Order: ${img.sort_order}</span>
+                    <span style="color:${img.is_active ? '#4caf50' : '#f44336'};">
+                        ${img.is_active ? '●' : '○'} ${img.is_active ? 'Active' : 'Inactive'}
+                    </span>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn-admin btn-admin-sm" onclick="editHeroImage('${img.id}')">Edit</button>
+                <button class="btn-admin btn-admin-sm" onclick="toggleActive('${img.id}', ${!img.is_active})">${img.is_active ? 'Deactivate' : 'Activate'}</button>
+                <button class="btn-admin btn-admin-sm" style="background:#f44336;color:white;" onclick="deleteHeroImage('${img.id}')">Delete</button>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+// ────────────────────────────────────────────────────
+// Hero Image Upload (Atomic — file + DB in one call)
+// ────────────────────────────────────────────────────
+document.getElementById('upload-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const fileInput = document.getElementById('file-input');
+    const files = fileInput.files;
+
+    if (!files.length) { alert('Please select at least one image'); return; }
+    if (files.length > 5) { alert('Maximum 5 images allowed'); return; }
+    if (heroImages.length + files.length > 5) {
+        alert('You can only have 5 hero images total. Currently: ' + heroImages.length);
+        return;
+    }
+
+    const formData = new FormData();
+    for (let file of files) formData.append('files', file);
+    formData.append('image_type', 'hero');
+
+    const progressDiv = document.getElementById('upload-progress');
+    const progressBar = document.getElementById('progress-bar');
+    const statusText = document.getElementById('upload-status');
+
+    progressDiv.style.display = 'block';
+    progressBar.style.width = '30%';
+    statusText.textContent = 'Uploading...';
+    statusText.style.color = '#666';
+
+    try {
+        const res = await adminFetch('/api/v1/admin/page-editor/upload', {
+            method: 'POST',
+            body: formData
+        });
+        if (!res) { progressDiv.style.display = 'none'; return; }
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Upload failed with status ' + res.status);
+        }
+
+        progressBar.style.width = '100%';
+        statusText.textContent = data.message + ' — Images saved to database.';
+        statusText.style.color = '#4caf50';
+
+        fileInput.value = '';
+        setTimeout(() => {
+            progressDiv.style.display = 'none';
+            loadHeroImages();
+        }, 1500);
+    } catch (err) {
+        progressBar.style.width = '0%';
+        statusText.textContent = 'Upload failed: ' + err.message;
+        statusText.style.color = '#f44336';
+        console.error('Hero upload error:', err);
+    }
+});
+
+// ────────────────────────────────────────────────────
+// Hero Image CRUD (Add from URL / Edit / Delete)
+// ────────────────────────────────────────────────────
+function addNewHeroImage() {
+    document.getElementById('modal-title').textContent = 'Add Hero Image';
+    document.getElementById('hero-form').reset();
+    document.getElementById('hero-id').value = '';
+    document.getElementById('hero-modal').style.display = 'flex';
+}
+
+function editHeroImage(id) {
+    const img = heroImages.find(i => i.id === id);
+    if (!img) return;
+
+    document.getElementById('modal-title').textContent = 'Edit Hero Image';
+    document.getElementById('hero-id').value = img.id;
+    document.getElementById('hero-image-url').value = img.image_url;
+    document.getElementById('hero-title').value = img.title || '';
+    document.getElementById('hero-subtitle').value = img.subtitle || '';
+    document.getElementById('hero-button-text').value = img.button_text || '';
+    document.getElementById('hero-button-link').value = img.button_link || '';
+    document.getElementById('hero-sort-order').value = img.sort_order || 0;
+    document.getElementById('hero-modal').style.display = 'flex';
+}
+
+function closeModal() {
+    document.getElementById('hero-modal').style.display = 'none';
+}
+
+document.getElementById('hero-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const id = document.getElementById('hero-id').value;
+    const payload = {
+        image_url: document.getElementById('hero-image-url').value,
+        title: document.getElementById('hero-title').value,
+        subtitle: document.getElementById('hero-subtitle').value,
+        button_text: document.getElementById('hero-button-text').value,
+        button_link: document.getElementById('hero-button-link').value,
+        sort_order: parseInt(document.getElementById('hero-sort-order').value) || 0
+    };
+
+    try {
+        const url = id
+            ? '/api/v1/admin/page-editor/hero-images/' + id
+            : '/api/v1/admin/page-editor/hero-images';
+        const method = id ? 'PATCH' : 'POST';
+
+        const res = await adminFetch(url, {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (!res) return;
+        const result = await res.json();
+
+        if (result.success) {
+            closeModal();
+            loadHeroImages();
+        } else {
+            alert('Error: ' + result.message);
+        }
+    } catch (err) {
+        alert('Failed to save hero image: ' + err.message);
+    }
+});
+
+async function toggleActive(id, isActive) {
+    try {
+        const res = await adminFetch('/api/v1/admin/page-editor/hero-images/' + id, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ is_active: isActive })
+        });
+        if (!res) return;
+        const data = await res.json();
+        if (data.success) loadHeroImages();
+        else alert('Error: ' + data.message);
+    } catch (err) {
+        alert('Failed to update image: ' + err.message);
+    }
+}
+
+async function deleteHeroImage(id) {
+    if (!confirm('Are you sure you want to delete this hero image?')) return;
+    try {
+        const res = await adminFetch('/api/v1/admin/page-editor/hero-images/' + id, {
+            method: 'DELETE'
+        });
+        if (!res) return;
+        const data = await res.json();
+        if (data.success) loadHeroImages();
+        else alert('Error: ' + data.message);
+    } catch (err) {
+        alert('Failed to delete image: ' + err.message);
+    }
+}
+
+// ────────────────────────────────────────────────────
+// Category Images
+// ────────────────────────────────────────────────────
+async function loadCategoryImages() {
+    try {
+        const res = await adminFetch('/api/v1/admin/page-editor/category-images');
+        if (!res) return;
+        const data = await res.json();
+
+        if (data.success) {
+            categoryImages = data.data;
+            renderCategoryImages();
+        }
+    } catch (err) {
+        console.error('Failed to load category images:', err);
+    }
+}
+
+function renderCategoryImages() {
+    const container = document.getElementById('category-images-list');
+    const filter = document.getElementById('category-filter').value;
+
+    let images = categoryImages;
+    if (filter) images = images.filter(img => img.category_name === filter);
+
+    if (images.length === 0) {
+        container.innerHTML = '<p style="text-align:center;color:#888;padding:2rem;">No category images' +
+            (filter ? ' for "' + filter + '"' : '') + '. Upload images above to get started!</p>';
+        return;
+    }
+
+    // Group by category
+    const grouped = {};
+    images.forEach(img => {
+        if (!grouped[img.category_name]) grouped[img.category_name] = [];
+        grouped[img.category_name].push(img);
+    });
+
+    let html = '';
+    for (const [cat, imgs] of Object.entries(grouped)) {
+        html += '<div style="margin-bottom:2rem;">';
+        html += '<h4 style="margin-bottom:1rem;text-transform:capitalize;color:#b79a61;">📁 ' +
+                cat + ' (' + imgs.length + ' images)</h4>';
+        html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;">';
+        imgs.forEach(img => {
+            html += `
+            <div style="background:white;border:1px solid #ddd;border-radius:8px;overflow:hidden;position:relative;">
+                <img src="${img.image_url}" alt="${img.category_name}"
+                     style="width:100%;height:150px;object-fit:cover;">
+                <div style="padding:0.75rem;">
+                    <p style="font-size:0.85rem;color:#666;margin-bottom:0.5rem;word-break:break-all;">
+                        ${img.image_url.split('/').pop()}
+                    </p>
+                    <button class="btn-admin btn-admin-sm" style="background:#f44336;color:white;width:100%;"
+                            onclick="deleteCategoryImage('${img.id}')">Delete</button>
+                </div>
+            </div>`;
+        });
+        html += '</div></div>';
+    }
+    container.innerHTML = html;
+}
+
+async function uploadCategoryImages() {
+    const category = document.getElementById('cat-upload-category').value;
+    const fileInput = document.getElementById('cat-file-input');
+    const files = fileInput.files;
+
+    if (!category) { alert('Please select a category'); return; }
+    if (!files.length) { alert('Please select at least one image'); return; }
+    if (files.length > 5) { alert('Maximum 5 images per upload'); return; }
+
+    const formData = new FormData();
+    for (let file of files) formData.append('files', file);
+    formData.append('image_type', 'category');
+    formData.append('category_name', category);
+
+    try {
+        const res = await adminFetch('/api/v1/admin/page-editor/upload', {
+            method: 'POST',
+            body: formData
+        });
+        if (!res) return;
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Upload failed');
+        }
+
+        alert(data.message);
+        fileInput.value = '';
+        loadCategoryImages();
+    } catch (err) {
+        alert('Category upload failed: ' + err.message);
+        console.error('Category upload error:', err);
+    }
+}
+
+async function deleteCategoryImage(id) {
+    if (!confirm('Delete this category image?')) return;
+    try {
+        const res = await adminFetch('/api/v1/admin/page-editor/category-images/' + id, {
+            method: 'DELETE'
+        });
+        if (!res) return;
+        const data = await res.json();
+        if (data.success) loadCategoryImages();
+        else alert('Error: ' + data.message);
+    } catch (err) {
+        alert('Failed to delete: ' + err.message);
+    }
+}
+
+// ────────────────────────────────────────────────────
+// Page Sections
+// ────────────────────────────────────────────────────
+async function loadPageSections() {
+    try {
+        const res = await adminFetch('/api/v1/admin/page-editor/sections/home');
+        if (!res) return;
+        const data = await res.json();
+        if (data.success) renderPageSections(data.data);
+    } catch (err) {
+        console.error('Failed to load sections:', err);
+    }
+}
+
+function renderPageSections(sections) {
+    const container = document.getElementById('sections-list');
+    if (!sections || sections.length === 0) {
+        container.innerHTML = '<p style="color:#888;">No editable sections found for this page.</p>';
+        return;
+    }
+    container.innerHTML = sections.map(section => `
+        <div style="margin-bottom:1.5rem;">
+            <label style="display:block;font-weight:600;margin-bottom:0.5rem;">
+                ${section.section_key.replace(/_/g, ' ').toUpperCase()}
+            </label>
+            <textarea id="section-${section.section_key}"
+                      style="width:100%;padding:0.5rem;border:1px solid #ddd;border-radius:4px;font-family:monospace;"
+                      rows="3">${section.content_value}</textarea>
+            <button class="btn-admin btn-admin-primary" style="margin-top:0.5rem;"
+                    onclick="updateSection('${section.section_key}')">Save</button>
+        </div>
+    `).join('');
+}
+
+async function updateSection(key) {
+    const value = document.getElementById('section-' + key).value;
+    try {
+        const res = await adminFetch('/api/v1/admin/page-editor/sections/home/' + key, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ content_value: value })
+        });
+        if (!res) return;
+        const data = await res.json();
+        if (data.success) alert('Section updated successfully!');
+        else alert('Error: ' + data.message);
+    } catch (err) {
+        alert('Failed to update section: ' + err.message);
+    }
+}
+
+// ────────────────────────────────────────────────────
+// Initialize
+// ────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    loadHeroImages();
+});
+</script>
+{% endblock %}

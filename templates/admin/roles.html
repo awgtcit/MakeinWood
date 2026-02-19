@@ -1,0 +1,51 @@
+{% extends "admin/base_admin.html" %}
+{% set admin_page = 'roles' %}
+
+{% block title %}Roles & Permissions — MakeinWood Admin{% endblock %}
+
+{% block admin_content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;">
+    <div>
+        <h1>🔐 Roles & Permissions</h1>
+        <p style="color:#888;">Manage staff roles and access control.</p>
+    </div>
+    <button class="btn-admin btn-admin-primary" onclick="openRoleForm()">+ New Role</button>
+</div>
+
+<table style="width:100%;border-collapse:collapse;">
+    <thead><tr>
+        <th style="text-align:left;padding:.75rem;">Role</th>
+        <th>Description</th>
+        <th>Permissions</th>
+        <th>Actions</th>
+    </tr></thead>
+    <tbody id="roles-body"><tr><td colspan="4" style="text-align:center;padding:2rem;color:#888;">Loading...</td></tr></tbody>
+</table>
+{% endblock %}
+
+{% block admin_js %}
+<script>
+const token=localStorage.getItem('miw_token');
+const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+
+function openRoleForm(){ alert('Role editor coming soon.'); }
+
+document.addEventListener('DOMContentLoaded', async ()=>{
+    try {
+        const r = await fetch('/api/v1/admin/roles', {headers});
+        const d = await r.json();
+        const body = document.getElementById('roles-body');
+        if(d.data && d.data.length){
+            body.innerHTML = d.data.map(role=>`<tr>
+                <td style="padding:.75rem;"><strong>${role.name}</strong></td>
+                <td style="padding:.75rem;">${role.description || '—'}</td>
+                <td style="padding:.75rem;">${role.permission_count || 0} permissions</td>
+                <td style="padding:.75rem;"><button class="btn-admin" onclick="openRoleForm()">Edit</button></td>
+            </tr>`).join('');
+        } else {
+            body.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:2rem;color:#888;">No roles configured.</td></tr>';
+        }
+    } catch(e) { console.log('Roles API not available.'); }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,310 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Analytics{% endblock %}
+
+{% block admin_content %}
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<div class="page-header">
+  <h1>📊 Analytics Dashboard</h1>
+  <div class="header-actions">
+    <select id="an-period" onchange="loadAnalytics()" style="padding:.5rem;border:1px solid #ddd;border-radius:6px;font-family:inherit;">
+      <option value="7">Last 7 Days</option>
+      <option value="30" selected>Last 30 Days</option>
+      <option value="90">Last 90 Days</option>
+      <option value="365">Last Year</option>
+    </select>
+  </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="stat-cards">
+  <div class="stat-card"><div class="stat-value" id="an-revenue">–</div><div class="stat-label">Revenue</div></div>
+  <div class="stat-card"><div class="stat-value" id="an-orders">–</div><div class="stat-label">Orders</div></div>
+  <div class="stat-card"><div class="stat-value" id="an-aov">–</div><div class="stat-label">Avg. Order Value</div></div>
+  <div class="stat-card"><div class="stat-value" id="an-customers">–</div><div class="stat-label">New Customers</div></div>
+</div>
+
+<div class="analytics-grid">
+  <!-- Revenue Chart with Chart.js -->
+  <div class="card chart-card">
+    <h3>💰 Revenue Trend</h3>
+    <div class="chart-container">
+      <canvas id="revenue-chart"></canvas>
+    </div>
+  </div>
+
+  <!-- Top Products Chart -->
+  <div class="card chart-card">
+    <h3>🏆 Top Products</h3>
+    <div class="chart-container">
+      <canvas id="products-chart"></canvas>
+    </div>
+  </div>
+
+  <!-- Channel Breakdown Pie Chart -->
+  <div class="card chart-card">
+    <h3>📈 Sales by Channel</h3>
+    <div class="chart-container">
+      <canvas id="channel-chart"></canvas>
+    </div>
+  </div>
+
+  <!-- Social Agent Stats -->
+  <div class="card chart-card">
+    <h3>🤖 Social Agent Performance</h3>
+    <div id="social-stats" class="stats-list"></div>
+  </div>
+</div>
+
+<!-- AI Insights -->
+<div class="card" style="margin-top:1.5rem;">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <h3>🤖 AI Insights</h3>
+    <button class="btn btn-outline" onclick="generateInsights()">Generate Insights</button>
+  </div>
+  <div id="ai-insights" style="margin-top:1rem;"><p style="color:#888;">Click "Generate Insights" for AI-powered business analysis.</p></div>
+</div>
+
+<style>
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;}
+.header-actions{display:flex;gap:.75rem;}
+.analytics-grid{display:grid;grid-template-columns:repeat(2, 1fr);gap:1.5rem;margin-top:1.5rem;}
+.card{background:#fff;border-radius:12px;padding:1.5rem;box-shadow:0 2px 8px rgba(0,0,0,.08);transition:transform .2s,box-shadow .2s;}
+.card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,.12);}
+.card h3{margin:0 0 1.25rem 0;font-size:1rem;color:#333;font-weight:600;}
+.chart-card{min-height:320px;}
+.chart-container{position:relative;height:250px;}
+.stats-list{display:flex;flex-direction:column;gap:1rem;}
+.stat-item{display:flex;justify-content:space-between;align-items:center;padding:1rem;background:linear-gradient(135deg, #f9f6f0 0%, #fff 100%);border-radius:8px;border-left:4px solid #6A4A2F;}
+.stat-label{font-size:.9rem;color:#666;font-weight:500;}
+.stat-value{font-size:1.5rem;font-weight:700;color:#6A4A2F;}
+.top-product-row{display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid #f0f0f0;}
+.top-product-row:last-child{border:none;}
+.channel-row{display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid #f0f0f0;}
+.channel-bar{height:8px;background:var(--admin-primary,#6A4A2F);border-radius:4px;margin-top:.25rem;}
+.insights-text{white-space:pre-wrap;line-height:1.7;background:var(--color-neutral,#f9f6f0);padding:1.5rem;border-radius:8px;font-size:.95rem;}
+.loading-indicator{text-align:center;padding:2rem;color:#888;font-style:italic;}
+@media(max-width:900px){.analytics-grid{grid-template-columns:1fr;}}
+</style>
+
+<script>
+const token=localStorage.getItem('miw_token');
+const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+
+let revenueChart, productsChart, channelChart;
+
+document.addEventListener('DOMContentLoaded',loadAnalytics);
+
+async function loadAnalytics(){
+  const days=document.getElementById('an-period').value;
+  
+  // Dashboard summary (KPI cards)
+  try{
+    const r=await fetch(`/api/v1/admin/analytics/dashboard?days=${days}`,{headers});
+    const d=await r.json();
+    if(d.data){
+      document.getElementById('an-revenue').textContent='₹'+Number(d.data.total_revenue||0).toLocaleString();
+      document.getElementById('an-orders').textContent=d.data.total_orders||0;
+      document.getElementById('an-aov').textContent='₹'+Number(d.data.avg_order_value||0).toLocaleString();
+      document.getElementById('an-customers').textContent=d.data.new_customers||0;
+    }
+  }catch(e){console.error('Dashboard summary error:',e);}
+
+  // Revenue trend chart
+  try{
+    const r=await fetch(`/api/v1/admin/analytics/revenue?days=${days}&group_by=${days<=7?'day':'week'}`,{headers});
+    const d=await r.json();
+    
+    const labels = d.data && d.data.length ? d.data.map(row=>row.period) : ['No Data'];
+    const revenues = d.data && d.data.length ? d.data.map(row=>row.revenue||0) : [0];
+    const orders = d.data && d.data.length ? d.data.map(row=>row.order_count||0) : [0];
+    
+    if(revenueChart) revenueChart.destroy();
+    
+    revenueChart = new Chart(document.getElementById('revenue-chart'), {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Revenue (₹)',
+          data: revenues,
+          borderColor: '#6A4A2F',
+          backgroundColor: 'rgba(106, 74, 47, 0.1)',
+          fill: true,
+          tension: 0.4,
+          borderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {display: false},
+          tooltip: {
+            backgroundColor: '#333',
+            padding: 12,
+            titleFont: {size: 14},
+            bodyFont: {size: 13},
+            callbacks: {
+              label: (ctx) => `Revenue: ₹${ctx.parsed.y.toLocaleString()}`
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: (value) => '₹'+value.toLocaleString()
+            },
+            grid: {color: 'rgba(0,0,0,0.05)'}
+          },
+          x: {grid: {display: false}}
+        }
+      }
+    });
+  }catch(e){console.error('Revenue chart error:',e);}
+
+  // Top products chart
+  try{
+    const r=await fetch(`/api/v1/admin/analytics/top-products?days=${days}&limit=5`,{headers});
+    const d=await r.json();
+    
+    const labels = d.data && d.data.length ? d.data.map(p=>p.product_name) : ['No Data'];
+    const revenues = d.data && d.data.length ? d.data.map(p=>p.revenue||0) : [0];
+    
+    if(productsChart) productsChart.destroy();
+    
+    productsChart = new Chart(document.getElementById('products-chart'), {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Revenue (₹)',
+          data: revenues,
+          backgroundColor: [
+            'rgba(106, 74, 47, 0.9)',
+            'rgba(112, 140, 118, 0.9)',
+            'rgba(106, 74, 47, 0.7)',
+            'rgba(112, 140, 118, 0.7)',
+            'rgba(106, 74, 47, 0.5)'
+          ],
+          borderRadius: 6,
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        indexAxis: 'y',
+        plugins: {
+          legend: {display: false},
+          tooltip: {
+            backgroundColor: '#333',
+            padding: 12,
+            callbacks: {
+              label: (ctx) => `₹${ctx.parsed.x.toLocaleString()}`
+            }
+          }
+        },
+        scales: {
+          x: {
+            beginAtZero: true,
+            ticks: {
+              callback: (value) => '₹'+value.toLocaleString()
+            },
+            grid: {color: 'rgba(0,0,0,0.05)'}
+          },
+          y: {grid: {display: false}}
+        }
+      }
+    });
+  }catch(e){console.error('Top products error:',e);}
+
+  // Channel breakdown pie chart
+  try{
+    const r=await fetch(`/api/v1/admin/analytics/channels?days=${days}`,{headers});
+    const d=await r.json();
+    
+    const labels = d.data && d.data.length ? d.data.map(c=>c.channel) : ['No Data'];
+    const revenues = d.data && d.data.length ? d.data.map(c=>c.revenue||0) : [0];
+    
+    if(channelChart) channelChart.destroy();
+    
+    channelChart = new Chart(document.getElementById('channel-chart'), {
+      type: 'doughnut',
+      data: {
+        labels: labels,
+        datasets: [{
+          data: revenues,
+          backgroundColor: [
+            '#6A4A2F',
+            '#708C76',
+            '#A67C5A',
+            '#8FA68A',
+            '#D4C5B5'
+          ],
+          borderWidth: 2,
+          borderColor: '#fff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              padding: 15,
+              font: {size: 12},
+              usePointStyle: true
+            }
+          },
+          tooltip: {
+            backgroundColor: '#333',
+            padding: 12,
+            callbacks: {
+              label: (ctx) => `${ctx.label}: ₹${ctx.parsed.toLocaleString()}`
+            }
+          }
+        }
+      }
+    });
+  }catch(e){console.error('Channel chart error:',e);}
+
+  // Social stats
+  try{
+    const r=await fetch(`/api/v1/admin/analytics/social-agent?days=${days}`,{headers});
+    const d=await r.json();
+    const el=document.getElementById('social-stats');
+    if(d.data){
+      el.innerHTML=`
+        <div class="stat-item"><span class="stat-label">Total Sessions</span><span class="stat-value">${d.data.total_sessions||0}</span></div>
+        <div class="stat-item"><span class="stat-label">Total Messages</span><span class="stat-value">${d.data.total_messages||0}</span></div>
+        <div class="stat-item"><span class="stat-label">Completion Rate</span><span class="stat-value">${d.data.completion_rate||0}%</span></div>
+        <div class="stat-item"><span class="stat-label">Escalations</span><span class="stat-value">${d.data.escalated||0}</span></div>
+      `;
+    } else {
+      el.innerHTML='<div class="loading-indicator">No social agent data available</div>';
+    }
+  }catch(e){
+    console.error('Social stats error:',e);
+    document.getElementById('social-stats').innerHTML='<div class="loading-indicator">Loading social agent stats...</div>';
+  }
+}
+
+async function generateInsights(){
+  const el=document.getElementById('ai-insights');
+  el.innerHTML='<p style="text-align:center;padding:2rem;color:#888;">Generating insights... ⏳</p>';
+  try{
+    const r=await fetch('/api/v1/admin/ai/insights',{method:'POST',headers});
+    const d=await r.json();
+    if(d.data&&d.data.insights){
+      el.innerHTML=`<div class="insights-text">${d.data.insights}</div>`;
+    }else{el.innerHTML='<p style="color:#c00;padding:1rem;">Failed to generate insights.</p>';}
+  }catch(e){el.innerHTML='<p style="color:#c00;padding:1rem;">Network error! Please check your connection.</p>';}
+}
+</script>
+{% endblock %}

@@ -1,0 +1,40 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      - redis
+    restart: unless-stopped
+    volumes:
+      - uploads:/app/uploads
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  # TODO: Uncomment when Celery is implemented
+  # celery-worker:
+  #   build: .
+  #   command: celery -A wsgi.celery_app worker --loglevel=info --concurrency=2
+  #   env_file:
+  #     - .env
+  #   depends_on:
+  #     - redis
+  #   restart: unless-stopped
+
+  # celery-beat:
+  #   build: .
+  #   command: celery -A wsgi.celery_app beat --loglevel=info
+  #   env_file:
+  #     - .env
+  #   depends_on:
+  #     - redis
+  #   restart: unless-stopped
+
+volumes:
+  uploads:

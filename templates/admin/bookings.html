@@ -1,0 +1,92 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Bookings Management{% endblock %}
+
+{% block admin_content %}
+<div class="page-header">
+  <h1>Service Bookings</h1>
+  <div class="header-actions">
+    <select id="bk-status" onchange="loadBookings()" style="padding:.5rem;border:1px solid #ddd;border-radius:6px;">
+      <option value="">All Statuses</option>
+      <option value="pending">Pending</option>
+      <option value="confirmed">Confirmed</option>
+      <option value="in_progress">In Progress</option>
+      <option value="completed">Completed</option>
+      <option value="cancelled">Cancelled</option>
+    </select>
+    <input type="date" id="bk-date" onchange="loadBookings()" style="padding:.5rem;border:1px solid #ddd;border-radius:6px;">
+  </div>
+</div>
+
+<div class="card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Time</th>
+        <th>Service</th>
+        <th>Customer</th>
+        <th>Duration</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="bk-body">
+      <tr><td colspan="7" style="text-align:center;padding:2rem;">Loading...</td></tr>
+    </tbody>
+  </table>
+  <div id="bk-pagination" class="pagination"></div>
+</div>
+
+<style>
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;}
+.header-actions{display:flex;gap:.75rem;}
+.card{background:#fff;border-radius:12px;padding:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.pagination{display:flex;gap:.5rem;justify-content:center;margin-top:1rem;}
+.pagination button{padding:.4rem .8rem;border:1px solid #ddd;border-radius:6px;background:#fff;cursor:pointer;}
+.pagination button.active{background:var(--admin-primary,#6A4A2F);color:#fff;}
+.status-select{padding:.3rem .5rem;border:1px solid #ddd;border-radius:4px;}
+</style>
+
+<script>
+const token=localStorage.getItem('miw_token');
+const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+
+document.addEventListener('DOMContentLoaded',loadBookings);
+
+async function loadBookings(page=1){
+  const status=document.getElementById('bk-status').value;
+  const date=document.getElementById('bk-date').value;
+  let url=`/api/v1/admin/bookings?page=${page}&per_page=20`;
+  if(status) url+=`&status=${status}`;
+  if(date) url+=`&date=${date}`;
+  try{
+    const r=await fetch(url,{headers});
+    const d=await r.json();
+    const body=document.getElementById('bk-body');
+    if(!d.data||!d.data.length){body.innerHTML='<tr><td colspan="7" style="text-align:center;padding:2rem;">No bookings found.</td></tr>';return;}
+    body.innerHTML=d.data.map(b=>`<tr>
+      <td>${b.booking_date}</td>
+      <td>${b.booking_time}</td>
+      <td>${b.service_name||'—'}</td>
+      <td>${b.customer_name||b.customer_email||'—'}</td>
+      <td>${b.duration_minutes} min</td>
+      <td>
+        <select class="status-select" onchange="updateBookingStatus('${b.id}',this.value)">
+          ${['pending','confirmed','in_progress','completed','cancelled','no_show'].map(s=>
+            `<option value="${s}" ${s===b.status?'selected':''}>${s.replace('_',' ')}</option>`
+          ).join('')}
+        </select>
+      </td>
+      <td>${b.notes?`<span title="${b.notes}">📝</span>`:''}</td>
+    </tr>`).join('');
+  }catch(e){console.error(e);}
+}
+
+async function updateBookingStatus(id,status){
+  try{
+    await fetch(`/api/v1/admin/bookings/${id}/status`,{method:'PATCH',headers,body:JSON.stringify({status})});
+    loadBookings();
+  }catch(e){alert('Update failed.');}
+}
+</script>
+{% endblock %}

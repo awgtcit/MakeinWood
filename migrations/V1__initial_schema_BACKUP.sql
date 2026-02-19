@@ -1,0 +1,2 @@
+-- BACKUP of original schema before fix
+-- This file is preserved for reference

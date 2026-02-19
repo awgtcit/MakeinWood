@@ -1,0 +1,55 @@
+{% extends "admin/base_admin.html" %}
+{% set admin_page = 'staff' %}
+
+{% block title %}Staff Management — MakeinWood Admin{% endblock %}
+
+{% block admin_content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;">
+    <div>
+        <h1>👤 Staff</h1>
+        <p style="color:#888;">Manage staff accounts and assignments.</p>
+    </div>
+    <button class="btn-admin btn-admin-primary" onclick="openStaffForm()">+ Invite Staff</button>
+</div>
+
+<table style="width:100%;border-collapse:collapse;">
+    <thead><tr>
+        <th style="text-align:left;padding:.75rem;">Name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Last Login</th>
+        <th>Actions</th>
+    </tr></thead>
+    <tbody id="staff-body"><tr><td colspan="6" style="text-align:center;padding:2rem;color:#888;">Loading...</td></tr></tbody>
+</table>
+{% endblock %}
+
+{% block admin_js %}
+<script>
+const token=localStorage.getItem('miw_token');
+const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+
+function openStaffForm(){ alert('Staff invitation coming soon.'); }
+
+document.addEventListener('DOMContentLoaded', async ()=>{
+    try {
+        const r = await fetch('/api/v1/admin/staff', {headers});
+        const d = await r.json();
+        const body = document.getElementById('staff-body');
+        if(d.data && d.data.length){
+            body.innerHTML = d.data.map(s=>`<tr>
+                <td style="padding:.75rem;"><strong>${s.full_name || s.first_name + ' ' + s.last_name}</strong></td>
+                <td style="padding:.75rem;">${s.email}</td>
+                <td style="padding:.75rem;">${s.role || '—'}</td>
+                <td style="padding:.75rem;"><span class="badge badge-${s.is_active?'success':'warning'}">${s.is_active?'Active':'Inactive'}</span></td>
+                <td style="padding:.75rem;">${s.last_login_at ? new Date(s.last_login_at).toLocaleDateString() : 'Never'}</td>
+                <td style="padding:.75rem;"><button class="btn-admin" onclick="openStaffForm()">Edit</button></td>
+            </tr>`).join('');
+        } else {
+            body.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:#888;">No staff members yet.</td></tr>';
+        }
+    } catch(e) { console.log('Staff API not available.'); }
+});
+</script>
+{% endblock %}

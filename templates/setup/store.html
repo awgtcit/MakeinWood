@@ -1,0 +1,86 @@
+{% extends "setup/base_setup.html" %}
+
+{% block title %}Store Settings — MakeinWood Setup{% endblock %}
+
+{% block setup_content %}
+<h2>Store Settings</h2>
+<p class="desc">Configure basic store details. You can change these later in the admin panel.</p>
+
+<form method="POST" action="{{ url_for('setup.store_submit') }}" id="storeForm">
+    <div class="form-group">
+        <label for="store_name">Store Name</label>
+        <input type="text" id="store_name" name="store_name"
+               value="{{ store_name | default('MakeinWood', true) }}"
+               placeholder="MakeinWood" required>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label for="contact_email">Contact Email</label>
+            <input type="email" id="contact_email" name="contact_email"
+                   value="{{ contact_email | default('', true) }}"
+                   placeholder="hello@makeinwood.com" required>
+        </div>
+        <div class="form-group">
+            <label for="contact_phone">Phone Number</label>
+            <input type="tel" id="contact_phone" name="contact_phone"
+                   value="{{ contact_phone | default('', true) }}"
+                   placeholder="+91 98765 43210">
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label for="currency">Currency</label>
+            <select id="currency" name="currency">
+                <option value="INR" {% if (currency | default('INR', true)) == 'INR' %}selected{% endif %}>₹ INR — Indian Rupee</option>
+                <option value="USD" {% if (currency | default('INR', true)) == 'USD' %}selected{% endif %}>$ USD — US Dollar</option>
+                <option value="AED" {% if (currency | default('INR', true)) == 'AED' %}selected{% endif %}>د.إ AED — UAE Dirham</option>
+                <option value="EUR" {% if (currency | default('INR', true)) == 'EUR' %}selected{% endif %}>€ EUR — Euro</option>
+                <option value="GBP" {% if (currency | default('INR', true)) == 'GBP' %}selected{% endif %}>£ GBP — British Pound</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="country">Country</label>
+            <select id="country" name="country">
+                <option value="IN" {% if (country | default('IN', true)) == 'IN' %}selected{% endif %}>India</option>
+                <option value="US" {% if (country | default('IN', true)) == 'US' %}selected{% endif %}>United States</option>
+                <option value="AE" {% if (country | default('IN', true)) == 'AE' %}selected{% endif %}>United Arab Emirates</option>
+                <option value="GB" {% if (country | default('IN', true)) == 'GB' %}selected{% endif %}>United Kingdom</option>
+                <option value="DE" {% if (country | default('IN', true)) == 'DE' %}selected{% endif %}>Germany</option>
+                <option value="FR" {% if (country | default('IN', true)) == 'FR' %}selected{% endif %}>France</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="timezone">Timezone</label>
+        <select id="timezone" name="timezone">
+            <option value="Asia/Kolkata" {% if (timezone | default('Asia/Kolkata', true)) == 'Asia/Kolkata' %}selected{% endif %}>Asia/Kolkata (IST)</option>
+            <option value="Asia/Dubai" {% if (timezone | default('Asia/Kolkata', true)) == 'Asia/Dubai' %}selected{% endif %}>Asia/Dubai (GST)</option>
+            <option value="America/New_York" {% if (timezone | default('Asia/Kolkata', true)) == 'America/New_York' %}selected{% endif %}>America/New_York (EST)</option>
+            <option value="America/Los_Angeles" {% if (timezone | default('Asia/Kolkata', true)) == 'America/Los_Angeles' %}selected{% endif %}>America/Los_Angeles (PST)</option>
+            <option value="Europe/London" {% if (timezone | default('Asia/Kolkata', true)) == 'Europe/London' %}selected{% endif %}>Europe/London (GMT)</option>
+            <option value="Europe/Berlin" {% if (timezone | default('Asia/Kolkata', true)) == 'Europe/Berlin' %}selected{% endif %}>Europe/Berlin (CET)</option>
+        </select>
+    </div>
+
+    <div class="setup-actions">
+        <a href="{{ url_for('setup.admin_form') }}" class="btn-setup btn-secondary-setup">← Back</a>
+        <button type="submit" class="btn-setup btn-success-setup" id="finishBtn">
+            <span class="spinner" id="spinner"></span>
+            Finish Setup ✓
+        </button>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('storeForm').addEventListener('submit', function() {
+    var btn = document.getElementById('finishBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner" style="display:inline-block"></span> Saving…';
+});
+</script>
+{% endblock %}

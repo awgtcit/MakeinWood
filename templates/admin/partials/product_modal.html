@@ -1,0 +1,219 @@
+<!-- Shared Product Form Modal -->
+<div id="product-modal" class="admin-modal" style="display:none;">
+  <div class="admin-modal-content wide-modal">
+    <div class="modal-header">
+      <h2 id="pm-title">Add Product</h2>
+      <button onclick="closeProductModal()">&times;</button>
+    </div>
+    <form id="product-form" onsubmit="saveProduct(event)">
+      <input type="hidden" id="pm-id">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Product Name *</label>
+          <input type="text" id="pm-name" required>
+        </div>
+        <div class="form-group">
+          <label>Price (₹) *</label>
+          <input type="number" id="pm-price" step="0.01" required>
+        </div>
+        <div class="form-group">
+          <label>Compare-at Price</label>
+          <input type="number" id="pm-compare" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>SKU</label>
+          <input type="text" id="pm-sku">
+        </div>
+        <div class="form-group">
+          <label>Stock Quantity</label>
+          <input type="number" id="pm-stock" value="0">
+        </div>
+        <div class="form-group">
+          <label>Material</label>
+          <input type="text" id="pm-material" placeholder="e.g. Teak, Walnut, Sheesham">
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="pm-status">
+            <option value="draft">Draft</option>
+            <option value="active">Active</option>
+            <option value="archived">Archived</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Short Description</label>
+          <input type="text" id="pm-short-desc" maxlength="500">
+        </div>
+        <div class="form-group full">
+          <label>Full Description</label>
+          <textarea id="pm-description" rows="4"></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Tags (comma-separated)</label>
+          <input type="text" id="pm-tags" placeholder="handmade, kitchen, decor">
+        </div>
+        <!-- ── Image Upload (max 5) ── -->
+        <div class="form-group full">
+          <label>Product Images <span style="color:#888;font-weight:400;font-size:.8rem;">(max 5 · jpg/png/webp)</span></label>
+          <div id="pm-img-dropzone" onclick="document.getElementById('pm-img-input').click()"
+               style="border:2px dashed #d4c5b0;border-radius:10px;padding:1.5rem;text-align:center;cursor:pointer;transition:border-color .2s;background:#faf7f4;"
+               ondragover="event.preventDefault();this.style.borderColor='#6A4A2F';"
+               ondragleave="this.style.borderColor='#d4c5b0';"
+               ondrop="pmHandleDrop(event)">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#6A4A2F" stroke-width="1.5" style="margin-bottom:.5rem;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <p style="margin:0;color:#6A4A2F;font-weight:600;">Click or drag to upload</p>
+            <p style="margin:.25rem 0 0;color:#999;font-size:.8rem;">PNG, JPG, WEBP up to 5 MB each</p>
+          </div>
+          <input type="file" id="pm-img-input" accept="image/jpeg,image/png,image/webp,image/gif" multiple style="display:none;" onchange="pmHandleFiles(this.files)">
+          <div id="pm-img-preview" style="display:flex;flex-wrap:wrap;gap:.75rem;margin-top:.75rem;"></div>
+          <p id="pm-img-error" style="color:#c00;font-size:.82rem;margin-top:.25rem;"></p>
+        </div>
+      </div>
+      <div style="display:flex;gap:.75rem;margin-top:1.5rem;">
+        <button type="submit" class="btn btn-primary">Save Product</button>
+        <button type="button" class="btn btn-outline" id="btn-enrich" onclick="enrichProduct()" style="display:none;">✨ AI Enrich</button>
+        <button type="button" class="btn btn-outline" onclick="closeProductModal()">Cancel</button>
+      </div>
+      <p id="pm-error" style="color:#c00;margin-top:.5rem;"></p>
+    </form>
+  </div>
+</div>
+
+<style>
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.form-group{display:flex;flex-direction:column;}
+.form-group.full{grid-column:1/-1;}
+.form-group label{font-weight:600;margin-bottom:.25rem;font-size:.85rem;}
+.form-group input,.form-group select,.form-group textarea{padding:.5rem;border:1px solid #ddd;border-radius:6px;}
+.admin-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:3000;display:flex;align-items:center;justify-content:center;}
+.admin-modal-content{background:#fff;border-radius:12px;padding:2rem;max-width:700px;width:95%;max-height:85vh;overflow-y:auto;}
+.wide-modal{max-width:800px;}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;}
+.modal-header button{background:none;border:none;font-size:1.5rem;cursor:pointer;}
+.pm-img-thumb{position:relative;width:90px;height:90px;border-radius:8px;overflow:hidden;border:2px solid #e8e0d5;flex-shrink:0;}
+.pm-img-thumb img{width:100%;height:100%;object-fit:cover;}
+.pm-img-thumb .pm-img-del{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;}
+.pm-img-thumb .pm-img-primary-badge{position:absolute;bottom:0;left:0;right:0;background:rgba(106,74,47,.85);color:#fff;font-size:.65rem;font-weight:700;text-align:center;padding:2px 0;letter-spacing:.04em;}
+.pm-img-thumb.uploading::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 24 24' fill='none' stroke='%236A4A2F' stroke-width='2'%3E%3Cpath d='M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83'/%3E%3C/svg%3E") center/28px no-repeat;border-radius:8px;}
+</style>
+
+<script>
+/* ── Product Image Upload helpers ── */
+var _pmFiles = [];   // {file, url, uploaded_url}
+
+function pmHandleDrop(ev) {
+  ev.preventDefault();
+  document.getElementById('pm-img-dropzone').style.borderColor = '#d4c5b0';
+  pmHandleFiles(ev.dataTransfer.files);
+}
+
+function pmHandleFiles(fileList) {
+  var errEl = document.getElementById('pm-img-error');
+  errEl.textContent = '';
+  var remaining = 5 - _pmFiles.length;
+  if (remaining <= 0) { errEl.textContent = 'Maximum 5 images allowed.'; return; }
+  var added = 0;
+  Array.from(fileList).forEach(function(f) {
+    if (added >= remaining) return;
+    if (!f.type.match(/image\/(jpeg|png|webp|gif)/)) {
+      errEl.textContent = 'Only JPG, PNG, WEBP or GIF allowed.'; return;
+    }
+    if (f.size > 5 * 1024 * 1024) {
+      errEl.textContent = f.name + ' exceeds 5 MB.'; return;
+    }
+    var idx = _pmFiles.length;
+    _pmFiles.push({ file: f, url: URL.createObjectURL(f), uploaded_url: null });
+    pmRenderThumb(idx);
+    added++;
+  });
+}
+
+function pmRenderThumb(idx) {
+  var preview = document.getElementById('pm-img-preview');
+  var entry = _pmFiles[idx];
+  var div = document.createElement('div');
+  div.className = 'pm-img-thumb uploading';
+  div.id = 'pm-thumb-' + idx;
+  div.innerHTML = '<img src="' + entry.url + '" alt="">' +
+    (idx === 0 ? '<span class="pm-img-primary-badge">PRIMARY</span>' : '') +
+    '<button type="button" class="pm-img-del" onclick="pmRemoveThumb(' + idx + ')" title="Remove">&times;</button>';
+  preview.appendChild(div);
+  pmUploadSingle(idx);
+}
+
+async function pmUploadSingle(idx) {
+  var entry = _pmFiles[idx];
+  var fd = new FormData();
+  fd.append('files', entry.file);
+  var tok = localStorage.getItem('miw_token');
+  try {
+    var r = await fetch('/api/v1/admin/products/uploads', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + tok },
+      body: fd
+    });
+    var d = await r.json();
+    var thumb = document.getElementById('pm-thumb-' + idx);
+    if (r.ok && d.data && d.data.image_urls && d.data.image_urls[0]) {
+      _pmFiles[idx].uploaded_url = d.data.image_urls[0];
+      if (thumb) thumb.classList.remove('uploading');
+    } else {
+      if (thumb) thumb.style.border = '2px solid #c00';
+      if (thumb) thumb.classList.remove('uploading');
+      document.getElementById('pm-img-error').textContent = 'Upload failed for ' + entry.file.name;
+    }
+  } catch(e) {
+    document.getElementById('pm-img-error').textContent = 'Network error uploading ' + entry.file.name;
+    var thumb = document.getElementById('pm-thumb-' + idx);
+    if (thumb) thumb.classList.remove('uploading');
+  }
+}
+
+function pmRemoveThumb(idx) {
+  _pmFiles[idx] = null;
+  var el = document.getElementById('pm-thumb-' + idx);
+  if (el) el.remove();
+  _pmFiles = _pmFiles.filter(function(x) { return x !== null; });
+  // Re-render all to update PRIMARY badge
+  document.getElementById('pm-img-preview').innerHTML = '';
+  var refilled = _pmFiles.slice();
+  _pmFiles = [];
+  refilled.forEach(function(entry, i) {
+    _pmFiles.push(entry);
+    var div = document.createElement('div');
+    div.className = 'pm-img-thumb';
+    div.id = 'pm-thumb-' + i;
+    div.innerHTML = '<img src="' + entry.url + '" alt="">' +
+      (i === 0 ? '<span class="pm-img-primary-badge">PRIMARY</span>' : '') +
+      '<button type="button" class="pm-img-del" onclick="pmRemoveThumb(' + i + ')" title="Remove">&times;</button>';
+    document.getElementById('pm-img-preview').appendChild(div);
+  });
+}
+
+function pmResetImages() {
+  _pmFiles = [];
+  document.getElementById('pm-img-preview').innerHTML = '';
+  document.getElementById('pm-img-error').textContent = '';
+  document.getElementById('pm-img-input').value = '';
+}
+
+function pmGetUploadedUrls() {
+  return _pmFiles.filter(function(f) { return f && f.uploaded_url; }).map(function(f) { return f.uploaded_url; });
+}
+
+/* Render existing images when editing a product */
+function pmLoadExistingImages(urls) {
+  pmResetImages();
+  if (!urls || !urls.length) return;
+  urls.forEach(function(url, i) {
+    _pmFiles.push({ file: null, url: url, uploaded_url: url });
+    var div = document.createElement('div');
+    div.className = 'pm-img-thumb';
+    div.id = 'pm-thumb-' + i;
+    div.innerHTML = '<img src="' + url + '" alt="">' +
+      (i === 0 ? '<span class="pm-img-primary-badge">PRIMARY</span>' : '') +
+      '<button type="button" class="pm-img-del" onclick="pmRemoveThumb(' + i + ')" title="Remove">&times;</button>';
+    document.getElementById('pm-img-preview').appendChild(div);
+  });
+}
+</script>

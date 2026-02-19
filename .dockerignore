@@ -1,0 +1,18 @@
+# MakeinWood — Docker ignore
+__pycache__
+*.pyc
+*.pyo
+.env
+.git
+.gitignore
+*.md
+.vscode
+.idea
+node_modules
+uploads/*
+!uploads/.gitkeep
+venv
+.venv
+*.egg-info
+dist
+build

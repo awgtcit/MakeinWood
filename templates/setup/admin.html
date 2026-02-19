@@ -1,0 +1,71 @@
+{% extends "setup/base_setup.html" %}
+
+{% block title %}Admin Account — MakeinWood Setup{% endblock %}
+
+{% block setup_content %}
+<h2>Create Admin Account</h2>
+<p class="desc">Set up the super-admin account. You'll use this to manage your store.</p>
+
+<form method="POST" action="{{ url_for('setup.admin_submit') }}" id="adminForm">
+    <div class="form-row">
+        <div class="form-group">
+            <label for="first_name">First Name</label>
+            <input type="text" id="first_name" name="first_name"
+                   value="{{ first_name | default('', true) }}"
+                   placeholder="John" required>
+        </div>
+        <div class="form-group">
+            <label for="last_name">Last Name</label>
+            <input type="text" id="last_name" name="last_name"
+                   value="{{ last_name | default('', true) }}"
+                   placeholder="Doe" required>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email"
+               value="{{ email | default('', true) }}"
+               placeholder="admin@makeinwood.com" required>
+    </div>
+
+    <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password"
+               placeholder="Min 8 chars, upper + lower + digit" required
+               minlength="8">
+        <div class="hint">At least 8 characters with uppercase, lowercase, and a digit.</div>
+    </div>
+
+    <div class="form-group">
+        <label for="confirm_password">Confirm Password</label>
+        <input type="password" id="confirm_password" name="confirm_password"
+               placeholder="Re-enter password" required minlength="8">
+    </div>
+
+    <div class="setup-actions">
+        <a href="{{ url_for('setup.tables_form') }}" class="btn-setup btn-secondary-setup">← Back</a>
+        <button type="submit" class="btn-setup btn-primary-setup">
+            Create Admin →
+        </button>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('adminForm').addEventListener('submit', function(e) {
+    var pw = document.getElementById('password').value;
+    var cpw = document.getElementById('confirm_password').value;
+    if (pw !== cpw) {
+        e.preventDefault();
+        alert('Passwords do not match.');
+        return;
+    }
+    if (pw.length < 8 || !/[A-Z]/.test(pw) || !/[a-z]/.test(pw) || !/[0-9]/.test(pw)) {
+        e.preventDefault();
+        alert('Password must be at least 8 characters with uppercase, lowercase, and a digit.');
+    }
+});
+</script>
+{% endblock %}

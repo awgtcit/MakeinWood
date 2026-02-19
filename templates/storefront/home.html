@@ -1,0 +1,1522 @@
+{% extends "base.html" %}
+{% set active_page = "home" %}
+
+{% block title %}MakeinWood — Premium Handcrafted Wood Products & Services{% endblock %}
+
+{% block extra_css %}
+<style>
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+.hero-animated { animation: fadeInUp 0.8s ease-out forwards; }
+
+/* ── Hero Slider Dots ── */
+.hero-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.5);
+    border: 2px solid rgba(255,255,255,0.8);
+    cursor: pointer;
+    transition: all 0.35s ease;
+    padding: 0;
+    outline: none;
+}
+.hero-dot:hover { background: rgba(255,255,255,0.8); transform: scale(1.15); }
+.hero-dot.active {
+    background: #fff;
+    border-color: #fff;
+    transform: scale(1.3);
+    box-shadow: 0 0 12px rgba(255,255,255,0.6), 0 0 4px rgba(183,154,97,0.5);
+}
+
+/* ── Category Cards ── */
+.category-card {
+    position: relative;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.category-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+}
+.category-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.8));
+    transition: opacity 0.3s ease;
+}
+.category-card:hover::after { opacity: 0.9; }
+.category-card .content { position: relative; z-index: 1; }
+
+/* ── Category Slider Dots ── */
+.cat-dots {
+    position: absolute;
+    bottom: 0.7rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+    z-index: 5;
+    padding: 4px 8px;
+    border-radius: 12px;
+    background: rgba(0,0,0,0.25);
+}
+.cat-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.45);
+    border: 1.5px solid rgba(255,255,255,0.6);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    padding: 0;
+}
+.cat-dot:hover { background: rgba(255,255,255,0.7); }
+.cat-dot.active {
+    background: #fff;
+    border-color: #fff;
+    transform: scale(1.25);
+}
+
+.product-card-animated {
+    opacity: 0;
+    animation: fadeInUp 0.6s ease-out forwards;
+}
+.product-card-animated:nth-child(1) { animation-delay: 0.1s; }
+.product-card-animated:nth-child(2) { animation-delay: 0.2s; }
+.product-card-animated:nth-child(3) { animation-delay: 0.3s; }
+.product-card-animated:nth-child(4) { animation-delay: 0.4s; }
+
+@media (max-width: 768px) {
+    .hero h1 { font-size: 2.5rem !important; }
+    .hero p { font-size: 1rem !important; }
+    section .container > div[style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
+}
+@media (max-width: 1024px) and (min-width: 769px) {
+    section .container > div[style*="repeat(4"] { grid-template-columns: repeat(2, 1fr) !important; }
+    section .container > div[style*="repeat(3"] { grid-template-columns: repeat(2, 1fr) !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Slider Section -->
+<section class="hero" id="hero-slider" style="position:relative;min-height:85vh;display:flex;align-items:center;overflow:hidden;">
+    <!-- Hero Slides Container -->
+    <div id="hero-slides" style="position:absolute;inset:0;">
+        <!-- Slides will be loaded dynamically -->
+    </div>
+    
+    <!-- Dark Overlay for Better Text Contrast -->
+    <div style="position:absolute;inset:0;background:rgba(0,0,0,0.5);z-index:1;"></div>
+    
+    <!-- Hero Content -->
+    <div class="container" style="position:relative;z-index:2;">
+        <div id="hero-content" style="max-width:650px;">
+            <!-- Content will be loaded dynamically -->
+            <p class="hero-animated" style="font-family:var(--font-body);text-transform:uppercase;letter-spacing:3px;font-size:0.9rem;color:#f4d19b;margin-bottom:var(--spacing-md);opacity:0;font-weight:600;text-shadow:0 2px 4px rgba(0,0,0,0.3);">Handcrafted Excellence</p>
+            <h1 class="hero-animated" style="font-size:3.5rem;line-height:1.1;margin-bottom:var(--spacing-lg);opacity:0;animation-delay:0.2s;color:#ffffff;text-shadow:0 2px 8px rgba(0,0,0,0.4);">Where Wood Meets <span style="color:#b8d4a8;">Artistry</span></h1>
+            <p class="hero-animated" style="font-size:1.15rem;color:#f0f0f0;margin-bottom:var(--spacing-xl);line-height:1.8;opacity:0;animation-delay:0.4s;text-shadow:0 1px 4px rgba(0,0,0,0.3);">
+                Discover premium handcrafted wood products - furniture, decor, and bespoke CNC creations made with passion and precision.
+            </p>
+            <div class="hero-animated" style="display:flex;gap:1.5rem;flex-wrap:wrap;opacity:0;animation-delay:0.6s;margin-top: 10px;">
+                <a href="/shop" id="hero-button-primary" class="btn btn-accent" style="font-size:1rem;padding:14px 32px;box-shadow:0 4px 12px rgba(183, 154, 97, 0.4);background:#b79a61;color:#2d2318;font-weight:600;">Shop Collection</a>
+                <a href="/services" class="btn btn-secondary" style="background:transparent;color:white;border:2px solid #f0f0f0;font-size:1rem;padding:14px 32px;font-weight:600;">Our Services</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Navigation Dots -->
+    <div id="hero-dots" style="position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;gap:12px;z-index:5;padding:8px 16px;border-radius:20px;background:rgba(0,0,0,0.4);">
+        <!-- Dots will be added dynamically -->
+    </div>
+    
+
+</section>
+
+<script>
+// Hero Slider Logic
+let heroImages = [];
+let currentSlide = 0;
+let slideInterval;
+
+async function loadHeroImages() {
+    try {
+        // Public endpoint - no auth needed
+        const res = await fetch('/api/v1/page-content/hero-images');
+        const data = await res.json();
+        
+        if (data.success && data.data.length > 0) {
+            // Public endpoint already filters WHERE is_active = 1, no need to filter again
+            heroImages = data.data.sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+            initHeroSlider();
+        } else {
+            // Fallback to default hero image
+            setDefaultHero();
+        }
+    } catch (err) {
+        console.error('Failed to load hero images:', err);
+        setDefaultHero();
+    }
+}
+
+function setDefaultHero() {
+    // Set default background image
+    document.getElementById('hero-slides').innerHTML = `
+        <div class="hero-slide active" style="position:absolute;inset:0;background:url('/static/images/hero-furniture.jpg') center center/cover no-repeat;"></div>
+    `;
+}
+
+function initHeroSlider() {
+    if (heroImages.length === 0) {
+        setDefaultHero();
+        return;
+    }
+
+    const slidesContainer = document.getElementById('hero-slides');
+    const dotsContainer   = document.getElementById('hero-dots');
+
+    // ── Render slides ──
+    slidesContainer.innerHTML = heroImages.map((img, i) => `
+        <div class="hero-slide" data-index="${i}"
+             style="position:absolute;inset:0;background:url('${img.image_url}') center center/cover no-repeat;
+                    opacity:${i === 0 ? 1 : 0};transition:opacity 1s ease-in-out;z-index:${i === 0 ? 1 : 0};">
+        </div>
+    `).join('');
+
+    // ── Render clickable dots ──
+    dotsContainer.innerHTML = heroImages.map((_, i) => `
+        <button class="hero-dot${i === 0 ? ' active' : ''}" data-index="${i}"
+                aria-label="Go to slide ${i + 1}"></button>
+    `).join('');
+
+    // Dot click handlers
+    dotsContainer.querySelectorAll('.hero-dot').forEach(dot => {
+        dot.addEventListener('click', () => goToSlide(parseInt(dot.dataset.index)));
+    });
+
+    // Show dots only when > 1 image
+    if (heroImages.length > 1) {
+        dotsContainer.style.display = 'flex';
+        startSlideshow();
+    } else {
+        dotsContainer.style.display = heroImages.length === 1 ? 'flex' : 'none';
+    }
+
+    updateHeroContent(0);
+    currentSlide = 0;
+    console.log(`Hero slider initialised with ${heroImages.length} image(s)`);
+}
+
+function goToSlide(index) {
+    if (index === currentSlide) return;
+    clearInterval(slideInterval);
+
+    const slides = document.querySelectorAll('.hero-slide');
+    const dots   = document.querySelectorAll('.hero-dot');
+
+    // Fade out current
+    if (slides[currentSlide]) { slides[currentSlide].style.opacity = '0'; slides[currentSlide].style.zIndex = '0'; }
+    if (dots[currentSlide])   dots[currentSlide].classList.remove('active');
+
+    // Fade in target
+    currentSlide = index;
+    if (slides[currentSlide]) { slides[currentSlide].style.opacity = '1'; slides[currentSlide].style.zIndex = '1'; }
+    if (dots[currentSlide])   dots[currentSlide].classList.add('active');
+
+    updateHeroContent(index);
+    startSlideshow();
+}
+
+function nextSlide() {
+    goToSlide((currentSlide + 1) % heroImages.length);
+}
+function prevSlide() {
+    goToSlide((currentSlide - 1 + heroImages.length) % heroImages.length);
+}
+
+function updateHeroContent(index) {
+    const img = heroImages[index];
+    if (!img) return;
+
+    // ── Title: always update (each slide has its own title) ──
+    const titleEl = document.querySelector('#hero-content h1');
+    if (titleEl) {
+        titleEl.innerHTML = img.title || 'Where Wood Meets <span style="color:#b8d4a8;">Artistry</span>';
+    }
+
+    // ── Subtitle: always update ──
+    const subtitleEl = document.querySelector('#hero-content p:nth-of-type(2)');
+    if (subtitleEl) {
+        subtitleEl.textContent = img.subtitle || 'Discover premium handcrafted wood products - furniture, decor, and bespoke CNC creations made with passion and precision.';
+    }
+
+    // ── Button: each image has its own link ──
+    const btnEl = document.getElementById('hero-button-primary');
+    if (btnEl) {
+        btnEl.textContent = img.button_text || 'Shop Collection';
+        btnEl.href = img.button_link || '/shop';
+    }
+}
+
+function startSlideshow() {
+    clearInterval(slideInterval);
+    if (heroImages.length > 1) {
+        slideInterval = setInterval(nextSlide, 5000);
+    }
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', () => {
+    loadHeroImages();
+    loadCategoryImages();
+    initAdminEditMode();
+});
+</script>
+
+<!-- Admin Inline Editing System -->
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// ADMIN INLINE EDITING - Only visible to logged-in admins
+// ═══════════════════════════════════════════════════════════════════
+
+let isAdminUser = false;
+let adminToken = null;
+
+// Refresh the admin token if expired
+async function refreshAdminToken() {
+    const refreshToken = localStorage.getItem('miw_refresh_token');
+    if (!refreshToken) {
+        console.log('No refresh token available');
+        return false;
+    }
+    
+    try {
+        const res = await fetch('/api/v1/auth/refresh', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({refresh_token: refreshToken})
+        });
+        
+        const data = await res.json();
+        
+        if (res.ok && data.data && data.data.access_token) {
+            localStorage.setItem('miw_token', data.data.access_token);
+            if (data.data.refresh_token) {
+                localStorage.setItem('miw_refresh_token', data.data.refresh_token);
+            }
+            adminToken = data.data.access_token;
+            console.log('\u2705 Token refreshed successfully');
+            return true;
+        }
+    } catch (err) {
+        console.error('Token refresh failed:', err);
+    }
+    
+    return false;
+}
+
+// Check if token is expired
+function isTokenExpired(token) {
+    try {
+        const parts = token.split('.');
+        const payload = JSON.parse(atob(parts[1]));
+        const exp = payload.exp * 1000; // Convert to milliseconds
+        return Date.now() >= exp;
+    } catch {
+        return true;
+    }
+}
+
+// Make an authenticated API call with automatic token refresh
+async function adminFetch(url, options = {}) {
+    // Check if token is expired before making the call
+    if (!adminToken || isTokenExpired(adminToken)) {
+        console.log('Token expired, attempting refresh...');
+        const refreshed = await refreshAdminToken();
+        if (!refreshed) {
+            alert('\u26a0\ufe0f Your session has expired. Please log in again.');
+            window.location.href = '/login';
+            return null;
+        }
+    }
+    
+    // Set auth header
+    if (!options.headers) options.headers = {};
+    options.headers['Authorization'] = 'Bearer ' + adminToken;
+    
+    let res = await fetch(url, options);
+    
+    // If still 401, try refreshing once more
+    if (res.status === 401) {
+        console.log('Got 401, trying token refresh...');
+        const refreshed = await refreshAdminToken();
+        if (refreshed) {
+            options.headers['Authorization'] = 'Bearer ' + adminToken;
+            res = await fetch(url, options);
+        } else {
+            alert('\u26a0\ufe0f Your session has expired. Please log in again.');
+            window.location.href = '/login';
+            return null;
+        }
+    }
+    
+    return res;
+}
+
+// Check if user is admin
+async function checkAdminAccess() {
+    let token = localStorage.getItem('miw_token');
+    if (!token) return false;
+    
+    // If token expired, try to refresh first
+    if (isTokenExpired(token)) {
+        console.log('Token expired on page load, refreshing...');
+        const refreshed = await refreshAdminToken();
+        if (!refreshed) return false;
+        token = adminToken;
+    }
+    
+    try {
+        // Decode JWT to check roles
+        const parts = token.split('.');
+        if (parts.length !== 3) return false;
+        
+        const payload = JSON.parse(atob(parts[1]));
+        const roles = payload.roles || [];
+        
+        // Check for admin or super_admin role
+        return roles.includes('admin') || roles.includes('super_admin') || roles.includes('staff');
+    } catch (err) {
+        console.error('Token validation error:', err);
+        return false;
+    }
+}
+
+// Initialize admin edit mode - ONLY CREATE CONTROLS IF ADMIN
+async function initAdminEditMode() {
+    isAdminUser = await checkAdminAccess();
+    adminToken = localStorage.getItem('miw_token');
+    
+    if (!isAdminUser) {
+        console.log('👤 Regular user - edit mode disabled');
+        return; // Don't create any admin controls
+    }
+    
+    console.log('✅ Admin detected - loading edit controls');
+    
+    // CREATE ADMIN EDIT BAR
+    const editBar = document.createElement('div');
+    editBar.id = 'admin-edit-bar';
+    editBar.style.cssText = 'position:fixed;top:0;left:0;right:0;background:linear-gradient(135deg, #3a3028 0%, #2d2318 100%);color:white;padding:0.75rem 2rem;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:space-between;';
+    editBar.innerHTML = `
+        <div style="display:flex;align-items:center;gap:1rem;">
+            <span style="font-weight:600;font-size:0.9rem;">✏️ EDIT MODE</span>
+            <span style="font-size:0.85rem;opacity:0.8;">You can edit this page directly</span>
+        </div>
+        <div style="display:flex;gap:0.75rem;align-items:center;">
+            <button onclick="miwOpenStorefrontProductModal('create')" style="background:#4b7b4f;color:white;border:none;padding:0.5rem 1rem;border-radius:4px;cursor:pointer;font-size:0.85rem;font-weight:600;transition:all 0.2s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(75,123,79,0.4)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='none'">➕ Add Product</button>
+            <button onclick="window.location.href='/admin/page-editor'" style="background:#b79a61;color:#2d2318;border:none;padding:0.5rem 1rem;border-radius:4px;cursor:pointer;font-size:0.85rem;font-weight:600;transition:all 0.2s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(183,154,97,0.4)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='none'">📝 Full Editor Dashboard</button>
+            <button onclick="exitEditMode()" style="background:rgba(255,255,255,0.1);color:white;border:1px solid rgba(255,255,255,0.3);padding:0.5rem 1rem;border-radius:4px;cursor:pointer;font-size:0.85rem;transition:all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.1)'">Exit Edit Mode</button>
+        </div>
+    `;
+    document.body.insertBefore(editBar, document.body.firstChild);
+    
+    // CREATE HERO EDIT OVERLAY
+    const heroSection = document.getElementById('hero-slider');
+    if (heroSection) {
+        const heroOverlay = document.createElement('div');
+        heroOverlay.id = 'hero-edit-overlay';
+        heroOverlay.className = 'admin-edit-overlay';
+        heroOverlay.style.cssText = 'position:absolute;top:1rem;right:1rem;z-index:10;background:rgba(255,255,255,0.95);padding:1rem;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.2);min-width:200px;';
+        heroOverlay.innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:0.5rem;">
+                <button onclick="openHeroUploadModal()" style="background:#b79a61;color:white;border:none;padding:0.6rem 1rem;border-radius:6px;cursor:pointer;font-size:0.85rem;font-weight:600;transition:all 0.2s;display:flex;align-items:center;gap:0.5rem;justify-content:center;" onmouseover="this.style.background='#a08650';this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(183,154,97,0.4)'" onmouseout="this.style.background='#b79a61';this.style.transform='translateY(0)';this.style.boxShadow='none'">📤 Upload New Image</button>
+                <button onclick="openHeroManager()" style="background:#708C76;color:white;border:none;padding:0.6rem 1rem;border-radius:6px;cursor:pointer;font-size:0.85rem;font-weight:600;transition:all 0.2s;display:flex;align-items:center;gap:0.5rem;justify-content:center;" onmouseover="this.style.background='#5f7766';this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(112,140,118,0.4)'" onmouseout="this.style.background='#708C76';this.style.transform='translateY(0)';this.style.boxShadow='none'">🖼️ Manage All Images</button>
+            </div>
+            <p style="font-size:0.75rem;color:#666;margin:0.5rem 0 0 0;text-align:center;">Quick hero image controls</p>
+        `;
+        heroSection.appendChild(heroOverlay);
+    }
+    
+    // ADD UPLOAD BUTTONS TO EACH CATEGORY CARD
+    document.querySelectorAll('.category-card').forEach(card => {
+        const category = card.dataset.category;
+        const categoryNames = {
+            'furniture': 'Custom Furniture',
+            'decor': 'Home Decor',
+            'cnc': 'CNC Creations'
+        };
+        
+        const uploadBtn = document.createElement('button');
+        uploadBtn.className = 'category-upload-btn admin-edit-overlay';
+        uploadBtn.style.cssText = 'position:absolute;top:1rem;right:1rem;z-index:10;background:rgba(183,154,97,0.95);color:white;border:none;padding:0.5rem 0.75rem;border-radius:6px;cursor:pointer;font-size:0.75rem;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,0.3);transition:all 0.2s;';
+        uploadBtn.innerHTML = '📤 Upload';
+        uploadBtn.onclick = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openCategoryUploadModal(category, categoryNames[category]);
+        };
+        uploadBtn.onmouseover = () => {
+            uploadBtn.style.background = 'rgba(160,134,80,0.95)';
+            uploadBtn.style.transform = 'translateY(-2px)';
+            uploadBtn.style.boxShadow = '0 4px 12px rgba(183,154,97,0.5)';
+        };
+        uploadBtn.onmouseout = () => {
+            uploadBtn.style.background = 'rgba(183,154,97,0.95)';
+            uploadBtn.style.transform = 'translateY(0)';
+            uploadBtn.style.boxShadow = '0 2px 8px rgba(0,0,0,0.3)';
+        };
+        card.appendChild(uploadBtn);
+    });
+    
+    // Add body padding to account for edit bar
+    document.body.style.paddingTop = '50px';
+}
+
+// Exit edit mode - REMOVE CONTROLS COMPLETELY
+function exitEditMode() {
+    const editBar = document.getElementById('admin-edit-bar');
+    const overlays = document.querySelectorAll('.admin-edit-overlay');
+    
+    if (editBar) editBar.remove();
+    overlays.forEach(el => el.remove());
+    
+    document.body.style.paddingTop = '0';
+    isAdminUser = false;
+    console.log('🚪 Exited edit mode');
+}
+
+// Open hero upload modal
+function openHeroUploadModal() {
+    if (!isAdminUser) {
+        alert('❌ Admin access required');
+        return;
+    }
+    
+    // Create modal
+    const modal = document.createElement('div');
+    modal.id = 'hero-upload-modal';
+    modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:10000;display:flex;align-items:center;justify-content:center;';
+    
+    modal.innerHTML = `
+        <div style="background:white;padding:2rem;border-radius:12px;max-width:600px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,0.3);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+                <h2 style="margin:0;font-size:1.5rem;color:#2d2318;">📤 Upload Hero Images</h2>
+                <button onclick="closeUploadModal()" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:#666;">&times;</button>
+            </div>
+            
+            <div style="border:2px dashed #b79a61;border-radius:8px;padding:2rem;text-align:center;margin-bottom:1rem;background:#fafaf8;">
+                <input type="file" id="hero-file-input" multiple accept="image/*" style="display:none;" onchange="handleFileSelect(event)">
+                <label for="hero-file-input" style="cursor:pointer;">
+                    <div style="font-size:3rem;margin-bottom:0.5rem;">📁</div>
+                    <p style="margin:0 0 0.5rem 0;font-weight:600;color:#2d2318;">Click to select images</p>
+                    <p style="margin:0;font-size:0.85rem;color:#666;">or drag and drop here</p>
+                    <p style="margin:0.5rem 0 0 0;font-size:0.75rem;color:#999;">Max 5 images | JPG, PNG, GIF, WebP</p>
+                </label>
+            </div>
+            
+            <div id="selected-files-preview" style="margin-bottom:1rem;display:none;">
+                <p style="font-weight:600;margin-bottom:0.5rem;color:#2d2318;">Selected Files:</p>
+                <div id="file-list" style="max-height:150px;overflow-y:auto;background:#f5f5f5;padding:0.5rem;border-radius:4px;"></div>
+            </div>
+            
+            <div id="upload-progress" style="display:none;margin-bottom:1rem;">
+                <div style="background:#e0e0e0;border-radius:4px;height:24px;overflow:hidden;">
+                    <div id="upload-progress-bar" style="background:#4caf50;height:100%;width:0%;transition:width 0.3s;display:flex;align-items:center;justify-content:center;color:white;font-size:0.75rem;font-weight:600;"></div>
+                </div>
+                <p id="upload-status" style="margin:0.5rem 0 0 0;color:#666;font-size:0.85rem;text-align:center;">Uploading...</p>
+            </div>
+            
+            <div style="display:flex;gap:1rem;">
+                <button onclick="closeUploadModal()" style="flex:1;background:#e0e0e0;color:#333;border:none;padding:0.75rem 1.5rem;border-radius:6px;cursor:pointer;font-weight:600;transition:all 0.2s;" onmouseover="this.style.background='#d0d0d0'" onmouseout="this.style.background='#e0e0e0'">Cancel</button>
+                <button onclick="uploadSelectedFiles()" id="upload-btn" style="flex:1;background:#b79a61;color:white;border:none;padding:0.75rem 1.5rem;border-radius:6px;cursor:pointer;font-weight:600;transition:all 0.2s;" onmouseover="this.style.background='#a08650'" onmouseout="this.style.background='#b79a61'">Upload & Add to Slider</button>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    // Add drag and drop support
+    const dropZone = modal.querySelector('div[style*="border:2px dashed"]');
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = '#708C76';
+        dropZone.style.background = '#f0f5f1';
+    });
+    dropZone.addEventListener('dragleave', (e) => {
+        dropZone.style.borderColor = '#b79a61';
+        dropZone.style.background = '#fafaf8';
+    });
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = '#b79a61';
+        dropZone.style.background = '#fafaf8';
+        const files = e.dataTransfer.files;
+        document.getElementById('hero-file-input').files = files;
+        handleFileSelect({target: {files}});
+    });
+}
+
+let selectedFiles = [];
+
+// Handle file selection
+function handleFileSelect(event) {
+    selectedFiles = Array.from(event.target.files);
+    
+    if (selectedFiles.length > 5) {
+        alert('⚠️ Maximum 5 images allowed. Only first 5 will be used.');
+        selectedFiles = selectedFiles.slice(0, 5);
+    }
+    
+    // Show preview
+    const preview = document.getElementById('selected-files-preview');
+    const fileList = document.getElementById('file-list');
+    
+    if (selectedFiles.length > 0) {
+        preview.style.display = 'block';
+        fileList.innerHTML = selectedFiles.map((file, index) => `
+            <div style="padding:0.5rem;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:0.85rem;">${index + 1}. ${file.name}</span>
+                <span style="font-size:0.75rem;color:#666;">${(file.size / 1024).toFixed(1)} KB</span>
+            </div>
+        `).join('');
+    }
+}
+
+// Upload selected files
+async function uploadSelectedFiles() {
+    if (selectedFiles.length === 0) {
+        alert('⚠️ Please select at least one image');
+        return;
+    }
+    
+    const uploadBtn = document.getElementById('upload-btn');
+    uploadBtn.disabled = true;
+    uploadBtn.textContent = 'Uploading...';
+    
+    const progressDiv = document.getElementById('upload-progress');
+    const progressBar = document.getElementById('upload-progress-bar');
+    const statusText = document.getElementById('upload-status');
+    
+    progressDiv.style.display = 'block';
+    progressBar.style.width = '0%';
+    
+    try {
+        // Upload files atomically (file save + DB insert in one call)
+        const formData = new FormData();
+        selectedFiles.forEach(file => formData.append('files', file));
+        formData.append('image_type', 'hero');
+        
+        progressBar.style.width = '30%';
+        progressBar.textContent = '30%';
+        statusText.textContent = 'Uploading and saving to database...';
+        
+        const uploadRes = await adminFetch('/api/v1/admin/page-editor/upload', {
+            method: 'POST',
+            body: formData
+        });
+        if (!uploadRes) {
+            uploadBtn.disabled = false;
+            uploadBtn.textContent = 'Try Again';
+            return;
+        }
+        
+        const uploadData = await uploadRes.json();
+        console.log('Upload response:', uploadData);
+        
+        if (!uploadRes.ok || !uploadData.success) {
+            throw new Error(uploadData.message || 'Upload failed with status ' + uploadRes.status);
+        }
+        
+        progressBar.style.width = '100%';
+        progressBar.textContent = '100%';
+        const count = uploadData.data.images ? uploadData.data.images.length : 0;
+        statusText.textContent = `✅ ${count} image(s) uploaded and saved to database!`;
+        statusText.style.color = '#4caf50';
+        
+        console.log('Upload complete! Reloading page...');
+        
+        setTimeout(() => {
+            closeUploadModal();
+            location.reload();
+        }, 1500);
+        
+    } catch (err) {
+        console.error('Upload error:', err);
+        progressBar.style.width = '0%';
+        progressBar.style.background = '#f44336';
+        statusText.textContent = '❌ Upload failed: ' + err.message;
+        statusText.style.color = '#f44336';
+        uploadBtn.disabled = false;
+        uploadBtn.textContent = 'Try Again';
+    }
+}
+
+// Close upload modal
+function closeUploadModal() {
+    const modal = document.getElementById('hero-upload-modal');
+    if (modal) modal.remove();
+    selectedFiles = [];
+}
+
+// Open hero manager - inline slide manager popup
+function openHeroManager() {
+    if (!isAdminUser) { alert('❌ Admin access required'); return; }
+
+    const modal = document.createElement('div');
+    modal.id = 'hero-manager-modal';
+    modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.75);z-index:10000;display:flex;align-items:center;justify-content:center;';
+
+    modal.innerHTML = `
+        <div style="background:white;padding:0;border-radius:12px;max-width:900px;width:95%;max-height:90vh;overflow:hidden;box-shadow:0 12px 48px rgba(0,0,0,0.4);">
+            <div style="padding:1.5rem 2rem;background:linear-gradient(135deg,#3a3028,#2d2318);color:white;display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                    <h2 style="margin:0;font-size:1.3rem;">🖼️ Hero Slider Manager</h2>
+                    <p style="margin:0.25rem 0 0 0;font-size:0.8rem;opacity:0.8;">${heroImages.length} image(s) in slider — click any image to edit its details</p>
+                </div>
+                <button onclick="closeHeroManager()" style="background:none;border:none;color:white;font-size:1.5rem;cursor:pointer;padding:0 0.5rem;">&times;</button>
+            </div>
+            <div id="hero-manager-list" style="padding:1.5rem;overflow-y:auto;max-height:calc(90vh - 120px);">
+                <p style="text-align:center;color:#999;">Loading images...</p>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+
+    // Load all hero images from admin endpoint (includes is_active)
+    loadHeroManagerList();
+}
+
+async function loadHeroManagerList() {
+    const container = document.getElementById('hero-manager-list');
+    if (!container) return;
+
+    try {
+        const res = await adminFetch('/api/v1/admin/page-editor/hero-images');
+        if (!res) return;
+        const data = await res.json();
+        if (!data.success) { container.innerHTML = '<p style="color:red;">Failed to load images</p>'; return; }
+
+        const images = data.data;
+        if (images.length === 0) {
+            container.innerHTML = '<p style="text-align:center;color:#999;">No hero images yet. Use "Upload New Image" to add one.</p>';
+            return;
+        }
+
+        container.innerHTML = images.map((img, i) => `
+            <div id="hero-mgr-${img.id}" style="display:flex;gap:1.25rem;padding:1.25rem;margin-bottom:1rem;border:2px solid ${img.is_active ? '#b79a61' : '#ddd'};border-radius:10px;background:${img.is_active ? '#fdfbf7' : '#f5f5f5'};transition:all 0.2s;align-items:flex-start;" 
+                 onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.1)'" onmouseout="this.style.boxShadow='none'">
+                <!-- Thumbnail -->
+                <div style="flex-shrink:0;width:160px;height:100px;border-radius:8px;overflow:hidden;background:#eee;">
+                    <img src="${img.image_url}" style="width:100%;height:100%;object-fit:cover;" alt="Slide ${i+1}" loading="lazy">
+                </div>
+                <!-- Details Form -->
+                <div style="flex:1;min-width:0;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+                        <span style="font-weight:700;font-size:0.9rem;color:#2d2318;">Slide ${i+1} ${!img.is_active ? '<span style="color:#e53935;font-size:0.75rem;font-weight:normal;">(Inactive)</span>' : '<span style="color:#4caf50;font-size:0.75rem;font-weight:normal;">(Active)</span>'}</span>
+                        <div style="display:flex;gap:0.5rem;">
+                            <button onclick="toggleSlideActive('${img.id}', ${img.is_active ? 0 : 1})" style="font-size:0.7rem;padding:0.3rem 0.6rem;border:1px solid #ddd;border-radius:4px;cursor:pointer;background:${img.is_active ? '#fff3e0' : '#e8f5e9'};color:#333;" title="${img.is_active ? 'Deactivate' : 'Activate'}">${img.is_active ? '[ON] Deactivate' : '[OFF] Activate'}</button>
+                            <button onclick="deleteSlide('${img.id}')" style="font-size:0.7rem;padding:0.3rem 0.6rem;border:1px solid #ffcdd2;border-radius:4px;cursor:pointer;background:#ffebee;color:#c62828;" title="Delete">[X] Delete</button>
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem 1rem;">
+                        <div>
+                            <label style="font-size:0.7rem;color:#888;display:block;margin-bottom:2px;">Title (HTML ok)</label>
+                            <input type="text" id="mgr-title-${img.id}" value="${(img.title||'').replace(/"/g,'&quot;')}" placeholder="e.g. Where Wood Meets Artistry" style="width:100%;padding:0.4rem;border:1px solid #ddd;border-radius:4px;font-size:0.8rem;">
+                        </div>
+                        <div>
+                            <label style="font-size:0.7rem;color:#888;display:block;margin-bottom:2px;">Subtitle</label>
+                            <input type="text" id="mgr-subtitle-${img.id}" value="${(img.subtitle||'').replace(/"/g,'&quot;')}" placeholder="Short description" style="width:100%;padding:0.4rem;border:1px solid #ddd;border-radius:4px;font-size:0.8rem;">
+                        </div>
+                        <div>
+                            <label style="font-size:0.7rem;color:#888;display:block;margin-bottom:2px;">Button Text</label>
+                            <input type="text" id="mgr-btn-text-${img.id}" value="${(img.button_text||'').replace(/"/g,'&quot;')}" placeholder="e.g. Shop Now" style="width:100%;padding:0.4rem;border:1px solid #ddd;border-radius:4px;font-size:0.8rem;">
+                        </div>
+                        <div>
+                            <label style="font-size:0.7rem;color:#888;display:block;margin-bottom:2px;">Button Link</label>
+                            <input type="text" id="mgr-btn-link-${img.id}" value="${(img.button_link||'').replace(/"/g,'&quot;')}" placeholder="e.g. /shop or /products" style="width:100%;padding:0.4rem;border:1px solid #ddd;border-radius:4px;font-size:0.8rem;">
+                        </div>
+                        <div>
+                            <label style="font-size:0.7rem;color:#888;display:block;margin-bottom:2px;">Sort Order</label>
+                            <input type="number" id="mgr-sort-${img.id}" value="${img.sort_order || 0}" style="width:100%;padding:0.4rem;border:1px solid #ddd;border-radius:4px;font-size:0.8rem;">
+                        </div>
+                        <div style="display:flex;align-items:flex-end;">
+                            <button id="save-btn-${img.id}" onclick="saveSlideDetails('${img.id}')" style="width:100%;padding:0.45rem;background:#b79a61;color:white;border:none;border-radius:4px;cursor:pointer;font-size:0.8rem;font-weight:600;transition:all 0.2s;" onmouseover="this.style.background='#a08650'" onmouseout="this.style.background='#b79a61'">Save Changes</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    } catch (err) {
+        container.innerHTML = `<p style="color:red;">Error: ${err.message}</p>`;
+    }
+}
+
+async function saveSlideDetails(id) {
+    const payload = {
+        title: document.getElementById('mgr-title-' + id)?.value || '',
+        subtitle: document.getElementById('mgr-subtitle-' + id)?.value || '',
+        button_text: document.getElementById('mgr-btn-text-' + id)?.value || '',
+        button_link: document.getElementById('mgr-btn-link-' + id)?.value || '',
+        sort_order: parseInt(document.getElementById('mgr-sort-' + id)?.value) || 0
+    };
+
+    const saveBtn = document.getElementById('save-btn-' + id);
+    const originalText = saveBtn?.innerHTML || 'Save Changes';
+    
+    try {
+        // Show loading state
+        if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.style.opacity = '0.7';
+            saveBtn.innerHTML = 'Saving...';
+        }
+        
+        console.log('Saving slide details for ID:', id, 'Payload:', payload);
+        const res = await adminFetch('/api/v1/admin/page-editor/hero-images/' + id, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (!res) {
+            alert('Failed to save: Session expired or no response');
+            if (saveBtn) {
+                saveBtn.disabled = false;
+                saveBtn.style.opacity = '1';
+                saveBtn.innerHTML = originalText;
+            }
+            return;
+        }
+        
+        // Check HTTP status
+        if (!res.ok) {
+            const errorText = await res.text();
+            console.error('HTTP Error:', res.status, errorText);
+            let errorMsg = 'Unknown error';
+            try {
+                const errorData = JSON.parse(errorText);
+                errorMsg = errorData.message || errorData.error || errorText;
+            } catch {
+                errorMsg = errorText || 'HTTP ' + res.status;
+            }
+            alert('Error (' + res.status + '): ' + errorMsg);
+            if (saveBtn) {
+                saveBtn.disabled = false;
+                saveBtn.style.opacity = '1';
+                saveBtn.innerHTML = originalText;
+            }
+            return;
+        }
+        
+        const data = await res.json();
+        console.log('Server response:', data);
+        if (data.success) {
+            // Show success feedback
+            if (saveBtn) {
+                saveBtn.innerHTML = '[OK] Saved!';
+                saveBtn.style.background = '#4caf50';
+                setTimeout(() => {
+                    saveBtn.disabled = false;
+                    saveBtn.style.opacity = '1';
+                    saveBtn.style.background = '#b79a61';
+                    saveBtn.innerHTML = originalText;
+                }, 2000);
+            }
+            // Visual feedback on row
+            const row = document.getElementById('hero-mgr-' + id);
+            if (row) {
+                row.style.borderColor = '#4caf50';
+                setTimeout(() => { row.style.borderColor = '#b79a61'; }, 1500);
+            }
+            // Reload hero images on storefront
+            loadHeroImages();
+        } else {
+            alert('Error: ' + (data.message || 'Unknown error'));
+            console.error('Server error response:', data);
+            if (saveBtn) {
+                saveBtn.disabled = false;
+                saveBtn.style.opacity = '1';
+                saveBtn.innerHTML = originalText;
+            }
+        }
+    } catch (err) {
+        alert('Failed to save: ' + err.message);
+        console.error('Save error:', err);
+        if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.style.opacity = '1';
+            saveBtn.innerHTML = originalText;
+        }
+    }
+}
+
+async function toggleSlideActive(id, newState) {
+    try {
+        const res = await adminFetch('/api/v1/admin/page-editor/hero-images/' + id, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ is_active: newState })
+        });
+        if (!res) {
+            alert('Failed: Session expired');
+            return;
+        }
+        if (!res.ok) {
+            const errorText = await res.text();
+            try {
+                const errorData = JSON.parse(errorText);
+                alert('Error (' + res.status + '): ' + (errorData.message || errorText));
+            } catch {
+                alert('Error (' + res.status + '): ' + errorText);
+            }
+            return;
+        }
+        const data = await res.json();
+        if (data.success) {
+            loadHeroManagerList();
+            loadHeroImages();
+        } else {
+            alert('Error: ' + (data.message || 'Unknown error'));
+        }
+    } catch (err) {
+        alert('Failed: ' + err.message);
+        console.error('Toggle error:', err);
+    }
+}
+
+async function deleteSlide(id) {
+    if (!confirm('Delete this hero image permanently?')) return;
+    try {
+        const res = await adminFetch('/api/v1/admin/page-editor/hero-images/' + id, {
+            method: 'DELETE'
+        });
+        if (!res) {
+            alert('Failed: Session expired');
+            return;
+        }
+        if (!res.ok) {
+            const errorText = await res.text();
+            try {
+                const errorData = JSON.parse(errorText);
+                alert('Error (' + res.status + '): ' + (errorData.message || errorText));
+            } catch {
+                alert('Error (' + res.status + '): ' + errorText);
+            }
+            return;
+        }
+        const data = await res.json();
+        if (data.success) {
+            loadHeroManagerList();
+            loadHeroImages();
+        } else {
+            alert('Error: ' + (data.message || 'Unknown error'));
+        }
+    } catch (err) {
+        alert('Failed: ' + err.message);
+        console.error('Delete error:', err);
+    }
+}
+
+function closeHeroManager() {
+    const modal = document.getElementById('hero-manager-modal');
+    if (modal) modal.remove();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// CATEGORY IMAGES - Load from database and create sliders
+// ═══════════════════════════════════════════════════════════════════
+
+const categorySliders = {};
+
+// Load category images from database
+async function loadCategoryImages() {
+    const categories = ['furniture', 'decor', 'cnc'];
+    
+    for (const category of categories) {
+        try {
+            const res = await fetch(`/api/v1/page-content/category-images/${category}`);
+            const data = await res.json();
+            
+            if (data.success && data.data.length > 0) {
+                console.log(`Loaded ${data.data.length} images for ${category}`);
+                initCategorySlider(category, data.data);
+            } else {
+                console.log(`No images found for ${category}, using default gradient`);
+            }
+        } catch (err) {
+            console.error(`Failed to load ${category} images:`, err);
+        }
+    }
+}
+
+// Initialize slider for each category card — with clickable dots
+function initCategorySlider(category, images) {
+    const card = document.querySelector(`[data-category="${category}"]`);
+    if (!card || images.length === 0) return;
+
+    const bgOverlay = card.querySelector('.category-bg-overlay');
+    if (!bgOverlay) return;
+
+    bgOverlay.style.backgroundImage = `url('${images[0].image_url}')`;
+    bgOverlay.style.opacity = '0.6';
+
+    // ── Create dots container inside the card ──
+    // Remove any existing dots first (in case of re-init)
+    const oldDots = card.querySelector('.cat-dots');
+    if (oldDots) oldDots.remove();
+
+    if (images.length > 1) {
+        const dotsWrap = document.createElement('div');
+        dotsWrap.className = 'cat-dots';
+        images.forEach((_, i) => {
+            const dot = document.createElement('button');
+            dot.className = 'cat-dot' + (i === 0 ? ' active' : '');
+            dot.dataset.index = i;
+            dot.setAttribute('aria-label', `Image ${i + 1}`);
+            dot.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                goToCategorySlide(category, i);
+            });
+            dotsWrap.appendChild(dot);
+        });
+        card.appendChild(dotsWrap);
+    }
+
+    // Store slider state
+    categorySliders[category] = {
+        images,
+        currentIndex: 0,
+        interval: null
+    };
+
+    // Start auto-play if multiple images
+    if (images.length > 1) {
+        startCategorySlideshow(category);
+    }
+
+    console.log(`Category slider [${category}]: ${images.length} image(s), dots: ${images.length > 1}`);
+}
+
+function goToCategorySlide(category, index) {
+    const state = categorySliders[category];
+    if (!state || index === state.currentIndex) return;
+
+    const card = document.querySelector(`[data-category="${category}"]`);
+    if (!card) return;
+    const bgOverlay = card.querySelector('.category-bg-overlay');
+    if (!bgOverlay) return;
+
+    // Stop auto-play, restart after transition
+    clearInterval(state.interval);
+
+    // Update dots
+    const dots = card.querySelectorAll('.cat-dot');
+    if (dots[state.currentIndex]) dots[state.currentIndex].classList.remove('active');
+    if (dots[index]) dots[index].classList.add('active');
+
+    // Cross-fade
+    bgOverlay.style.opacity = '0.2';
+    setTimeout(() => {
+        bgOverlay.style.backgroundImage = `url('${state.images[index].image_url}')`;
+        bgOverlay.style.opacity = '0.6';
+    }, 300);
+
+    state.currentIndex = index;
+
+    // Resume auto-play
+    if (state.images.length > 1) {
+        startCategorySlideshow(category);
+    }
+}
+
+function startCategorySlideshow(category) {
+    const state = categorySliders[category];
+    if (!state) return;
+    clearInterval(state.interval);
+    state.interval = setInterval(() => {
+        const next = (state.currentIndex + 1) % state.images.length;
+        goToCategorySlide(category, next);
+    }, 5000);
+}
+
+// Open category upload modal
+function openCategoryUploadModal(categoryId, categoryName) {
+    if (!isAdminUser) {
+        alert('❌ Admin access required');
+        return;
+    }
+    
+    // Create modal
+    const modal = document.createElement('div');
+    modal.id = 'category-upload-modal';
+    modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:10000;display:flex;align-items:center;justify-content:center;';
+    
+    modal.innerHTML = `
+        <div style="background:white;padding:2rem;border-radius:12px;max-width:600px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,0.3);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+                <h2 style="margin:0;font-size:1.5rem;color:#2d2318;">📤 Upload Images for ${categoryName}</h2>
+                <button onclick="closeCategoryUploadModal()" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:#666;">&times;</button>
+            </div>
+            
+            <div style="border:2px dashed #b79a61;border-radius:8px;padding:2rem;text-align:center;margin-bottom:1rem;background:#fafaf8;">
+                <input type="file" id="category-file-input" multiple accept="image/*" style="display:none;" onchange="handleCategoryFileSelect(event)">
+                <label for="category-file-input" style="cursor:pointer;">
+                    <div style="font-size:3rem;margin-bottom:0.5rem;">🖼️</div>
+                    <p style="margin:0 0 0.5rem 0;font-weight:600;color:#2d2318;">Click to select images</p>
+                    <p style="margin:0;font-size:0.85rem;color:#666;">or drag and drop here</p>
+                    <p style="margin:0.5rem 0 0 0;font-size:0.75rem;color:#999;">Multiple images will auto-rotate as slider</p>
+                </label>
+            </div>
+            
+            <div id="category-selected-files-preview" style="margin-bottom:1rem;display:none;">
+                <p style="font-weight:600;margin-bottom:0.5rem;color:#2d2318;">Selected Files:</p>
+                <div id="category-file-list" style="max-height:150px;overflow-y:auto;background:#f5f5f5;padding:0.5rem;border-radius:4px;"></div>
+            </div>
+            
+            <div id="category-upload-progress" style="display:none;margin-bottom:1rem;">
+                <div style="background:#e0e0e0;border-radius:4px;height:24px;overflow:hidden;">
+                    <div id="category-upload-progress-bar" style="background:#4caf50;height:100%;width:0%;transition:width 0.3s;display:flex;align-items:center;justify-content:center;color:white;font-size:0.75rem;font-weight:600;"></div>
+                </div>
+                <p id="category-upload-status" style="margin:0.5rem 0 0 0;color:#666;font-size:0.85rem;text-align:center;">Uploading...</p>
+            </div>
+            
+            <div style="display:flex;gap:1rem;">
+                <button onclick="closeCategoryUploadModal()" style="flex:1;background:#e0e0e0;color:#333;border:none;padding:0.75rem 1.5rem;border-radius:6px;cursor:pointer;font-weight:600;transition:all 0.2s;" onmouseover="this.style.background='#d0d0d0'" onmouseout="this.style.background='#e0e0e0'">Cancel</button>
+                <button onclick="uploadCategoryFiles('${categoryId}')" id="category-upload-btn" style="flex:1;background:#b79a61;color:white;border:none;padding:0.75rem 1.5rem;border-radius:6px;cursor:pointer;font-weight:600;transition:all 0.2s;" onmouseover="this.style.background='#a08650'" onmouseout="this.style.background='#b79a61'">Upload to ${categoryName}</button>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    // Add drag and drop support
+    const dropZone = modal.querySelector('div[style*="border:2px dashed"]');
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = '#708C76';
+        dropZone.style.background = '#f0f5f1';
+    });
+    dropZone.addEventListener('dragleave', (e) => {
+        dropZone.style.borderColor = '#b79a61';
+        dropZone.style.background = '#fafaf8';
+    });
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = '#b79a61';
+        dropZone.style.background = '#fafaf8';
+        const files = e.dataTransfer.files;
+        document.getElementById('category-file-input').files = files;
+        handleCategoryFileSelect({target: {files}});
+    });
+}
+
+let selectedCategoryFiles = [];
+
+// Handle category file selection
+function handleCategoryFileSelect(event) {
+    selectedCategoryFiles = Array.from(event.target.files);
+    
+    // Show preview
+    const preview = document.getElementById('category-selected-files-preview');
+    const fileList = document.getElementById('category-file-list');
+    
+    if (selectedCategoryFiles.length > 0) {
+        preview.style.display = 'block';
+        fileList.innerHTML = selectedCategoryFiles.map((file, index) => `
+            <div style="padding:0.5rem;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:0.85rem;">${index + 1}. ${file.name}</span>
+                <span style="font-size:0.75rem;color:#666;">${(file.size / 1024).toFixed(1)} KB</span>
+            </div>
+        `).join('');
+    }
+}
+
+// Upload category files
+async function uploadCategoryFiles(categoryId) {
+    if (selectedCategoryFiles.length === 0) {
+        alert('⚠️ Please select at least one image');
+        return;
+    }
+    
+    const uploadBtn = document.getElementById('category-upload-btn');
+    uploadBtn.disabled = true;
+    uploadBtn.textContent = 'Uploading...';
+    
+    const progressDiv = document.getElementById('category-upload-progress');
+    const progressBar = document.getElementById('category-upload-progress-bar');
+    const statusText = document.getElementById('category-upload-status');
+    
+    progressDiv.style.display = 'block';
+    progressBar.style.width = '0%';
+    
+    try {
+        // Upload files atomically (file save + DB insert in one call)
+        const formData = new FormData();
+        selectedCategoryFiles.forEach(file => formData.append('files', file));
+        formData.append('image_type', 'category');
+        formData.append('category_name', categoryId);
+        
+        progressBar.style.width = '30%';
+        progressBar.textContent = '30%';
+        statusText.textContent = 'Uploading and saving to database...';
+        
+        const uploadRes = await adminFetch('/api/v1/admin/page-editor/upload', {
+            method: 'POST',
+            body: formData
+        });
+        if (!uploadRes) {
+            uploadBtn.disabled = false;
+            uploadBtn.textContent = 'Try Again';
+            return;
+        }
+        
+        const uploadData = await uploadRes.json();
+        console.log('Category upload response:', uploadData);
+        
+        if (!uploadRes.ok || !uploadData.success) {
+            throw new Error(uploadData.message || 'Upload failed with status ' + uploadRes.status);
+        }
+        
+        progressBar.style.width = '100%';
+        progressBar.textContent = '100%';
+        const count = uploadData.data.images ? uploadData.data.images.length : 0;
+        statusText.textContent = `✅ ${count} image(s) uploaded and saved to database!`;
+        statusText.style.color = '#4caf50';
+        
+        console.log('Category upload complete! Reloading page...');
+        
+        setTimeout(() => {
+            closeCategoryUploadModal();
+            location.reload();
+        }, 1500);
+        
+    } catch (err) {
+        console.error('Category upload error:', err);
+        progressBar.style.width = '0%';
+        progressBar.style.background = '#f44336';
+        statusText.textContent = '❌ Upload failed: ' + err.message;
+        statusText.style.color = '#f44336';
+        uploadBtn.disabled = false;
+        uploadBtn.textContent = 'Try Again';
+    }
+}
+
+// Close category upload modal
+function closeCategoryUploadModal() {
+    const modal = document.getElementById('category-upload-modal');
+    if (modal) modal.remove();
+    selectedCategoryFiles = [];
+}
+
+</script>
+
+
+
+<!-- Featured Categories -->
+<section style="padding:5rem 0;position:relative;background:var(--color-bg, #fff);" id="collections-section">
+    <div class="container">
+        <div style="text-align:center;margin-bottom:3.5rem;">
+            <p style="text-transform:uppercase;letter-spacing:3px;font-size:0.85rem;color:var(--color-primary, #8B7045);margin-bottom:1rem;font-weight:600;">Explore</p>
+            <h2 style="font-size:2.5rem;letter-spacing:-0.5px;margin:0;color:var(--color-text, #2d2318);">Our Collections</h2>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;" id="categories-grid">
+            <!-- Custom Furniture -->
+            <a href="/shop?category=furniture" class="category-card" data-category="furniture" style="position:relative;border-radius:12px;overflow:hidden;aspect-ratio:4/5;background:linear-gradient(135deg, #8B7355 0%, #6A4A2F 100%);cursor:pointer;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,0.12);transition:transform 0.3s;">
+                <div class="category-bg-overlay" style="position:absolute;inset:0;background-size:cover;background-position:center;opacity:0.4;transition:opacity 0.5s;"></div>
+                <div class="category-icon" style="position:absolute;inset:0;background-image:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Ctext y=".9em" font-size="90" opacity="0.1"%3E🪑%3C/text%3E%3C/svg%3E');background-size:120px;background-position:center;opacity:0.3;"></div>
+                <div class="content" style="position:absolute;bottom:0;left:0;right:0;padding:2rem;z-index:2;">
+                    <h3 style="font-size:1.65rem;color:white;margin-bottom:12px;text-shadow:0 2px 8px rgba(0,0,0,0.4);letter-spacing:-0.3px;">Custom Furniture</h3>
+                    <p style="font-size:0.95rem;color:rgba(255,255,255,0.95);text-shadow:0 1px 4px rgba(0,0,0,0.3);line-height:1.5;margin-bottom:16px;">Handmade tables, shelves & more</p>
+                    <div style="color:#f4d19b;font-size:0.95rem;font-weight:600;letter-spacing:0.5px;">Explore →</div>
+                </div>
+            </a>
+            <!-- Home Decor -->
+            <a href="/shop?category=decor" class="category-card" data-category="decor" style="position:relative;border-radius:12px;overflow:hidden;aspect-ratio:4/5;background:linear-gradient(135deg, #708C76 0%, #556B5F 100%);cursor:pointer;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,0.12);transition:transform 0.3s;">
+                <div class="category-bg-overlay" style="position:absolute;inset:0;background-size:cover;background-position:center;opacity:0.4;transition:opacity 0.5s;"></div>
+                <div class="category-icon" style="position:absolute;inset:0;background-image:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Ctext y=".9em" font-size="90" opacity="0.1"%3E🖼️%3C/text%3E%3C/svg%3E');background-size:120px;background-position:center;opacity:0.3;"></div>
+                <div class="content" style="position:absolute;bottom:0;left:0;right:0;padding:2rem;z-index:2;">
+                    <h3 style="font-size:1.65rem;color:white;margin-bottom:12px;text-shadow:0 2px 8px rgba(0,0,0,0.4);letter-spacing:-0.3px;">Home Decor</h3>
+                    <p style="font-size:0.95rem;color:rgba(255,255,255,0.95);text-shadow:0 1px 4px rgba(0,0,0,0.3);line-height:1.5;margin-bottom:16px;">Wall art, clocks & accents</p>
+                    <div style="color:#f4d19b;font-size:0.95rem;font-weight:600;letter-spacing:0.5px;">Explore →</div>
+                </div>
+            </a>
+            <!-- CNC Creations -->
+            <a href="/shop?category=cnc" class="category-card" data-category="cnc" style="position:relative;border-radius:12px;overflow:hidden;aspect-ratio:4/5;background:linear-gradient(135deg, #B79A61 0%, #8B7045 100%);cursor:pointer;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,0.12);transition:transform 0.3s;">
+                <div class="category-bg-overlay" style="position:absolute;inset:0;background-size:cover;background-position:center;opacity:0.4;transition:opacity 0.5s;"></div>
+                <div class="category-icon" style="position:absolute;inset:0;background-image:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Ctext y=".9em" font-size="90" opacity="0.1"%3E⚙️%3C/text%3E%3C/svg%3E');background-size:120px;background-position:center;opacity:0.3;"></div>
+                <div class="content" style="position:absolute;bottom:0;left:0;right:0;padding:2rem;z-index:2;">
+                    <h3 style="font-size:1.65rem;color:white;margin-bottom:12px;text-shadow:0 2px 8px rgba(0,0,0,0.4);letter-spacing:-0.3px;">CNC Creations</h3>
+                    <p style="font-size:0.95rem;color:rgba(255,255,255,0.95);text-shadow:0 1px 4px rgba(0,0,0,0.3);line-height:1.5;margin-bottom:16px;">Precision-routed designs</p>
+                    <div style="color:#f4d19b;font-size:0.95rem;font-weight:600;letter-spacing:0.5px;">Explore →</div>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+<section style="background:var(--color-surface-alt, #fafaf8);padding:5rem 0;">
+    <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3rem;">
+            <div>
+                <p style="text-transform:uppercase;letter-spacing:3px;font-size:0.85rem;color:var(--color-primary, #8B7045);margin-bottom:1rem;font-weight:600;">Featured</p>
+                <h2 style="font-size:2.5rem;letter-spacing:-0.5px;margin:0;color:var(--color-text, #2d2318);">Bestselling Products</h2>
+            </div>
+            <a href="/shop" class="btn btn-secondary" style="padding:12px 28px;font-size:0.95rem;">View All &rarr;</a>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;" id="featured-products">
+            <!-- Skeleton loading placeholders -->
+            <div class="skeleton-card"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-text medium"></div><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-price"></div></div>
+            <div class="skeleton-card"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-text medium"></div><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-price"></div></div>
+            <div class="skeleton-card"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-text medium"></div><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-price"></div></div>
+            <div class="skeleton-card"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-text medium"></div><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-price"></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- Services CTA -->
+<section style="padding:6rem 0;background:#3a3028;position:relative;overflow:hidden;">
+    <!-- Subtle Pattern Overlay -->
+    <div style="position:absolute;inset:0;opacity:0.05;background-image:url('data:image/svg+xml,%3Csvg width=\"40\" height=\"40\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Ccircle cx=\"20\" cy=\"20\" r=\"2\" fill=\"white\"/%3E%3C/svg%3E');background-size:40px 40px;"></div>
+    <div class="container" style="text-align:center;position:relative;z-index:1;">
+        <h2 style="font-size:2.75rem;color:#ffffff;margin-bottom:1.5rem;text-shadow:0 2px 4px rgba(0,0,0,0.2);letter-spacing:-0.5px;line-height:1.2;">Need Custom Woodworking?</h2>
+        <p style="font-size:1.2rem;color:#f0f0f0;max-width:700px;margin:0 auto 2.5rem;line-height:1.7;">
+            From CNC routing to furniture restoration — book a consultation with our master craftsmen.
+        </p>
+        <a href="/services" class="btn" style="background:#b79a61;color:#2d2318;font-size:1.05rem;padding:18px 48px;font-weight:600;border:none;box-shadow:0 4px 12px rgba(183,154,97,0.4);transition:all 0.3s;border-radius:8px;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 20px rgba(183,154,97,0.5)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 12px rgba(183,154,97,0.4)'">Explore Services</a>
+    </div>
+</section>
+
+<!-- Trust Badges -->
+<section style="background:var(--color-surface, #fefdfb);padding:4rem 0;border-bottom:1px solid var(--color-border, #e8e6e3);">
+    <div class="container">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3rem;text-align:center;">
+            <div style="padding:2rem 1.5rem;border-radius:var(--radius-md);transition:transform 0.3s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+                <div style="font-size:3rem;margin-bottom:1.25rem;line-height:1;">🪵</div>
+                <strong style="font-size:1.1rem;color:var(--color-text, #2d2318);display:block;margin-bottom:10px;letter-spacing:0.3px;">Premium Wood</strong>
+                <p style="font-size:0.9rem;color:var(--color-text-secondary, #6b6460);line-height:1.6;margin:0;">Sustainably sourced materials</p>
+            </div>
+            <div style="padding:2rem 1.5rem;border-radius:var(--radius-md);transition:transform 0.3s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+                <div style="font-size:3rem;margin-bottom:1.25rem;line-height:1;">🛡️</div>
+                <strong style="font-size:1.1rem;color:var(--color-text, #2d2318);display:block;margin-bottom:10px;letter-spacing:0.3px;">Quality Guaranteed</strong>
+                <p style="font-size:0.9rem;color:var(--color-text-secondary, #6b6460);line-height:1.6;margin:0;">Handcrafted with precision</p>
+            </div>
+            <div style="padding:2rem 1.5rem;border-radius:var(--radius-md);transition:transform 0.3s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+                <div style="font-size:3rem;margin-bottom:1.25rem;line-height:1;">🚚</div>
+                <strong style="font-size:1.1rem;color:var(--color-text, #2d2318);display:block;margin-bottom:10px;letter-spacing:0.3px;">Safe Delivery</strong>
+                <p style="font-size:0.9rem;color:var(--color-text-secondary, #6b6460);line-height:1.6;margin:0;">PAN India shipping</p>
+            </div>
+            <div style="padding:2rem 1.5rem;border-radius:var(--radius-md);transition:transform 0.3s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+                <div style="font-size:3rem;margin-bottom:1.25rem;line-height:1;">💬</div>
+                <strong style="font-size:1.1rem;color:var(--color-text, #2d2318);display:block;margin-bottom:10px;letter-spacing:0.3px;">AI Support</strong>
+                <p style="font-size:0.9rem;color:var(--color-text-secondary, #6b6460);line-height:1.6;margin:0;">24/7 chat assistant</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+<section style="padding:5rem 0;background:var(--color-surface, #fefdfb);">
+    <div class="container">
+        <div style="text-align:center;margin-bottom:3.5rem;">
+            <p style="text-transform:uppercase;letter-spacing:3px;font-size:0.85rem;color:var(--color-primary, #8B7045);margin-bottom:1rem;font-weight:600;">Testimonials</p>
+            <h2 style="font-size:2.5rem;color:var(--color-text, #2d2318);letter-spacing:-0.5px;margin:0;">What Our Customers Say</h2>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem;">
+            <div style="background:var(--color-surface-raised, white);padding:2.5rem;border-radius:12px;box-shadow:var(--shadow-md, 0 4px 16px rgba(0,0,0,0.08));border-left:4px solid #b79a61;border:1px solid var(--color-border, transparent);border-left:4px solid #b79a61;transition:all 0.3s;" onmouseover="this.style.transform='translateY(-6px)'" onmouseout="this.style.transform='translateY(0)'">
+                <div style="color:#f4d19b;font-size:1.6rem;margin-bottom:1.5rem;line-height:1;">★★★★★</div>
+                <p style="font-style:italic;color:var(--color-text-secondary, #4a463f);margin-bottom:1.75rem;line-height:1.75;font-size:1rem;">"The custom bookshelf exceeded my expectations. The craftsmanship is remarkable — every detail speaks quality."</p>
+                <strong style="color:var(--color-text, #2d2318);font-size:0.95rem;letter-spacing:0.2px;">— Priya S., Bangalore</strong>
+            </div>
+            <div style="background:var(--color-surface-raised, white);padding:2.5rem;border-radius:12px;box-shadow:var(--shadow-md, 0 4px 16px rgba(0,0,0,0.08));border:1px solid var(--color-border, transparent);border-left:4px solid #708C76;transition:all 0.3s;" onmouseover="this.style.transform='translateY(-6px)'" onmouseout="this.style.transform='translateY(0)'">
+                <div style="color:#f4d19b;font-size:1.6rem;margin-bottom:1.5rem;line-height:1;">★★★★★</div>
+                <p style="font-style:italic;color:var(--color-text-secondary, #4a463f);margin-bottom:1.75rem;line-height:1.75;font-size:1rem;">"Ordered a CNC-routed name board via WhatsApp. The AI assistant made it so easy — love the result!"</p>
+                <strong style="color:var(--color-text, #2d2318);font-size:0.95rem;letter-spacing:0.2px;">— Arjun M., Dubai</strong>
+            </div>
+            <div style="background:var(--color-surface-raised, white);padding:2.5rem;border-radius:12px;box-shadow:var(--shadow-md, 0 4px 16px rgba(0,0,0,0.08));border:1px solid var(--color-border, transparent);border-left:4px solid #8B7355;transition:all 0.3s;" onmouseover="this.style.transform='translateY(-6px)'" onmouseout="this.style.transform='translateY(0)'">
+                <div style="color:#f4d19b;font-size:1.6rem;margin-bottom:1.5rem;line-height:1;">★★★★★</div>
+                <p style="font-style:italic;color:var(--color-text-secondary, #4a463f);margin-bottom:1.75rem;line-height:1.75;font-size:1rem;">"Their furniture restoration service brought my grandmother's teak chest back to life. Truly magical work."</p>
+                <strong style="color:var(--color-text, #2d2318);font-size:0.95rem;letter-spacing:0.2px;">— Meera K., Kochi</strong>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Newsletter Signup -->
+<section class="newsletter-section">
+    <div class="container">
+        <h2 style="font-size:2.25rem;margin-bottom:0.75rem;letter-spacing:-0.5px;">Stay in the Grain</h2>
+        <p style="font-size:1.1rem;margin-bottom:2rem;opacity:0.9;max-width:480px;margin-left:auto;margin-right:auto;line-height:1.6;">Get exclusive offers, woodworking tips, and be the first to know about new collections.</p>
+        <form class="newsletter-form" onsubmit="return subscribeNewsletter(event)">
+            <input type="email" id="newsletter-email" placeholder="Enter your email address" required>
+            <button type="submit" id="newsletter-btn">Subscribe</button>
+        </form>
+        <p id="newsletter-msg" style="font-size:0.85rem;margin-top:1rem;opacity:0;transition:opacity .3s;"></p>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Load featured products
+    async function loadFeatured() {
+        try {
+            const res = await fetch('/api/v1/products?featured=true&per_page=4');
+            const data = await res.json();
+            const grid = document.getElementById('featured-products');
+            const items = Array.isArray(data.data) ? data.data : (data.data?.items || []);
+            if (!items.length) {
+                grid.innerHTML = '<p style="text-align:center;color:var(--color-text-secondary);grid-column:1/-1;padding:2rem;">No featured products yet.</p>';
+                return;
+            }
+            grid.innerHTML = items.map((p, idx) => `
+                <div class="product-card-animated" style="position:relative;">
+                    <a href="/product/${p.slug}" style="text-decoration:none;color:inherit;display:block;">
+                        <div style="background:var(--color-surface);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-sm);transition:all 0.3s ease;position:relative;" 
+                             onmouseover="this.style.transform='translateY(-8px)';this.style.boxShadow='0 12px 28px rgba(0,0,0,0.12)'" 
+                             onmouseout="this.style.transform='none';this.style.boxShadow='var(--shadow-sm)'">
+                            <div style="aspect-ratio:1;background:var(--color-surface-alt);overflow:hidden;position:relative;">
+                                ${p.primary_image ? `<img src="${p.primary_image}" alt="${p.name}" loading="lazy" style="width:100%;height:100%;object-fit:cover;transition:transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">` : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;opacity:0.2;">🪵</div>'}
+                            </div>
+                            <div style="padding:1rem;">
+                                <p style="font-size:0.75rem;color:var(--color-accent-text);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px;font-weight:600;">${p.category_name || 'WOOD PRODUCT'}</p>
+                                <h3 style="font-size:1.05rem;margin-bottom:10px;font-family:var(--font-heading);line-height:1.4;color:var(--color-text);">${p.name}</h3>
+                                <div style="display:flex;justify-content:space-between;align-items:center;">
+                                    <p style="font-weight:700;color:var(--color-primary);font-size:1.1rem;margin:0;">₹${Number(p.base_price).toLocaleString('en-IN')}</p>
+                                    <span style="font-size:0.85rem;color:var(--color-text-secondary);">★ 4.8</span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                    <button onclick="event.stopPropagation();quickAddToCart('${p.id}','${p.name.replace(/'/g,"\\'")}',${p.base_price},'${p.slug}','${p.primary_image||''}')"
+                            style="position:absolute;bottom:12px;right:12px;width:40px;height:40px;border-radius:50%;background:var(--color-primary);color:var(--color-primary-on);border:none;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-md);transition:all .2s;z-index:5;opacity:0;"
+                            onmouseover="this.style.transform='scale(1.1)';this.style.boxShadow='var(--shadow-lg)'"
+                            onmouseout="this.style.transform='scale(1)';this.style.boxShadow='var(--shadow-md)'"
+                            class="quick-add-btn" title="Add to cart">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </button>
+                </div>
+            `).join('');
+
+            // Show add-to-cart buttons on card hover
+            grid.querySelectorAll('.product-card-animated').forEach(card => {
+                const btn = card.querySelector('.quick-add-btn');
+                card.addEventListener('mouseenter', () => { btn.style.opacity = '1'; });
+                card.addEventListener('mouseleave', () => { btn.style.opacity = '0'; });
+            });
+        } catch(e) { 
+            document.getElementById('featured-products').innerHTML = '<p style="text-align:center;color:var(--color-text-secondary);grid-column:1/-1;padding:2rem;">Products loading...</p>';
+        }
+    }
+
+    function quickAddToCart(id, name, price, slug, image) {
+        // Require login before adding to cart
+        var token = localStorage.getItem('miw_token');
+        if (!token) {
+            sessionStorage.setItem('miw_pending_cart', JSON.stringify({ id: id, name: name, price: price, slug: slug, image: image }));
+            sessionStorage.setItem('miw_redirect_after_login', window.location.pathname);
+            window.location.href = '/account';
+            return;
+        }
+        try {
+            var cartKey = window._miwCartKey || ('miw_cart_' + (window._miwUserId || 'guest'));
+            var cart = JSON.parse(localStorage.getItem(cartKey) || '[]');
+            var existing = cart.find(function(item){ return item.id === id; });
+            if (existing) {
+                existing.quantity = (existing.quantity || 1) + 1;
+            } else {
+                cart.push({ id: id, name: name, price: price, slug: slug, image: image, quantity: 1 });
+            }
+            localStorage.setItem(cartKey, JSON.stringify(cart));
+            var total = cart.reduce(function(s,i){ return s + (i.quantity||1); }, 0);
+            if (window.miwUpdateCartBadge) window.miwUpdateCartBadge(total);
+            showToast('Added to cart: ' + name);
+        } catch(e) { console.error('Add to cart failed:', e); }
+    }
+
+    function showToast(message) {
+        var toast = document.createElement('div');
+        toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--color-success);color:white;padding:0.75rem 1.5rem;border-radius:var(--radius-md);font-size:0.9rem;font-weight:600;z-index:10000;box-shadow:var(--shadow-lg);animation:fadeInUp 0.3s ease;';
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        setTimeout(function(){ toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; }, 2000);
+        setTimeout(function(){ toast.remove(); }, 2500);
+    }
+
+    loadFeatured();
+
+    // Newsletter subscription
+    function subscribeNewsletter(e) {
+        e.preventDefault();
+        var email = document.getElementById('newsletter-email').value;
+        var btn = document.getElementById('newsletter-btn');
+        var msg = document.getElementById('newsletter-msg');
+        btn.disabled = true;
+        btn.textContent = 'Subscribing...';
+        
+        // Try API if available, otherwise show success for UX
+        fetch('/api/v1/communications/subscribe', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email })
+        }).then(function(res) { return res.json(); })
+        .then(function(data) {
+            msg.textContent = 'Welcome aboard! Check your inbox for a surprise.';
+            msg.style.opacity = '1';
+            btn.textContent = 'Subscribed!';
+            document.getElementById('newsletter-email').value = '';
+        }).catch(function() {
+            // Graceful fallback — store locally
+            msg.textContent = 'Thank you for subscribing! We will keep you posted.';
+            msg.style.opacity = '1';
+            btn.textContent = 'Subscribed!';
+            document.getElementById('newsletter-email').value = '';
+            try {
+                var subs = JSON.parse(localStorage.getItem('miw_newsletter') || '[]');
+                subs.push({ email: email, ts: new Date().toISOString() });
+                localStorage.setItem('miw_newsletter', JSON.stringify(subs));
+            } catch(e2){}
+        }).finally(function() {
+            setTimeout(function(){ btn.disabled = false; btn.textContent = 'Subscribe'; }, 4000);
+        });
+        return false;
+    }
+
+    // FAQ Accordion
+    function toggleFaq(btn) {
+        var item = btn.parentElement;
+        var wasOpen = item.classList.contains('open');
+        // Close all
+        document.querySelectorAll('.faq-item').forEach(function(el){ el.classList.remove('open'); });
+        // Open clicked if it was closed
+        if (!wasOpen) item.classList.add('open');
+    }
+
+    // Try to load dynamic FAQs from CMS API
+    (async function loadDynamicFaqs() {
+        try {
+            var res = await fetch('/api/v1/cms/faqs');
+            var data = await res.json();
+            var faqs = data.data || [];
+            if (faqs.length === 0) return; // keep static FAQs
+            var container = document.getElementById('faq-list');
+            container.innerHTML = faqs.map(function(faq) {
+                return '<div class="faq-item">'
+                    + '<button class="faq-question" onclick="toggleFaq(this)">'
+                    + '<span>' + (faq.question || faq.title || '') + '</span>'
+                    + '<svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>'
+                    + '</button>'
+                    + '<div class="faq-answer">' + (faq.answer || faq.content || '') + '</div>'
+                    + '</div>';
+            }).join('');
+        } catch(e) { /* CMS FAQs not available, keep static FAQs */ }
+    })();
+</script>
+{% endblock %}

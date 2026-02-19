@@ -1,0 +1,53 @@
+{% extends "admin/base_admin.html" %}
+{% set admin_page = 'rules' %}
+
+{% block title %}Business Rules — MakeinWood Admin{% endblock %}
+
+{% block admin_content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;">
+    <div>
+        <h1>⚙️ Business Rules</h1>
+        <p style="color:#888;">Configure pricing rules, discounts, and automation.</p>
+    </div>
+    <button class="btn-admin btn-admin-primary" onclick="openRuleForm()">+ New Rule</button>
+</div>
+
+<table style="width:100%;border-collapse:collapse;">
+    <thead><tr>
+        <th style="text-align:left;padding:.75rem;">Name</th>
+        <th>Type</th>
+        <th>Priority</th>
+        <th>Status</th>
+        <th>Actions</th>
+    </tr></thead>
+    <tbody id="rules-body"><tr><td colspan="5" style="text-align:center;padding:2rem;color:#888;">Loading...</td></tr></tbody>
+</table>
+{% endblock %}
+
+{% block admin_js %}
+<script>
+const token=localStorage.getItem('miw_token');
+const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+
+function openRuleForm(){ alert('Rule editor coming soon.'); }
+
+document.addEventListener('DOMContentLoaded', async ()=>{
+    try {
+        const r = await fetch('/api/v1/admin/rules', {headers});
+        const d = await r.json();
+        const body = document.getElementById('rules-body');
+        if(d.data && d.data.length){
+            body.innerHTML = d.data.map(rule=>`<tr>
+                <td style="padding:.75rem;"><strong>${rule.name}</strong></td>
+                <td style="padding:.75rem;">${rule.rule_type}</td>
+                <td style="padding:.75rem;">${rule.priority}</td>
+                <td style="padding:.75rem;"><span class="badge badge-${rule.is_active?'success':'warning'}">${rule.is_active?'Active':'Inactive'}</span></td>
+                <td style="padding:.75rem;"><button class="btn-admin" onclick="openRuleForm()">Edit</button></td>
+            </tr>`).join('');
+        } else {
+            body.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;color:#888;">No rules configured yet.</td></tr>';
+        }
+    } catch(e) { console.log('Rules engine not available.'); }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "admin/base_admin.html" %}
+{% set admin_page = 'audit' %}
+
+{% block title %}Audit Log — MakeinWood Admin{% endblock %}
+
+{% block admin_content %}
+<div style="margin-bottom:2rem;">
+    <h1>📋 Audit Log</h1>
+    <p style="color:#888;">Track all administrative actions and changes.</p>
+</div>
+
+<div style="display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+    <input type="text" id="al-action" placeholder="Filter by action..." style="padding:.5rem .75rem;border:1px solid #ddd;border-radius:6px;flex:1;min-width:200px;" oninput="debounceAudit()">
+    <select id="al-resource" style="padding:.5rem .75rem;border:1px solid #ddd;border-radius:6px;" onchange="loadAuditLogs()">
+        <option value="">All resources</option>
+        <option value="order">Orders</option>
+        <option value="product">Products</option>
+        <option value="user">Users</option>
+        <option value="cms_page">CMS Pages</option>
+        <option value="setting">Settings</option>
+    </select>
+</div>
+
+<table style="width:100%;border-collapse:collapse;">
+    <thead><tr>
+        <th style="text-align:left;padding:.75rem;">Timestamp</th>
+        <th>Action</th>
+        <th>Resource</th>
+        <th>Actor</th>
+        <th>Details</th>
+    </tr></thead>
+    <tbody id="audit-body"><tr><td colspan="5" style="text-align:center;padding:2rem;color:#888;">Loading...</td></tr></tbody>
+</table>
+<div id="audit-pagination" style="display:flex;gap:.5rem;justify-content:center;margin-top:1rem;"></div>
+{% endblock %}
+
+{% block admin_js %}
+<script>
+const token=localStorage.getItem('miw_token');
+const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+let auditTimer;
+function debounceAudit(){clearTimeout(auditTimer);auditTimer=setTimeout(()=>loadAuditLogs(),300);}
+
+document.addEventListener('DOMContentLoaded', loadAuditLogs);
+
+async function loadAuditLogs(page=1){
+    const action = document.getElementById('al-action').value;
+    const resource = document.getElementById('al-resource').value;
+    let url = `/api/v1/admin/audit-logs?page=${page}&per_page=25`;
+    if(action) url += `&action=${encodeURIComponent(action)}`;
+    if(resource) url += `&resource_type=${encodeURIComponent(resource)}`;
+    try {
+        const r = await fetch(url, {headers});
+        const d = await r.json();
+        const body = document.getElementById('audit-body');
+        if(d.data && d.data.length){
+            body.innerHTML = d.data.map(log=>`<tr>
+                <td style="padding:.75rem;font-size:.85rem;">${new Date(log.timestamp).toLocaleString()}</td>
+                <td style="padding:.75rem;"><span class="badge badge-info">${log.action}</span></td>
+                <td style="padding:.75rem;">${log.resource_type || '—'} ${log.resource_id ? '#'+log.resource_id.substring(0,8) : ''}</td>
+                <td style="padding:.75rem;">${log.actor_id ? log.actor_id.substring(0,8)+'...' : 'System'}</td>
+                <td style="padding:.75rem;font-size:.85rem;">${log.details ? JSON.stringify(JSON.parse(log.details)).substring(0,60) : '—'}</td>
+            </tr>`).join('');
+        } else {
+            body.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;color:#888;">No audit entries found.</td></tr>';
+        }
+        if(d.meta && d.meta.pagination){
+            const pg = d.meta.pagination;
+            let html='';
+            for(let i=1;i<=Math.min(pg.total_pages,10);i++){
+                html+=`<button style="padding:.4rem .8rem;border:1px solid #ddd;border-radius:6px;background:${i===pg.page?'var(--admin-primary,#6A4A2F)':'#fff'};color:${i===pg.page?'#fff':'inherit'};cursor:pointer;" onclick="loadAuditLogs(${i})">${i}</button>`;
+            }
+            document.getElementById('audit-pagination').innerHTML=html;
+        }
+    } catch(e) { console.log('Audit logs not available.'); }
+}
+</script>
+{% endblock %}
