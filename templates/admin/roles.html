@@ -9,43 +9,159 @@
         <h1>🔐 Roles & Permissions</h1>
         <p style="color:#888;">Manage staff roles and access control.</p>
     </div>
-    <button class="btn-admin btn-admin-primary" onclick="openRoleForm()">+ New Role</button>
 </div>
 
-<table style="width:100%;border-collapse:collapse;">
-    <thead><tr>
-        <th style="text-align:left;padding:.75rem;">Role</th>
-        <th>Description</th>
-        <th>Permissions</th>
-        <th>Actions</th>
-    </tr></thead>
-    <tbody id="roles-body"><tr><td colspan="4" style="text-align:center;padding:2rem;color:#888;">Loading...</td></tr></tbody>
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Role</th>
+            <th>Description</th>
+            <th>Users</th>
+            <th>Type</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="roles-body">
+        <tr>
+            <td colspan="5" style="text-align:center;padding:2rem;color:#888;">Loading...</td>
+        </tr>
+    </tbody>
 </table>
+
+<!-- Permission Editor Modal -->
+<div id="perm-modal"
+    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center;">
+    <div
+        style="background:#fff;border-radius:12px;padding:2rem;width:560px;max-height:80vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.2);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+            <h3 id="perm-modal-title">Edit Permissions</h3>
+            <button onclick="closePermModal()"
+                style="background:none;border:none;font-size:1.3rem;cursor:pointer;">✕</button>
+        </div>
+        <div id="perm-list" style="margin-bottom:1.5rem;"></div>
+        <div style="display:flex;gap:.75rem;justify-content:flex-end;">
+            <button class="btn-admin" onclick="closePermModal()">Cancel</button>
+            <button class="btn-admin btn-admin-primary" onclick="savePermissions()">Save Permissions</button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .perm-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: .6rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .perm-row:last-child {
+        border: none;
+    }
+
+    .perm-row label {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        cursor: pointer;
+        font-size: .9rem;
+    }
+
+    .perm-row input[type=checkbox] {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--admin-primary, #6A4A2F);
+    }
+
+    .perm-desc {
+        font-size: .8rem;
+        color: #888;
+    }
+</style>
 {% endblock %}
 
 {% block admin_js %}
 <script>
-const token=localStorage.getItem('miw_token');
-const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+    const token = localStorage.getItem('miw_token');
+    const headers = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+    let editingRoleId = null;
 
-function openRoleForm(){ alert('Role editor coming soon.'); }
+    document.addEventListener('DOMContentLoaded', loadRoles);
 
-document.addEventListener('DOMContentLoaded', async ()=>{
-    try {
-        const r = await fetch('/api/v1/admin/roles', {headers});
-        const d = await r.json();
-        const body = document.getElementById('roles-body');
-        if(d.data && d.data.length){
-            body.innerHTML = d.data.map(role=>`<tr>
+    async function loadRoles() {
+        try {
+            const r = await fetch('/api/v1/admin/roles', { headers });
+            const d = await r.json();
+            const body = document.getElementById('roles-body');
+            if (d.data && d.data.length) {
+                body.innerHTML = d.data.map(role => `<tr>
                 <td style="padding:.75rem;"><strong>${role.name}</strong></td>
                 <td style="padding:.75rem;">${role.description || '—'}</td>
-                <td style="padding:.75rem;">${role.permission_count || 0} permissions</td>
-                <td style="padding:.75rem;"><button class="btn-admin" onclick="openRoleForm()">Edit</button></td>
+                <td style="padding:.75rem;">${role.user_count || 0} users</td>
+                <td style="padding:.75rem;">${role.is_system ? '<span class="badge badge-info">System</span>' : '<span class="badge badge-success">Custom</span>'}</td>
+                <td style="padding:.75rem;"><button class="btn-admin btn-admin-primary" onclick="openPermModal(${role.id},'${role.name}')">Edit Permissions</button></td>
             </tr>`).join('');
-        } else {
-            body.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:2rem;color:#888;">No roles configured.</td></tr>';
-        }
-    } catch(e) { console.log('Roles API not available.'); }
-});
+            } else {
+                body.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;color:#888;">No roles configured.</td></tr>';
+            }
+        } catch (e) { console.error('Roles API error:', e); }
+    }
+
+    async function openPermModal(roleId, roleName) {
+        editingRoleId = roleId;
+        document.getElementById('perm-modal-title').textContent = `Permissions for "${roleName}"`;
+        document.getElementById('perm-modal').style.display = 'flex';
+        document.getElementById('perm-list').innerHTML = '<p style="color:#888;">Loading permissions...</p>';
+
+        try {
+            const r = await fetch(`/api/v1/admin/roles/${roleId}/permissions`, { headers });
+            const d = await r.json();
+            if (d.data && d.data.length) {
+                document.getElementById('perm-list').innerHTML = d.data.map(p => `
+                <div class="perm-row">
+                    <label>
+                        <input type="checkbox" value="${p.id}" ${p.assigned ? 'checked' : ''}>
+                        <div>
+                            <div>${p.name}</div>
+                            <div class="perm-desc">${p.description || ''}</div>
+                        </div>
+                    </label>
+                </div>
+            `).join('');
+            } else {
+                document.getElementById('perm-list').innerHTML = '<p style="color:#888;">No permissions available.</p>';
+            }
+        } catch (e) { console.error(e); }
+    }
+
+    function closePermModal() {
+        document.getElementById('perm-modal').style.display = 'none';
+        editingRoleId = null;
+    }
+
+    async function savePermissions() {
+        if (!editingRoleId) return;
+        const checkboxes = document.querySelectorAll('#perm-list input[type=checkbox]:checked');
+        const permissionIds = Array.from(checkboxes).map(cb => parseInt(cb.value));
+
+        try {
+            const r = await fetch(`/api/v1/admin/roles/${editingRoleId}/permissions`, {
+                method: 'PUT', headers, body: JSON.stringify({ permission_ids: permissionIds })
+            });
+            if (r.ok) {
+                alert('Permissions saved successfully!');
+                closePermModal();
+                loadRoles();
+            } else {
+                const d = await r.json();
+                alert(d.error?.message || 'Failed to save permissions.');
+            }
+        } catch (e) { alert('Network error.'); }
+    }
+
+    // Close modal on backdrop click
+    document.getElementById('perm-modal').addEventListener('click', function (e) {
+        if (e.target === this) closePermModal();
+    });
 </script>
 {% endblock %}

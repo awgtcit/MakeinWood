@@ -6,6 +6,7 @@ import uuid
 import structlog
 from datetime import datetime, timezone
 
+from common.database import pyodbc
 from common.security import (
     hash_password,
     verify_password,
@@ -28,6 +29,78 @@ logger = structlog.get_logger(__name__)
 class AuthService:
     """Authentication business logic."""
 
+    def _get_users_table_columns(self) -> set:
+        """Return available column names in users table (lowercased)."""
+        with ReadOnlyConnection() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                """
+                SELECT COLUMN_NAME
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_NAME = 'users'
+                """
+            )
+            return {str(row[0]).lower() for row in cursor.fetchall()}
+
+    def _insert_user_compat(
+        self,
+        cursor,
+        user_id: str,
+        email: str,
+        pw_hash: str,
+        first_name: str,
+        last_name: str,
+        phone: str = None,
+    ) -> None:
+        """Insert user row while supporting legacy and modern schemas."""
+        available_cols = self._get_users_table_columns()
+
+        # Required columns for auth logic.
+        data = {
+            "id": user_id,
+            "email": email,
+            "password_hash": pw_hash,
+            "first_name": first_name,
+            "last_name": last_name,
+        }
+
+        if "phone" in available_cols:
+            data["phone"] = phone
+        if "status" in available_cols:
+            data["status"] = "active"
+        if "is_active" in available_cols:
+            data["is_active"] = True
+
+        raw_now_columns = {"created_at", "updated_at"}
+        insert_columns = []
+        placeholders = []
+        params = []
+
+        for col in [
+            "id",
+            "email",
+            "password_hash",
+            "first_name",
+            "last_name",
+            "phone",
+            "status",
+            "is_active",
+            "created_at",
+            "updated_at",
+        ]:
+            if col not in available_cols:
+                continue
+
+            insert_columns.append(col)
+            if col in raw_now_columns:
+                placeholders.append("GETUTCDATE()")
+            else:
+                placeholders.append("?")
+                params.append(data.get(col))
+
+        query = f"INSERT INTO users ({', '.join(insert_columns)}) VALUES ({', '.join(placeholders)})"
+        cursor.execute(query, tuple(params))
+
     def register(self, email: str, password: str, first_name: str, last_name: str, phone: str = None) -> dict:
         """Register a new customer account."""
         # Check if email already exists
@@ -43,14 +116,8 @@ class AuthService:
         with TransactionManager() as txn:
             cursor = txn.cursor()
 
-            # Create user
-            cursor.execute(
-                """
-                INSERT INTO users (id, email, password_hash, first_name, last_name, phone, status, created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, 'active', GETUTCDATE(), GETUTCDATE())
-                """,
-                (user_id, email, pw_hash, first_name, last_name, phone),
-            )
+            # Create user in a schema-compatible way.
+            self._insert_user_compat(cursor, user_id, email, pw_hash, first_name, last_name, phone)
 
             # Assign default customer role
             cursor.execute("SELECT id FROM roles WHERE name = 'customer'")
@@ -86,9 +153,8 @@ class AuthService:
             cursor = conn.cursor()
             cursor.execute(
                 """
-                SELECT u.id, u.email, u.password_hash, u.first_name, u.last_name, 
-                       u.status, u.mfa_enabled
-                FROM users u 
+                SELECT u.id, u.email, u.password_hash, u.first_name, u.last_name
+                FROM users u
                 WHERE u.email = ?
                 """,
                 (email,),
@@ -98,7 +164,39 @@ class AuthService:
         if not row:
             raise AuthenticationError("Invalid email or password.")
 
-        user_id, email, pw_hash, first_name, last_name, status, mfa_enabled = row
+        user_id, email, pw_hash, first_name, last_name = row
+
+        # Backward-compatibility for older schemas where optional account columns
+        # (status, mfa_enabled) may not exist yet.
+        status = "active"
+        mfa_enabled = False
+
+        with ReadOnlyConnection() as conn:
+            cursor = conn.cursor()
+
+            try:
+                cursor.execute("SELECT status FROM users WHERE id = ?", (user_id,))
+                status_row = cursor.fetchone()
+                if status_row and status_row[0]:
+                    status = status_row[0]
+            except pyodbc.ProgrammingError:
+                try:
+                    cursor.execute("SELECT is_active FROM users WHERE id = ?", (user_id,))
+                    active_row = cursor.fetchone()
+                    if active_row and active_row[0] is not None and not bool(active_row[0]):
+                        status = "inactive"
+                except pyodbc.ProgrammingError:
+                    # Legacy schema has neither status nor is_active; treat as active.
+                    pass
+
+            try:
+                cursor.execute("SELECT mfa_enabled FROM users WHERE id = ?", (user_id,))
+                mfa_row = cursor.fetchone()
+                if mfa_row and mfa_row[0] is not None:
+                    mfa_enabled = bool(mfa_row[0])
+            except pyodbc.ProgrammingError:
+                # Legacy schema without MFA support.
+                pass
 
         if status != "active":
             raise AuthenticationError("Account is suspended or deleted.")

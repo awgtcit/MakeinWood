@@ -107,12 +107,28 @@ def optional_auth(f):
     return decorated
 
 
+# ── Permission Cache (TTL-based, in-memory) ──
+_permission_cache = {}  # key: frozenset(roles) → (permissions_set, timestamp)
+_PERMISSION_CACHE_TTL = 300  # 5 minutes
+
+
 def _get_user_permissions(user_id: str, roles: list) -> set:
     """
     Fetch permissions for a user's roles.
-    Uses DB lookup with caching.
+    Uses a 5-minute in-memory cache keyed by role set to avoid
+    a DB round-trip on every protected request.
     """
+    import time
     from common.database import ConnectionPool
+
+    cache_key = frozenset(roles)
+    now = time.time()
+
+    # Check cache
+    if cache_key in _permission_cache:
+        cached_perms, cached_at = _permission_cache[cache_key]
+        if now - cached_at < _PERMISSION_CACHE_TTL:
+            return cached_perms
 
     try:
         pool = ConnectionPool.get_instance()
@@ -133,6 +149,10 @@ def _get_user_permissions(user_id: str, roles: list) -> set:
             )
             perms = {row[0] for row in cursor.fetchall()}
             cursor.close()
+
+            # Store in cache
+            _permission_cache[cache_key] = (perms, now)
+
             return perms
         finally:
             pool.release(conn)

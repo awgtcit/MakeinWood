@@ -3,54 +3,60 @@
 {% block title %}Dashboard — MakeinWood Admin{% endblock %}
 
 {% block admin_content %}
-<div style="margin-bottom:24px;">
-    <h1 style="font-size:1.5rem;font-weight:700;">Dashboard</h1>
-    <p style="color:#888;font-size:0.9rem;">Welcome back! Here's what's happening with your store.</p>
+<div class="page-header anim-fadeup">
+    <h1>Dashboard 👋</h1>
+    <p id="dash-greeting">Welcome back! Here's what's happening with your store.</p>
 </div>
 
-<!-- KPI Cards -->
-<div class="stat-grid" id="kpi-cards">
-    <div class="stat-card">
-        <div class="label">Revenue (30d)</div>
-        <div class="value" id="kpi-revenue">—</div>
+<!-- Primary KPI Cards -->
+<div class="stat-grid">
+    <div class="stat-card variant-1 anim-fadeup anim-delay-1">
+        <div class="stat-icon">💰</div>
+        <div class="stat-label">Revenue (30d)</div>
+        <div class="stat-value" id="kpi-revenue">—</div>
     </div>
-    <div class="stat-card">
-        <div class="label">Orders (30d)</div>
-        <div class="value" id="kpi-orders">—</div>
+    <div class="stat-card variant-2 anim-fadeup anim-delay-2">
+        <div class="stat-icon">📦</div>
+        <div class="stat-label">Orders (30d)</div>
+        <div class="stat-value" id="kpi-orders">—</div>
     </div>
-    <div class="stat-card">
-        <div class="label">New Customers</div>
-        <div class="value" id="kpi-customers">—</div>
+    <div class="stat-card variant-3 anim-fadeup anim-delay-3">
+        <div class="stat-icon">👥</div>
+        <div class="stat-label">New Customers</div>
+        <div class="stat-value" id="kpi-customers">—</div>
     </div>
-    <div class="stat-card">
-        <div class="label">Avg Order Value</div>
-        <div class="value" id="kpi-aov">—</div>
+    <div class="stat-card variant-4 anim-fadeup anim-delay-4">
+        <div class="stat-icon">🎯</div>
+        <div class="stat-label">Avg Order Value</div>
+        <div class="stat-value" id="kpi-aov">—</div>
     </div>
 </div>
 
-<!-- Quick Stats Row -->
-<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:24px;">
-    <div class="stat-card">
-        <div class="label">Pending Orders</div>
-        <div class="value" id="kpi-pending" style="font-size:1.5rem;">—</div>
+<!-- Secondary Stats -->
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:24px;">
+    <div class="stat-card variant-plain anim-fadeup anim-delay-1">
+        <div class="stat-icon" style="opacity:.18;color:#b45309;">⏳</div>
+        <div class="stat-label" style="color:var(--text-muted);">Pending Orders</div>
+        <div class="stat-value" id="kpi-pending" style="font-size:1.6rem;color:var(--text);">—</div>
     </div>
-    <div class="stat-card">
-        <div class="label">Low-Stock Products</div>
-        <div class="value" id="kpi-lowstock" style="font-size:1.5rem;">—</div>
+    <div class="stat-card variant-plain anim-fadeup anim-delay-2">
+        <div class="stat-icon" style="opacity:.18;color:#b91c1c;">⚠️</div>
+        <div class="stat-label" style="color:var(--text-muted);">Low-Stock Products</div>
+        <div class="stat-value" id="kpi-lowstock" style="font-size:1.6rem;color:var(--text);">—</div>
     </div>
-    <div class="stat-card">
-        <div class="label">Social Conversations</div>
-        <div class="value" id="kpi-social" style="font-size:1.5rem;">—</div>
+    <div class="stat-card variant-plain anim-fadeup anim-delay-3">
+        <div class="stat-icon" style="opacity:.18;color:#1d4ed8;">💬</div>
+        <div class="stat-label" style="color:var(--text-muted);">Social Conversations</div>
+        <div class="stat-value" id="kpi-social" style="font-size:1.6rem;color:var(--text);">—</div>
     </div>
 </div>
 
 <!-- Recent Orders & Top Products -->
 <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;">
-    <!-- Recent Orders -->
-    <div class="card">
+    <div class="card anim-fadeup">
         <div class="card-header">
             <h3>Recent Orders</h3>
-            <a href="/admin/orders" class="btn-admin btn-admin-primary">View All</a>
+            <a href="/admin/orders" class="btn-admin btn-admin-primary btn-admin-sm">View All →</a>
         </div>
         <table class="data-table">
             <thead>
@@ -63,17 +69,22 @@
                 </tr>
             </thead>
             <tbody id="recent-orders">
-                <tr><td colspan="5" style="text-align:center;color:#888;">Loading...</td></tr>
+                <tr>
+                    <td colspan="5" style="text-align:center;padding:32px;color:var(--text-muted);">Loading…</td>
+                </tr>
             </tbody>
         </table>
     </div>
 
-    <!-- Top Products -->
-    <div class="card">
+    <div class="card anim-fadeup anim-delay-2">
         <div class="card-header">
             <h3>Top Products</h3>
+            <a href="/admin/analytics" class="btn-admin btn-admin-sm"
+                style="font-size:0.78rem;padding:5px 10px;">Analytics →</a>
         </div>
-        <div id="top-products" style="font-size:0.9rem;">Loading...</div>
+        <div id="top-products" style="font-size:0.875rem;">
+            <div style="text-align:center;padding:32px;color:var(--text-muted);">Loading…</div>
+        </div>
     </div>
 </div>
 {% endblock %}
@@ -83,20 +94,27 @@
     const token = localStorage.getItem('miw_token');
     const headers = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
 
+    // Greeting by time of day
+    (function () {
+        const h = new Date().getHours();
+        const g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+        const el = document.getElementById('dash-greeting');
+        if (el) el.textContent = g + "! Here's what's happening with your store.";
+    })();
+
     async function loadDashboard() {
         try {
             const res = await fetch('/api/v1/admin/analytics/dashboard?period=30d', { headers });
             const data = await res.json();
             const d = data.data;
-            
-            document.getElementById('kpi-revenue').textContent = '₹' + Number(d.revenue).toLocaleString('en-IN');
-            document.getElementById('kpi-orders').textContent = d.order_count;
-            document.getElementById('kpi-customers').textContent = d.new_customers;
-            document.getElementById('kpi-aov').textContent = '₹' + Number(d.avg_order_value).toLocaleString('en-IN');
-            document.getElementById('kpi-pending').textContent = d.pending_orders;
-            document.getElementById('kpi-lowstock').textContent = d.low_stock_products;
-            document.getElementById('kpi-social').textContent = d.social_conversations;
-        } catch(e) { console.error('Dashboard load failed', e); }
+            document.getElementById('kpi-revenue').textContent = '₹' + Number(d.revenue || 0).toLocaleString('en-IN');
+            document.getElementById('kpi-orders').textContent = d.order_count || 0;
+            document.getElementById('kpi-customers').textContent = d.new_customers || 0;
+            document.getElementById('kpi-aov').textContent = '₹' + Number(d.avg_order_value || 0).toLocaleString('en-IN');
+            document.getElementById('kpi-pending').textContent = d.pending_orders || 0;
+            document.getElementById('kpi-lowstock').textContent = d.low_stock_products || 0;
+            document.getElementById('kpi-social').textContent = d.social_conversations || 0;
+        } catch (e) { console.error('Dashboard load failed', e); }
     }
 
     async function loadRecentOrders() {
@@ -104,18 +122,24 @@
             const res = await fetch('/api/v1/admin/orders?per_page=5', { headers });
             const data = await res.json();
             const orders = data.data?.items || [];
-
-            document.getElementById('recent-orders').innerHTML = orders.length ? orders.map(o => {
-                const statusClass = {'paid':'success','pending':'warning','failed':'error'}[o.payment_status] || 'info';
+            const tbody = document.getElementById('recent-orders');
+            if (!orders.length) {
+                tbody.innerHTML = `<tr><td colspan="5">
+                <div class="empty-state"><div class="empty-state-icon">📦</div><p>No orders yet.</p></div>
+            </td></tr>`;
+                return;
+            }
+            tbody.innerHTML = orders.map(o => {
+                const cls = { 'paid': 'success', 'pending': 'warning', 'failed': 'error' }[o.payment_status] || 'neutral';
                 return `<tr>
-                    <td><strong>${o.order_number}</strong></td>
-                    <td>${o.customer_name || '—'}</td>
-                    <td>₹${Number(o.total).toLocaleString('en-IN')}</td>
-                    <td><span class="badge badge-${statusClass}">${o.status}</span></td>
-                    <td style="color:#888;">${new Date(o.created_at).toLocaleDateString()}</td>
-                </tr>`;
-            }).join('') : '<tr><td colspan="5" style="text-align:center;">No orders yet.</td></tr>';
-        } catch(e) { console.error(e); }
+                <td><strong>${o.order_number}</strong></td>
+                <td>${o.customer_name || '—'}</td>
+                <td style="font-weight:600;">₹${Number(o.total || 0).toLocaleString('en-IN')}</td>
+                <td><span class="badge badge-${cls}">${o.status}</span></td>
+                <td style="color:var(--text-muted);font-size:0.82rem;">${new Date(o.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</td>
+            </tr>`;
+            }).join('');
+        } catch (e) { console.error(e); }
     }
 
     async function loadTopProducts() {
@@ -123,17 +147,21 @@
             const res = await fetch('/api/v1/admin/analytics/top-products?limit=5', { headers });
             const data = await res.json();
             const products = data.data || [];
-
-            document.getElementById('top-products').innerHTML = products.length ? products.map((p, i) => `
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;${i < products.length - 1 ? 'border-bottom:1px solid var(--admin-border);' : ''}">
-                    <div>
-                        <div style="font-weight:600;">${p.name}</div>
-                        <div style="font-size:0.8rem;color:#888;">${p.units_sold} units sold</div>
-                    </div>
-                    <div style="font-weight:700;color:var(--admin-primary);">₹${Number(p.revenue).toLocaleString('en-IN')}</div>
+            const el = document.getElementById('top-products');
+            if (!products.length) {
+                el.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🪑</div><p>No sales data yet.</p></div>`;
+                return;
+            }
+            el.innerHTML = products.map((p, i) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;${i < products.length - 1 ? 'border-bottom:1px solid var(--border);' : ''}" >
+                <div>
+                    <div style="font-weight:600;font-size:0.875rem;">${p.name}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;">${p.units_sold} units sold</div>
                 </div>
-            `).join('') : '<p style="color:#888;">No sales data yet.</p>';
-        } catch(e) { console.error(e); }
+                <div style="font-weight:700;color:var(--primary);font-size:0.9rem;">₹${Number(p.revenue || 0).toLocaleString('en-IN')}</div>
+            </div>
+        `).join('');
+        } catch (e) { console.error(e); }
     }
 
     loadDashboard();

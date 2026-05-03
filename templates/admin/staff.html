@@ -7,49 +7,223 @@
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;">
     <div>
         <h1>👤 Staff</h1>
-        <p style="color:#888;">Manage staff accounts and assignments.</p>
+        <p style="color:#888;">Manage staff accounts and role assignments.</p>
     </div>
-    <button class="btn-admin btn-admin-primary" onclick="openStaffForm()">+ Invite Staff</button>
 </div>
 
-<table style="width:100%;border-collapse:collapse;">
-    <thead><tr>
-        <th style="text-align:left;padding:.75rem;">Name</th>
-        <th>Email</th>
-        <th>Role</th>
-        <th>Status</th>
-        <th>Last Login</th>
-        <th>Actions</th>
-    </tr></thead>
-    <tbody id="staff-body"><tr><td colspan="6" style="text-align:center;padding:2rem;color:#888;">Loading...</td></tr></tbody>
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Roles</th>
+            <th>Status</th>
+            <th>Last Login</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="staff-body">
+        <tr>
+            <td colspan="6" style="text-align:center;padding:2rem;color:#888;">Loading...</td>
+        </tr>
+    </tbody>
 </table>
+
+<!-- Role Assignment Modal -->
+<div id="role-modal"
+    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center;">
+    <div
+        style="background:#fff;border-radius:12px;padding:2rem;width:480px;max-height:70vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.2);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+            <h3 id="role-modal-title">Assign Roles</h3>
+            <button onclick="closeRoleModal()"
+                style="background:none;border:none;font-size:1.3rem;cursor:pointer;">✕</button>
+        </div>
+        <div id="role-list" style="margin-bottom:1.5rem;"></div>
+        <div style="display:flex;gap:.75rem;justify-content:flex-end;">
+            <button class="btn-admin" onclick="closeRoleModal()">Cancel</button>
+            <button class="btn-admin btn-admin-primary" onclick="saveRoleAssignment()">Save Roles</button>
+        </div>
+    </div>
+</div>
+
+<!-- Deactivate Confirmation Modal -->
+<div id="deactivate-modal"
+    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:12px;padding:2rem;width:400px;box-shadow:0 8px 32px rgba(0,0,0,.2);">
+        <h3 style="margin-bottom:1rem;">⚠️ Deactivate Staff</h3>
+        <p id="deactivate-msg" style="margin-bottom:1.5rem;color:#666;"></p>
+        <div style="display:flex;gap:.75rem;justify-content:flex-end;">
+            <button class="btn-admin" onclick="closeDeactivateModal()">Cancel</button>
+            <button class="btn-admin" style="background:#c62828;color:#fff;"
+                onclick="confirmDeactivate()">Deactivate</button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .role-row {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        padding: .6rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .role-row:last-child {
+        border: none;
+    }
+
+    .role-row input[type=checkbox] {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--admin-primary, #6A4A2F);
+    }
+
+    .role-row label {
+        cursor: pointer;
+        font-size: .9rem;
+    }
+
+    .action-btn {
+        background: none;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: .8rem;
+        cursor: pointer;
+        margin-right: 4px;
+    }
+
+    .action-btn:hover {
+        background: #f5f5f5;
+    }
+
+    .action-btn.danger {
+        color: #c62828;
+        border-color: #ffcdd2;
+    }
+
+    .action-btn.danger:hover {
+        background: #ffebee;
+    }
+</style>
 {% endblock %}
 
 {% block admin_js %}
 <script>
-const token=localStorage.getItem('miw_token');
-const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+    const token = localStorage.getItem('miw_token');
+    const headers = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+    let editingUserId = null;
+    let deactivatingUserId = null;
+    let allRoles = [];
 
-function openStaffForm(){ alert('Staff invitation coming soon.'); }
+    document.addEventListener('DOMContentLoaded', async () => {
+        await loadAllRoles();
+        await loadStaff();
+    });
 
-document.addEventListener('DOMContentLoaded', async ()=>{
-    try {
-        const r = await fetch('/api/v1/admin/staff', {headers});
-        const d = await r.json();
-        const body = document.getElementById('staff-body');
-        if(d.data && d.data.length){
-            body.innerHTML = d.data.map(s=>`<tr>
-                <td style="padding:.75rem;"><strong>${s.full_name || s.first_name + ' ' + s.last_name}</strong></td>
-                <td style="padding:.75rem;">${s.email}</td>
-                <td style="padding:.75rem;">${s.role || '—'}</td>
-                <td style="padding:.75rem;"><span class="badge badge-${s.is_active?'success':'warning'}">${s.is_active?'Active':'Inactive'}</span></td>
-                <td style="padding:.75rem;">${s.last_login_at ? new Date(s.last_login_at).toLocaleDateString() : 'Never'}</td>
-                <td style="padding:.75rem;"><button class="btn-admin" onclick="openStaffForm()">Edit</button></td>
-            </tr>`).join('');
-        } else {
-            body.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:#888;">No staff members yet.</td></tr>';
-        }
-    } catch(e) { console.log('Staff API not available.'); }
-});
+    async function loadAllRoles() {
+        try {
+            const r = await fetch('/api/v1/admin/roles', { headers });
+            const d = await r.json();
+            allRoles = d.data || [];
+        } catch (e) { console.error(e); }
+    }
+
+    async function loadStaff() {
+        try {
+            const r = await fetch('/api/v1/admin/staff', { headers });
+            const d = await r.json();
+            const body = document.getElementById('staff-body');
+            if (d.data && d.data.length) {
+                body.innerHTML = d.data.map(s => {
+                    const displayName = s.full_name || ((s.first_name || '') + ' ' + (s.last_name || '')).trim() || '—';
+                    return `<tr>
+                    <td style="padding:.75rem;"><strong>${displayName}</strong></td>
+                    <td style="padding:.75rem;">${s.email}</td>
+                    <td style="padding:.75rem;">${s.roles || '—'}</td>
+                    <td style="padding:.75rem;"><span class="badge badge-${s.is_active ? 'success' : 'warning'}">${s.is_active ? 'Active' : 'Inactive'}</span></td>
+                    <td style="padding:.75rem;">${s.last_login_at ? new Date(s.last_login_at).toLocaleDateString() : 'Never'}</td>
+                    <td style="padding:.75rem;">
+                        <button class="action-btn" onclick="openRoleModal('${s.id}','${displayName.replace(/'/g, "\\'")}','${s.roles || ''}')">Roles</button>
+                        ${s.is_active ? `<button class="action-btn danger" onclick="openDeactivateModal('${s.id}','${displayName.replace(/'/g, "\\'")}')">Deactivate</button>` : ''}
+                    </td>
+                </tr>`;
+                }).join('');
+            } else {
+                body.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:#888;">No staff members yet.</td></tr>';
+            }
+        } catch (e) { console.error('Staff API error:', e); }
+    }
+
+    function openRoleModal(userId, userName, currentRoles) {
+        editingUserId = userId;
+        const current = currentRoles.split(',').map(r => r.trim().toLowerCase());
+        document.getElementById('role-modal-title').textContent = `Assign roles to "${userName}"`;
+        document.getElementById('role-list').innerHTML = allRoles.filter(r => r.name !== 'customer').map(r => `
+        <div class="role-row">
+            <input type="checkbox" id="role-${r.id}" value="${r.id}" ${current.includes(r.name) ? 'checked' : ''}>
+            <label for="role-${r.id}"><strong>${r.name}</strong> — ${r.description || ''}</label>
+        </div>
+    `).join('');
+        document.getElementById('role-modal').style.display = 'flex';
+    }
+
+    function closeRoleModal() {
+        document.getElementById('role-modal').style.display = 'none';
+        editingUserId = null;
+    }
+
+    async function saveRoleAssignment() {
+        if (!editingUserId) return;
+        const checkboxes = document.querySelectorAll('#role-list input[type=checkbox]:checked');
+        const roleIds = Array.from(checkboxes).map(cb => parseInt(cb.value));
+        if (!roleIds.length) { alert('Select at least one role.'); return; }
+
+        try {
+            const r = await fetch(`/api/v1/admin/staff/${editingUserId}/roles`, {
+                method: 'PUT', headers, body: JSON.stringify({ role_ids: roleIds })
+            });
+            if (r.ok) {
+                alert('Roles updated!');
+                closeRoleModal();
+                loadStaff();
+            } else {
+                const d = await r.json();
+                alert(d.error?.message || 'Failed to update roles.');
+            }
+        } catch (e) { alert('Network error.'); }
+    }
+
+    function openDeactivateModal(userId, userName) {
+        deactivatingUserId = userId;
+        document.getElementById('deactivate-msg').textContent = `Are you sure you want to deactivate "${userName}"? They will lose access to the admin panel.`;
+        document.getElementById('deactivate-modal').style.display = 'flex';
+    }
+
+    function closeDeactivateModal() {
+        document.getElementById('deactivate-modal').style.display = 'none';
+        deactivatingUserId = null;
+    }
+
+    async function confirmDeactivate() {
+        if (!deactivatingUserId) return;
+        try {
+            const r = await fetch(`/api/v1/admin/staff/${deactivatingUserId}/deactivate`, { method: 'POST', headers });
+            if (r.ok) {
+                alert('Staff member deactivated.');
+                closeDeactivateModal();
+                loadStaff();
+            } else {
+                const d = await r.json();
+                alert(d.error?.message || 'Deactivation failed.');
+            }
+        } catch (e) { alert('Network error.'); }
+    }
+
+    // Close modals on backdrop click
+    document.getElementById('role-modal').addEventListener('click', function (e) { if (e.target === this) closeRoleModal(); });
+    document.getElementById('deactivate-modal').addEventListener('click', function (e) { if (e.target === this) closeDeactivateModal(); });
 </script>
 {% endblock %}

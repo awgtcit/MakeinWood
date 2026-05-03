@@ -24,7 +24,7 @@ settings_bp = Blueprint("admin_settings", __name__, url_prefix="/api/v1/admin/se
 
 
 @settings_bp.route("", methods=["GET"])
-@require_permissions("settings.view")
+@require_permissions("settings.read")
 def get_settings():
     """Get all store settings."""
     with ReadOnlyConnection() as conn:
@@ -42,7 +42,7 @@ def get_settings():
 
 
 @settings_bp.route("", methods=["PATCH"])
-@require_permissions("settings.update")
+@require_permissions("settings.write")
 def update_settings():
     """Bulk update store settings."""
     data = request.get_json(silent=True) or {}
@@ -75,7 +75,7 @@ flags_bp = Blueprint("feature_flags", __name__, url_prefix="/api/v1/admin/featur
 
 
 @flags_bp.route("", methods=["GET"])
-@require_permissions("settings.view")
+@require_permissions("settings.read")
 def list_flags():
     with ReadOnlyConnection() as conn:
         cursor = conn.cursor()
@@ -86,7 +86,7 @@ def list_flags():
 
 
 @flags_bp.route("/<flag_key>", methods=["PATCH"])
-@require_permissions("settings.update")
+@require_permissions("settings.write")
 def toggle_flag(flag_key):
     data = request.get_json(silent=True) or {}
     is_enabled = data.get("is_enabled")
@@ -116,7 +116,7 @@ roles_bp = Blueprint("roles", __name__, url_prefix="/api/v1/admin/roles")
 
 
 @roles_bp.route("", methods=["GET"])
-@require_permissions("settings.view")
+@require_permissions("settings.read")
 def list_roles():
     with ReadOnlyConnection() as conn:
         cursor = conn.cursor()
@@ -133,7 +133,7 @@ def list_roles():
 
 
 @roles_bp.route("/<role_id>/permissions", methods=["GET"])
-@require_permissions("settings.view")
+@require_permissions("settings.read")
 def get_role_permissions(role_id):
     with ReadOnlyConnection() as conn:
         cursor = conn.cursor()
@@ -153,7 +153,7 @@ def get_role_permissions(role_id):
 
 
 @roles_bp.route("/<role_id>/permissions", methods=["PUT"])
-@require_permissions("settings.update")
+@require_permissions("settings.write")
 def set_role_permissions(role_id):
     """Replace all permissions for a role."""
     data = request.get_json(silent=True) or {}
@@ -182,19 +182,19 @@ staff_bp = Blueprint("staff", __name__, url_prefix="/api/v1/admin/staff")
 
 
 @staff_bp.route("", methods=["GET"])
-@require_permissions("staff.view")
+@require_permissions("staff.read")
 def list_staff():
     with ReadOnlyConnection() as conn:
         cursor = conn.cursor()
         cursor.execute(
             """
-            SELECT u.id, u.full_name, u.email, u.is_active, u.created_at, u.last_login_at,
+            SELECT u.id, u.full_name, u.first_name, u.last_name, u.email, u.is_active, u.created_at, u.last_login_at,
                    STRING_AGG(r.name, ', ') AS roles
             FROM users u
             JOIN user_roles ur ON u.id = ur.user_id
             JOIN roles r ON ur.role_id = r.id
             WHERE r.name != 'customer'
-            GROUP BY u.id, u.full_name, u.email, u.is_active, u.created_at, u.last_login_at
+            GROUP BY u.id, u.full_name, u.first_name, u.last_name, u.email, u.is_active, u.created_at, u.last_login_at
             ORDER BY u.full_name
             """
         )
@@ -204,7 +204,7 @@ def list_staff():
 
 
 @staff_bp.route("/<user_id>/roles", methods=["PUT"])
-@require_permissions("staff.update")
+@require_permissions("staff.write")
 def assign_roles(user_id):
     """Assign roles to a staff member."""
     data = request.get_json(silent=True) or {}
@@ -226,7 +226,7 @@ def assign_roles(user_id):
 
 
 @staff_bp.route("/<user_id>/deactivate", methods=["POST"])
-@require_permissions("staff.update")
+@require_permissions("staff.write")
 def deactivate_staff(user_id):
     with TransactionManager() as txn:
         cursor = txn.cursor()
@@ -245,7 +245,7 @@ audit_bp = Blueprint("audit_logs", __name__, url_prefix="/api/v1/admin/audit-log
 
 
 @audit_bp.route("", methods=["GET"])
-@require_permissions("audit.view")
+@require_permissions("audit.read")
 def list_audit_logs():
     page = request.args.get("page", 1, type=int)
     per_page = request.args.get("per_page", 50, type=int)

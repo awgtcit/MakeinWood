@@ -136,7 +136,7 @@ async function saveSettings(e,category){
     if(el&&el.value) settings[k]=el.value;
   });
   try{
-    const r=await fetch('/api/v1/admin/settings',{method:'PUT',headers,body:JSON.stringify({settings})});
+    const r=await fetch('/api/v1/admin/settings',{method:'PATCH',headers,body:JSON.stringify(settings)});
     if(r.ok) alert('Settings saved!');
     else alert('Save failed.');
   }catch(e){alert('Network error.');}
