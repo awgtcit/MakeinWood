@@ -21,7 +21,7 @@
 <div class="card" style="margin-bottom:1rem;padding:1rem;">
   <div style="display:flex;gap:1rem;flex-wrap:wrap;">
     <input type="text" id="pf-search" placeholder="Search products..." style="padding:.5rem;border:1px solid #ddd;border-radius:6px;flex:1;min-width:200px;" onkeyup="debounceSearch()">
-    <select id="pf-status" onchange="loadProducts()" style="padding:.5rem;border:1px solid #ddd;border-radius:6px;">
+    <select id="pf-status" title="Filter by status" aria-label="Filter by status" onchange="loadProducts()" style="padding:.5rem;border:1px solid #ddd;border-radius:6px;">
       <option value="">All Statuses</option>
       <option value="active">Active</option>
       <option value="draft">Draft</option>
@@ -170,6 +170,10 @@ function openProductForm(){
   document.getElementById('product-form').reset();
   document.getElementById('btn-enrich').style.display='none';
   if(typeof pmResetImages==='function') pmResetImages();
+  if(typeof pmResetCategory==='function') pmResetCategory();
+  if(typeof pmLoadCategories==='function') pmLoadCategories();
+  if(window.miwProductVariantManager) window.miwProductVariantManager.reset();
+  if(window.miwProductGroupManager){ window.miwProductGroupManager.load(); window.miwProductGroupManager.set(''); }
   document.getElementById('product-modal').style.display='flex';
 }
 
@@ -191,22 +195,29 @@ async function editProduct(id){
     document.getElementById('pm-description').value=p.description||'';
     document.getElementById('pm-tags').value=(Array.isArray(p.tags)?p.tags:(typeof p.tags==='string'&&p.tags?JSON.parse(p.tags):[])).join(', ');
     document.getElementById('btn-enrich').style.display='inline-block';
+    if(typeof pmLoadCategories==='function') pmLoadCategories(p.categories && p.categories.length ? p.categories[0].id : '');
+    if(typeof pmSetSelectedCategory==='function') pmSetSelectedCategory(p);
     // Load existing product images (p.images is array of {id,url,...})
     if(typeof pmLoadExistingImages==='function'){
       const primaryUrl = p.images && p.images.find(i=>i.is_primary)?.url || '';
       const allUrls = p.images ? p.images.sort((a,b)=>(b.is_primary-a.is_primary)).map(i=>i.url) : [];
       pmLoadExistingImages(allUrls);
     }
+    if(window.miwProductVariantManager) window.miwProductVariantManager.load(Array.isArray(p.variants)?p.variants:[]);
+    if(window.miwProductGroupManager){ window.miwProductGroupManager.load(); window.miwProductGroupManager.set(p.variant_group||''); }
     document.getElementById('product-modal').style.display='flex';
   }catch(e){console.error(e);alert('Error loading product. Check console.');}
 }
 
 async function saveProduct(e){
   e.preventDefault();
+  document.getElementById('pm-error').textContent='';
   const id=document.getElementById('pm-id').value;
   const compareInput=document.getElementById('pm-compare').value;
   const skuValue=document.getElementById('pm-sku').value.trim();
   const descriptionValue=document.getElementById('pm-description').value.trim();
+  const categoryIds=typeof pmGetSelectedCategoryIds==='function' ? pmGetSelectedCategoryIds() : [];
+  const newCategoryName=typeof pmGetNewCategoryName==='function' ? pmGetNewCategoryName() : '';
   const body={
     name:document.getElementById('pm-name').value,
     base_price:parseFloat(document.getElementById('pm-price').value),
@@ -214,6 +225,12 @@ async function saveProduct(e){
     status:document.getElementById('pm-status').value,
     tags:document.getElementById('pm-tags').value?document.getElementById('pm-tags').value.split(',').map(t=>t.trim()):[]
   };
+  if(categoryIds.length){
+    body.category_ids=categoryIds;
+  }
+  if(newCategoryName){
+    body.new_category_name=newCategoryName;
+  }
   if(compareInput){
     body.compare_at_price=parseFloat(compareInput);
   }
@@ -223,12 +240,26 @@ async function saveProduct(e){
   if(descriptionValue){
     body.description=descriptionValue;
   }
+  // Variants + variant group (shared managers from the modal partial)
+  if(window.miwProductVariantManager){
+    try{ body.variants=window.miwProductVariantManager.getVariants(); }
+    catch(err){ document.getElementById('pm-error').textContent=err.message; return; }
+  }
+  if(window.miwProductGroupManager){
+    body.variant_group=window.miwProductGroupManager.get();
+  }
   // Attach uploaded image URLs (image_urls is what the service expects)
   if(typeof pmGetUploadedUrls==='function'){
     const imgUrls=pmGetUploadedUrls();
-    if(imgUrls.length){
-      body.image_urls=imgUrls;
+    body.image_urls=imgUrls;
+    if(!imgUrls.length){
+      document.getElementById('pm-error').textContent='Upload at least one product image.';
+      return;
     }
+  }
+  if(!body.category_ids && !body.new_category_name){
+    document.getElementById('pm-error').textContent='Please select a category or choose Other to create one.';
+    return;
   }
   const url=id?`/api/v1/admin/products/${id}`:'/api/v1/admin/products';
   const method=id?'PUT':'POST';
@@ -262,6 +293,7 @@ async function enrichProduct(){
 function closeProductModal(){
   document.getElementById('product-modal').style.display='none';
   if(typeof pmResetImages==='function') pmResetImages();
+  if(typeof pmResetCategory==='function') pmResetCategory();
 }
 </script>
 {% endblock %}

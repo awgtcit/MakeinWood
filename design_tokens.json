@@ -102,8 +102,8 @@
   },
 
   "typography": {
-    "font_heading": "'Playfair Display', Georgia, 'Times New Roman', serif",
-    "font_body": "'Source Sans 3', 'Segoe UI', Roboto, sans-serif",
+    "font_heading": "'Cormorant Garamond', Georgia, 'Times New Roman', serif",
+    "font_body": "'Manrope', 'Segoe UI', Roboto, sans-serif",
     "font_mono": "'JetBrains Mono', 'Fira Code', Consolas, monospace",
     "scale": {
       "xs":    { "size": "0.75rem",  "line_height": "1.0rem",  "letter_spacing": "0.02em" },

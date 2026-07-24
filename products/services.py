@@ -6,7 +6,7 @@ import structlog
 from products.repository import ProductRepository
 from common.transaction import TransactionManager
 from common.audit import audit_log
-from common.exceptions import NotFoundError
+from common.exceptions import NotFoundError, ValidationError
 
 logger = structlog.get_logger(__name__)
 
@@ -17,11 +17,15 @@ class ProductService:
     def __init__(self):
         self.repo = ProductRepository()
 
-    def list_products(self, page=1, limit=20, status=None, category_id=None, search=None, sort="created_at", order="desc"):
+    def list_products(self, page=1, limit=20, status=None, category_id=None, category_slug=None,
+                       product_ids=None, search=None, min_price=None, max_price=None,
+                       sort="created_at", order="desc"):
         """List products with filters and pagination."""
         return self.repo.find_all(
             page=page, limit=limit, status=status,
-            category_id=category_id, search=search,
+            category_id=category_id, category_slug=category_slug,
+            product_ids=product_ids,
+            search=search, min_price=min_price, max_price=max_price,
             sort=sort, order=order,
         )
 
@@ -41,10 +45,23 @@ class ProductService:
 
     def create_product(self, data: dict, actor_id: str) -> dict:
         """Create a new product."""
+        image_urls = list(data.get("image_urls") or [])
+        if not image_urls:
+            raise ValidationError("Upload at least one product image.")
+
         with TransactionManager() as txn:
-            product_id = self.repo.create(data, txn)
-            if data.get("image_urls"):
-                self.repo.sync_images(product_id, data["image_urls"], txn)
+            category_ids = self.repo.normalize_category_ids(data, txn)
+            if not category_ids:
+                raise ValidationError("Select a category or choose Other to create one.")
+
+            payload = dict(data)
+            payload["category_ids"] = category_ids
+            payload["image_urls"] = image_urls
+
+            product_id = self.repo.create(payload, txn)
+            self.repo.sync_images(product_id, image_urls, txn)
+            if data.get("variants") is not None:
+                self.repo.sync_variants(product_id, data["variants"], txn)
             txn.commit()
 
         audit_log(
@@ -65,9 +82,34 @@ class ProductService:
             raise NotFoundError("Product", product_id)
 
         with TransactionManager() as txn:
-            self.repo.update(product_id, data, txn)
+            payload = dict(data)
+            if "category_ids" in data or data.get("new_category_name"):
+                category_ids = self.repo.normalize_category_ids(data, txn)
+                if not category_ids:
+                    raise ValidationError("Select a category or choose Other to create one.")
+                payload["category_ids"] = category_ids
+
+            if "image_urls" in data:
+                image_urls = list(data.get("image_urls") or [])
+                if not image_urls:
+                    raise ValidationError("Upload at least one product image.")
+                payload["image_urls"] = image_urls
+
+            self.repo.update(product_id, payload, txn)
             if data.get("image_urls") is not None:
-                self.repo.sync_images(product_id, data["image_urls"], txn)
+                image_urls = list(payload["image_urls"])
+                primary_url = data.get("primary_image_url")
+                if primary_url and primary_url in image_urls:
+                    image_urls.remove(primary_url)
+                    image_urls.insert(0, primary_url)
+                elif primary_url:
+                    image_urls.insert(0, primary_url)
+                self.repo.sync_images(product_id, image_urls, txn)
+            elif data.get("primary_image_url"):
+                # Only primary_image_url provided — promote it without replacing all images
+                self.repo.set_primary_image(product_id, data["primary_image_url"], txn)
+            if data.get("variants") is not None:
+                self.repo.sync_variants(product_id, data["variants"], txn)
             txn.commit()
 
         audit_log(
@@ -100,3 +142,15 @@ class ProductService:
         )
 
         logger.info("product_deleted", product_id=product_id)
+
+    def list_groups(self) -> list:
+        """Distinct variant group names for the admin autocomplete."""
+        return self.repo.find_all_groups()
+
+    def list_categories(self) -> list:
+        """List active categories with their images for storefront display.
+
+        Returns:
+            List of category dicts with id, name, slug, description, image URL (if uploaded), and label.
+        """
+        return self.repo.find_all_categories()

@@ -4,12 +4,41 @@ services:
     ports:
       - "8000:8000"
     env_file:
-      - .env
+      - path: .env
+        required: false
+    environment:
+      # Container-correct overrides. The bind-mounted instance-prod/config.json
+      # holds only {setup_complete:true} (no DB keys), so these env values win.
+      FLASK_ENV: production                       # DEBUG off, dev-tools (/api/dev) disabled on the public tunnel
+      APP_URL: https://makeinwood.online          # tunnel domain — must match the Google redirect URI
+      REDIS_URL: redis://redis:6379/0              # 'localhost' would be the container itself
+      DB_SERVER: db                               # main DB = the compose 'db' service (172.50.35.75 is dev only)
     depends_on:
-      - redis
+      redis:
+        condition: service_started
+      db:
+        condition: service_healthy
     restart: unless-stopped
     volumes:
       - uploads:/app/uploads
+      - ./instance-prod:/app/instance   # prod instance config (setup_complete only); DB comes from env
+
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssqldata:/var/opt/mssql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' -b"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 
   redis:
     image: redis:7-alpine
@@ -17,24 +46,13 @@ services:
       - "6379:6379"
     restart: unless-stopped
 
-  # TODO: Uncomment when Celery is implemented
-  # celery-worker:
-  #   build: .
-  #   command: celery -A wsgi.celery_app worker --loglevel=info --concurrency=2
-  #   env_file:
-  #     - .env
-  #   depends_on:
-  #     - redis
-  #   restart: unless-stopped
-
-  # celery-beat:
-  #   build: .
-  #   command: celery -A wsgi.celery_app beat --loglevel=info
-  #   env_file:
-  #     - .env
-  #   depends_on:
-  #     - redis
-  #   restart: unless-stopped
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel run --token ${TUNNEL_TOKEN}
+    depends_on:
+      - web
+    restart: unless-stopped
 
 volumes:
   uploads:
+  mssqldata:

@@ -10,6 +10,9 @@
     <div class="form-group">
         <label for="db_driver">ODBC Driver</label>
         <select id="db_driver" name="db_driver">
+            <option value="SQL Server" {% if db.get('db_driver','') == 'SQL Server' %}selected{% endif %}>
+                SQL Server
+            </option>
             <option value="ODBC Driver 17 for SQL Server" {% if db.get('db_driver','') == 'ODBC Driver 17 for SQL Server' %}selected{% endif %}>
                 ODBC Driver 17 for SQL Server
             </option>

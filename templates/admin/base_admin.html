@@ -4,7 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>{% block title %}Admin — MakeinWood{% endblock %}</title>
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="apple-touch-icon" href="/static/images/logo.png">
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&display=swap"
         rel="stylesheet">
@@ -1281,7 +1284,7 @@
             var token = localStorage.getItem('miw_token');
             if (!token) {
                 sessionStorage.setItem('miw_redirect_after_login', window.location.pathname);
-                window.location.replace('/login');
+                window.location.replace('/admin/login');
                 return;
             }
             try {
@@ -1289,7 +1292,7 @@
                 var now = Math.floor(Date.now() / 1000);
                 if (payload.exp && payload.exp < now) {
                     var refresh = localStorage.getItem('miw_refresh_token');
-                    if (!refresh) { localStorage.removeItem('miw_token'); window.location.replace('/login'); return; }
+                    if (!refresh) { localStorage.removeItem('miw_token'); window.location.replace('/admin/login'); return; }
                     fetch('/api/v1/auth/refresh', {
                         method: 'POST', headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ refresh_token: refresh })
@@ -1297,8 +1300,8 @@
                         if (d.data && d.data.access_token) {
                             localStorage.setItem('miw_token', d.data.access_token);
                             if (d.data.refresh_token) localStorage.setItem('miw_refresh_token', d.data.refresh_token);
-                        } else { localStorage.removeItem('miw_token'); window.location.replace('/login'); }
-                    }).catch(() => window.location.replace('/login'));
+                        } else { localStorage.removeItem('miw_token'); window.location.replace('/admin/login'); }
+                    }).catch(() => window.location.replace('/admin/login'));
                     return;
                 }
                 var roles = payload.roles || [];
@@ -1318,7 +1321,7 @@
                 });
             } catch (e) {
                 localStorage.removeItem('miw_token');
-                window.location.replace('/login');
+                window.location.replace('/admin/login');
             }
         })();
 

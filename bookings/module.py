@@ -93,6 +93,17 @@ class BookingRepository:
             (status, booking_id),
         )
 
+    def find_all_services(self):
+        """Return all active bookable services."""
+        with ReadOnlyConnection() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT id, name, description, price, duration_minutes "
+                "FROM services WHERE is_active = 1 ORDER BY name"
+            )
+            columns = [desc[0] for desc in cursor.description]
+            return [dict(zip(columns, row)) for row in cursor.fetchall()]
+
     def check_availability(self, service_id, date, time):
         """Check if the slot is available (no overlapping bookings)."""
         with ReadOnlyConnection() as conn:
@@ -115,6 +126,9 @@ class BookingRepository:
 class BookingService:
     def __init__(self):
         self.repo = BookingRepository()
+
+    def list_services(self):
+        return self.repo.find_all_services()
 
     def list_bookings(self, page=1, per_page=20, filters=None):
         return self.repo.find_all(page, per_page, filters)
@@ -172,6 +186,13 @@ class BookingService:
 bookings_bp = Blueprint("bookings", __name__, url_prefix="/api/v1/bookings")
 admin_bookings_bp = Blueprint("admin_bookings", __name__, url_prefix="/api/v1/admin/bookings")
 booking_service = BookingService()
+
+
+@bookings_bp.route("/services", methods=["GET"])
+def list_services():
+    """Public: list all active bookable services."""
+    items = booking_service.list_services()
+    return success_response(data=items)
 
 
 @bookings_bp.route("/services/<service_id>/slots", methods=["GET"])

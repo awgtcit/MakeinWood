@@ -23,6 +23,10 @@ ENV/
 
 # ── Instance config (contains DB credentials & secrets) ──
 instance/
+instance-prod/
+
+# ── Node ──
+node_modules/
 
 # ── Environment files ──
 .env

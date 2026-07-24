@@ -47,6 +47,20 @@ class ResetPasswordSchema(Schema):
 
 # ──────────────────── Products ────────────────────
 
+class ProductVariantSchema(Schema):
+    """A single product variant (e.g. a specific material/size combination)."""
+    id = fields.String(validate=validate.Length(max=36))  # present when editing an existing variant
+    name = fields.String(validate=validate.Length(max=200))
+    sku = fields.String(validate=validate.Length(max=100), allow_none=True)
+    price = fields.Decimal(required=True, as_string=True)
+    compare_at_price = fields.Decimal(as_string=True, allow_none=True)
+    quantity = fields.Integer(validate=validate.Range(min=0), load_default=0)
+    image_url = fields.String(validate=validate.Length(max=500), allow_none=True)
+    # option_values e.g. {"Material": "Teak", "Size": "Large"}
+    option_values = fields.Dict(keys=fields.String(), values=fields.String(), load_default=dict)
+    is_active = fields.Boolean(load_default=True)
+
+
 class ProductCreateSchema(Schema):
     name = fields.String(required=True, validate=validate.Length(min=1, max=255))
     description = fields.String()
@@ -73,10 +87,13 @@ class ProductCreateSchema(Schema):
         load_default="draft",
     )
     category_ids = fields.List(fields.Integer())
+    new_category_name = fields.String(validate=validate.Length(min=2, max=100))
     tags = fields.List(fields.String())
     seo_title = fields.String(validate=validate.Length(max=255))
     seo_description = fields.String(validate=validate.Length(max=500))
     image_urls = fields.List(fields.String(validate=validate.Length(max=500)))
+    variants = fields.List(fields.Nested(ProductVariantSchema))
+    variant_group = fields.String(validate=validate.Length(max=200), allow_none=True)
 
 
 class ProductUpdateSchema(Schema):
@@ -91,10 +108,14 @@ class ProductUpdateSchema(Schema):
     track_inventory = fields.Boolean()
     stock_quantity = fields.Integer(validate=validate.Range(min=0))
     category_ids = fields.List(fields.Integer())
+    new_category_name = fields.String(validate=validate.Length(min=2, max=100))
     tags = fields.List(fields.String())
     seo_title = fields.String(validate=validate.Length(max=255))
     seo_description = fields.String(validate=validate.Length(max=500))
     image_urls = fields.List(fields.String(validate=validate.Length(max=500)))
+    primary_image_url = fields.String(validate=validate.Length(max=500))
+    variants = fields.List(fields.Nested(ProductVariantSchema))
+    variant_group = fields.String(validate=validate.Length(max=200), allow_none=True)
 
 
 # ──────────────────── Bookings ────────────────────

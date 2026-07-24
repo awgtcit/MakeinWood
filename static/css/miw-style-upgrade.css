@@ -1,0 +1,666 @@
+/* --------------------------------------------------------------
+   MakeinWood -- Style Upgrade (skin only, no layout changes)
+   Load AFTER main.css, luxury-shared.css and home-luxury.css:
+   <link rel="stylesheet" href="/static/css/miw-style-upgrade.css">
+   Fonts: Cormorant Garamond (headings) + Manrope (body)
+   -------------------------------------------------------------- */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600;700;800&display=swap');
+
+/* -- 1. Typography tokens -------------------------------------- */
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  --font-heading: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-body: 'Manrope', 'Segoe UI', Roboto, sans-serif;
+  /* Safety net: aliases for tokens some templates reference but main.css never defined */
+  --color-neutral: rgba(43,27,20,0.06);
+  --color-text-primary: var(--color-text);
+}
+
+h1, h2, h3, h4, h5 {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* -- 2. Page canvas: flat warm cream (no striped gradients) ---- */
+/* Scoped to light theme so the dark-mode toggle keeps a dark canvas */
+body {
+  background: #F7F3EC !important;
+}
+[data-theme="dark"] body {
+  background: #1A1410 !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body { background: #1A1410 !important; }
+}
+
+/* -- 3. Header -------------------------------------------------- */
+/* Solid dark canvas: the header no longer depends on what's behind it,
+   so it looks identical on pages with and without a dark hero. */
+.site-header {
+  background: linear-gradient(180deg, rgba(21,14,11,0.97), rgba(24,16,12,0.92)) !important;
+  border-bottom: 1px solid rgba(246,240,230,0.14) !important;
+  box-shadow: none;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.site-header.is-scrolled {
+  background: linear-gradient(180deg, rgba(21,14,11,0.94), rgba(21,14,11,0.82)) !important;
+  box-shadow: 0 14px 40px rgba(0,0,0,0.35);
+}
+.logo img {
+  border-radius: 50% !important;
+  background: rgba(255,255,255,0.85);
+  box-shadow: none;
+  height: 44px;
+}
+.logo span {
+  font-family: var(--font-heading) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.14em !important;
+  font-size: 1.3rem !important;
+}
+.main-nav a {
+  font-weight: 500;
+  font-size: 0.85rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(246,240,230,0.82);
+}
+.main-nav a.active { font-weight: 600; }
+.main-nav a::after { height: 1px; }
+/* Login / account pill (JS-injected inline styles need !important) */
+.site-header #header-user-area a {
+  background: #C89B5A !important;
+  border: none !important;
+  color: #1F1713 !important;
+  letter-spacing: 0.06em;
+}
+.site-header #header-user-area a:hover { background: #D8B078 !important; opacity: 1 !important; }
+
+/* -- 4. Hero ---------------------------------------------------- */
+#hero-slider { background: #1B1310; }
+#hero-slider::before {
+  background: linear-gradient(180deg, rgba(24,15,11,0.2) 0%, rgba(24,15,11,0) 30%, rgba(24,15,11,0.6) 100%);
+}
+.home-hero-overlay {
+  background: linear-gradient(100deg, rgba(24,15,11,0.92) 0%, rgba(24,15,11,0.66) 45%, rgba(24,15,11,0.3) 100%) !important;
+}
+/* Drop the glass panel box -- text sits directly on the image */
+#hero-content.home-hero-panel {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  padding-left: clamp(3.2rem, 4vw, 4rem);
+}
+#hero-content .home-hero-eyebrow {
+  letter-spacing: 0.42em !important;
+  text-transform: uppercase;
+  font-weight: 700;
+  font-size: 0.78rem !important;
+}
+#hero-content .home-hero-title {
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+  line-height: 1 !important;
+  max-width: 12ch;
+}
+#hero-content .home-hero-subtitle {
+  letter-spacing: 0.24em;
+  font-weight: 600;
+}
+#hero-content .home-hero-copy {
+  font-weight: 300;
+  font-size: 1.08rem !important;
+  color: rgba(246,240,230,0.82) !important;
+}
+/* Flat gold buttons, uppercase */
+#hero-content .home-hero-primary,
+.home-services-btn {
+  background: #C89B5A !important;
+  color: #1F1713 !important;
+  font-weight: 700 !important;
+  font-size: 0.9rem !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase;
+  box-shadow: none !important;
+}
+#hero-content .home-hero-primary:hover,
+.home-services-btn:hover {
+  background: #D8B078 !important;
+  transform: translateY(-2px);
+  box-shadow: none !important;
+}
+#hero-content .home-hero-secondary {
+  background: transparent !important;
+  border: 1px solid rgba(246,240,230,0.4) !important;
+  font-weight: 600 !important;
+  font-size: 0.9rem !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase;
+}
+#hero-content .home-hero-secondary:hover {
+  border-color: #C89B5A !important;
+  color: #C89B5A !important;
+}
+/* Stats: serif gold numerals, uppercase labels */
+.home-hero-stats { border-top-color: rgba(200,155,90,0.28); }
+.home-hero-stat-value { font-weight: 600; font-size: 2.1rem; }
+.home-hero-stat-label {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.75rem;
+  color: rgba(246,240,230,0.65);
+}
+.home-hero-stat-sep { background: rgba(200,155,90,0.25); }
+/* Media card: tighter radius + gold offset frame */
+.hero-top-card {
+  border-radius: 20px;
+  border: none;
+  box-shadow: 0 40px 80px rgba(11,8,6,0.5);
+  position: relative;
+}
+.hero-top-card::after {
+  content: '';
+  position: absolute;
+  inset: 20px -20px -20px 20px;
+  border: 1px solid rgba(200,155,90,0.35);
+  border-radius: 24px;
+  pointer-events: none;
+}
+/* Arrows + thumb rail */
+.hero-nav-arrow {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(200,155,90,0.5);
+  background: rgba(24,15,11,0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+#hero-dots.hero-thumb-rail {
+  border-radius: 14px;
+  border-color: rgba(200,155,90,0.22);
+  background: rgba(18,12,9,0.55) !important;
+}
+.hero-thumb { border-radius: 9px; border-color: rgba(246,240,230,0.16); background: rgba(246,240,230,0.04); }
+.hero-thumb.active { background: rgba(200,155,90,0.18); border-color: rgba(200,155,90,0.75); }
+.hero-thumb-image { border-radius: 6px; border: none; }
+
+/* -- 5. Section intros ------------------------------------------ */
+.home-flow-collections { background: #F7F3EC; }
+.home-flow-featured {
+  background: #FFFDF8;
+  border-top: 1px solid rgba(43,27,20,0.08);
+  border-bottom: 1px solid rgba(43,27,20,0.08);
+}
+.home-flow-testimonials { background: #F7F3EC; }
+.home-flow-services {
+  background: linear-gradient(180deg, #241812 0%, #1B1310 100%) !important;
+  border-top: none;
+  border-bottom: none;
+}
+.home-flow-newsletter {
+  background: linear-gradient(180deg, #241812 0%, #1B1310 100%);
+}
+.home-section-kicker {
+  letter-spacing: 0.38em;
+  font-size: 0.74rem;
+}
+.home-section-title { font-weight: 500 !important; letter-spacing: -0.01em !important; }
+.home-section-subtitle { color: rgba(43,27,20,0.6) !important; font-size: 1rem; }
+
+/* -- 6. Collections cards ---------------------------------------- */
+.category-card {
+  border-radius: 18px !important;
+  border: none;
+  box-shadow: 0 14px 40px rgba(43,27,20,0.14) !important;
+}
+.category-card:hover {
+  transform: translateY(-8px) !important;
+  box-shadow: 0 24px 52px rgba(43,27,20,0.2) !important;
+}
+.category-card::after {
+  background: linear-gradient(180deg, rgba(24,15,11,0.05) 30%, rgba(24,15,11,0.88) 100%);
+}
+.category-card .content h3 { font-weight: 500 !important; }
+.category-card .content div:last-child {
+  letter-spacing: 0.2em;
+  font-size: 0.78rem !important;
+  font-weight: 700;
+}
+.home-cat-badge { background: #C89B5A; border-radius: 10px; box-shadow: none; }
+
+/* -- 7. Featured product cards ----------------------------------- */
+.home-featured-link {
+  background: transparent !important;
+  color: #2B1B14 !important;
+  border: 1px solid rgba(43,27,20,0.25) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.home-featured-link:hover {
+  background: #2B1B14 !important;
+  color: #FFFDF8 !important;
+  box-shadow: none !important;
+}
+.home-featured-card-inner {
+  background: #FFFFFF;
+  border: 1px solid rgba(43,27,20,0.1);
+  border-radius: 16px;
+  box-shadow: none;
+}
+.home-featured-image { background: #F3EDE3; }
+.home-featured-meta { color: #A66A3F !important; letter-spacing: 0.24em; font-size: 0.68rem; }
+.home-featured-name {
+  font-family: var(--font-heading);
+  font-size: 1.35rem !important;
+  font-weight: 600 !important;
+  line-height: 1.2;
+}
+.home-featured-price { font-size: 1.25rem !important; letter-spacing: -0.01em; }
+.home-quick-add {
+  width: 42px !important;
+  height: 42px !important;
+  background: #2B1B14 !important;
+  color: #F6F0E6 !important;
+  box-shadow: none !important;
+}
+.home-quick-add:hover { background: #C89B5A !important; color: #1F1713 !important; }
+
+/* -- 8. Services section ----------------------------------------- */
+.home-services-title { font-weight: 500; letter-spacing: -0.01em; }
+.home-services-copy { font-weight: 300; color: rgba(246,240,230,0.68); }
+.home-service-item {
+  border-top: 1px solid rgba(200,155,90,0.35);
+  padding-top: 1.1rem;
+}
+.home-service-icon {
+  width: auto;
+  height: auto;
+  background: none;
+  border: none;
+}
+.home-service-icon svg { width: 22px; height: 22px; }
+.home-service-desc { font-weight: 300; }
+.home-services-image-wrap { border-radius: 18px; }
+.home-services-float-card { border-radius: 14px; }
+.home-services-float-value { font-weight: 600; font-size: 1.8rem; }
+.home-services-float-label {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.68rem;
+}
+
+/* -- 9. Testimonials ---------------------------------------------- */
+.home-testimonial-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(43,27,20,0.1);
+  border-radius: 16px;
+  box-shadow: none;
+}
+.home-testimonial-card:hover { box-shadow: 0 22px 48px rgba(43,27,20,0.1); }
+.home-testimonial-quote {
+  background: none !important;
+  color: #C89B5A !important;
+  width: auto !important;
+  height: auto !important;
+  font-family: var(--font-heading);
+  font-size: 3rem !important;
+  line-height: 0.6;
+  border-radius: 0 !important;
+}
+.home-testimonial-copy {
+  font-family: var(--font-heading);
+  font-size: 1.18rem !important;
+  font-style: italic !important;
+  color: #4A382A !important;
+}
+.home-testimonial-avatar { background: #2B1B14; color: #C89B5A; }
+.home-testimonial-divider { border-top-color: rgba(43,27,20,0.1); }
+
+/* -- 10. Newsletter ------------------------------------------------ */
+.home-newsletter-shell h2 { font-weight: 500 !important; }
+.home-newsletter-shell p { font-weight: 300; color: rgba(246,240,230,0.68) !important; }
+.home-newsletter-shell .newsletter-form input {
+  border-radius: 999px;
+  border: 1px solid rgba(200,155,90,0.35);
+  background: rgba(255,255,255,0.06);
+  min-height: 54px;
+  color: #F6F0E6;
+}
+.home-newsletter-shell .newsletter-form input::placeholder { color: rgba(246,240,230,0.55); }
+.home-newsletter-shell .newsletter-form button {
+  border-radius: 999px;
+  background: #C89B5A;
+  color: #1F1713;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.88rem;
+  min-height: 54px;
+  box-shadow: none;
+}
+.home-newsletter-shell .newsletter-form button:hover { background: #D8B078; }
+
+/* -- 11. Footer ---------------------------------------------------- */
+/* Complete treatment (was split with home-luxury.css, which only home
+   loads — these rules make the footer identical on every page). */
+.site-footer {
+  background: #150E0B !important;
+  color: #F6F0E6 !important;
+  padding-top: 4rem;
+  border-top: 1px solid rgba(200,155,90,0.18);
+}
+.site-footer .footer-grid h4 {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.22em !important;
+  text-transform: uppercase;
+  color: #C89B5A !important;
+}
+.footer-grid a { font-weight: 300; }
+.site-footer .footer-grid a:hover { color: #C89B5A !important; }
+.site-footer .footer-bottom { border-top-color: rgba(246,240,230,0.12); }
+.site-footer .logo img,
+.site-footer img[alt="MakeinWood Logo"] { border-radius: 50% !important; background: rgba(255,255,255,0.85); }
+.footer-social-icons {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+  flex-wrap: wrap;
+}
+.footer-social-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(200,155,90,0.35);
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #F6F0E6 !important;
+  text-decoration: none;
+  position: relative;
+  transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
+}
+.footer-social-btn:hover {
+  background: rgba(200,155,90,0.22) !important;
+  border-color: #C89B5A !important;
+  color: #fff !important;
+  transform: translateY(-2px);
+}
+.footer-social-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+.payment-badges span {
+  background: transparent !important;
+  border: 1px solid rgba(246,240,230,0.25);
+  border-radius: 999px !important;
+  color: rgba(246,240,230,0.8) !important;
+}
+
+/* -- 12. Chat bubble ----------------------------------------------- */
+#chat-widget > button {
+  background: #C89B5A !important;
+  color: #1F1713 !important;
+  box-shadow: 0 14px 34px rgba(200,155,90,0.4) !important;
+}
+
+/* -- 13. Shop page -------------------------------------------------
+   Same skin language as the home page: flat dark panels, flat gold
+   buttons, serif headings, hairline borders, no glow shadows.       */
+
+/* Promo header: flat dark, serif greeting */
+.shop-promo-wrap {
+  background: linear-gradient(180deg, #241812 0%, #1B1310 100%);
+}
+.shop-promo-wrap::before { background: none; }
+.shop-promo-greeting h1 {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.shop-promo-greeting p { font-weight: 300; }
+
+/* Category offer cards */
+.cat-offer-card { border-radius: 18px; border-color: rgba(200,155,90,0.28); }
+.cat-offer-card:hover { box-shadow: 0 24px 52px rgba(0,0,0,0.4); }
+.cat-offer-card-name { font-weight: 500; font-size: 1.3rem; }
+.cat-offer-learn-btn {
+  background: #C89B5A;
+  color: #1F1713;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.78rem;
+}
+.cat-offer-learn-btn:hover { background: #D8B078; opacity: 1; }
+/* Tone the loud red/yellow promo badges into the gold family.
+   Compound selectors needed: the template's .cat-offer-badge-type.cat-offer-badge-inactive
+   outranks a single class. */
+.cat-offer-badges::before { display: none; }
+.cat-offer-badge,
+.cat-offer-badge-offer,
+.cat-offer-badge-type,
+.cat-offer-badge-type.cat-offer-badge-inactive {
+  background: #C89B5A;
+  color: #1F1713;
+  border: none;
+  border-radius: 999px;
+  box-shadow: none;
+  text-shadow: none;
+  animation: none;
+}
+.cat-offer-badge-type::before {
+  background: #1F1713;
+  color: #C89B5A;
+}
+
+/* Promo "Read More": flat gold like the hero buttons */
+.shop-promo-read-more {
+  background: #C89B5A;
+  color: #1F1713;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.82rem;
+  box-shadow: none;
+}
+.shop-promo-read-more:hover {
+  background: #D8B078;
+  color: #1F1713;
+  opacity: 1;
+}
+
+/* Deal strip */
+.shop-deal-outer { background: #150E0B; }
+.deal-label { letter-spacing: 0.24em; }
+.deal-cta {
+  background: #C89B5A;
+  color: #1F1713;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-radius: 999px;
+  box-shadow: none;
+}
+.deal-cta:hover { background: #D8B078; box-shadow: none; }
+
+/* Sidebar filters */
+.shop-sidebar {
+  background: #FFFFFF;
+  border: 1px solid rgba(43,27,20,0.1);
+  border-radius: 16px;
+  box-shadow: none;
+}
+.filter-section { border-bottom-color: rgba(43,27,20,0.08); }
+.filter-section-header h4 {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.price-range-fill { background: #C89B5A; }
+
+/* Toolbar view toggle */
+.view-toggle { border-radius: 999px; background: rgba(43,27,20,0.06); }
+.view-toggle button { border-radius: 999px; }
+
+/* Product cards */
+.product-card-inner {
+  background: #FFFFFF;
+  border: 1px solid rgba(43,27,20,0.1);
+  border-radius: 16px;
+  box-shadow: none;
+}
+.product-card:hover .product-card-inner { box-shadow: 0 22px 48px rgba(43,27,20,0.12); }
+.product-category { color: #A66A3F; letter-spacing: 0.24em; font-size: 0.68rem; }
+.product-name { font-size: 1.35rem; font-weight: 600; line-height: 1.2; }
+.product-price { font-weight: 600; font-size: 1.3rem; letter-spacing: -0.01em; }
+.quick-add-btn-shop {
+  background: #2B1B14;
+  color: #F6F0E6;
+  box-shadow: none;
+}
+.quick-add-btn-shop:hover {
+  background: #C89B5A;
+  color: #1F1713;
+  transform: scale(1.06);
+  box-shadow: none;
+}
+
+/* -- 14. Account / auth (login, register, dashboard) --------------
+   account.html referenced an undefined --color-neutral token, so its
+   tabs and card borders rendered unstyled. Restyle to the skin.      */
+
+/* Tab toggle: gold pill */
+.auth-tabs {
+  gap: 6px;
+  background: rgba(43,27,20,0.06);
+  padding: 5px;
+  border-radius: 999px;
+  max-width: 400px;
+  margin: 0 auto 2rem;
+}
+.auth-tab {
+  background: transparent !important;
+  border-radius: 999px !important;
+  color: #6a5a4a;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.auth-tab.active {
+  background: #C89B5A !important;
+  color: #1F1713 !important;
+}
+
+/* Auth card */
+.auth-form {
+  background: #FFFFFF;
+  border: 1px solid rgba(43,27,20,0.1);
+  border-radius: 16px;
+  box-shadow: 0 14px 40px rgba(43,27,20,0.08);
+  padding: 2.25rem;
+}
+.auth-form h2 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1.9rem;
+  color: #2B1B14;            /* explicit — was inheriting faint on white */
+  margin-bottom: 1.25rem;
+}
+.auth-form .form-group label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #5a4a3a;
+}
+.auth-form .form-group input {
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: #FDFAF5;
+  /* Card is forced light in both themes, so text must be explicitly dark —
+     otherwise dark-mode's light --color-text makes it invisible on cream. */
+  color: #2B1B14 !important;
+  -webkit-text-fill-color: #2B1B14;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+.auth-form .form-group input::placeholder { color: #8a7052; -webkit-text-fill-color: #8a7052; }
+.auth-form .form-group input:focus {
+  outline: none;
+  border-color: #C89B5A;
+  box-shadow: 0 0 0 3px rgba(200,155,90,0.18);
+  background: #fff;
+}
+.auth-form .btn-full { margin-top: 0.5rem; }
+
+/* Logged-in dashboard */
+.dashboard-header h1 { font-family: var(--font-heading); font-weight: 500; }
+.account-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(43,27,20,0.1);
+  border-radius: 16px;
+  box-shadow: none;
+}
+.account-card h3 {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  border-bottom: 1px solid rgba(43,27,20,0.1);
+  color: #2B1B14;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.account-card h3 .acct-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: rgba(200,155,90,0.14);
+  color: #A66A3F;
+}
+.account-card h3 .acct-ico svg { width: 18px; height: 18px; }
+
+/* -- 16. Premium icon tiles (soft-depth, gold gradient) -----------
+   Modern tactile treatment for feature/trust/account icons — gradient
+   fill, inset highlight, soft drop shadow. Crisp SVG, no raster/3D deps. */
+.pdp-feat-ico,
+.account-card h3 .acct-ico {
+  background: linear-gradient(145deg, #E8CB8E 0%, #CA9C5B 52%, #A96C40 100%) !important;
+  color: #3A2610 !important;
+  box-shadow: 0 6px 16px rgba(166,106,63,0.34),
+              inset 0 1px 0 rgba(255,255,255,0.5),
+              inset 0 -2px 5px rgba(120,70,30,0.22) !important;
+  border: none !important;
+}
+.pdp-feat-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.pdp-feat-ico svg { width: 22px; height: 22px; }
+.account-card h3 .acct-ico { border-radius: 12px; }
+
+/* -- 15. Dark-mode legibility on forced-light cards ----------------
+   These cards keep a white/cream background in both themes, so their
+   titles need an explicit dark color or dark-mode's light text vanishes. */
+.home-featured-name,
+.product-name,
+.home-testimonial-card .home-testimonial-name,
+.account-card { color: #2B1B14; }
+.account-card p,
+.account-card .order-row { color: #4A382A; }

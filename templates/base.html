@@ -6,6 +6,58 @@
     <title>{% block title %}MakeinWood — Handcrafted Wood Products{% endblock %}</title>
     <meta name="description" content="{% block meta_description %}Premium handcrafted wood products, custom CNC routing, and bespoke woodworking services.{% endblock %}">
 
+    {% set _site_base = (config.APP_URL or request.url_root).rstrip('/') %}
+    {% set _canonical = _site_base + request.path %}
+    <link rel="canonical" href="{{ _canonical }}">
+    <meta name="robots" content="{% block meta_robots %}index, follow{% endblock %}">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content="MakeinWood">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:title" content="{{ self.title() }}">
+    <meta property="og:description" content="{{ self.meta_description() }}">
+    <meta property="og:url" content="{{ _canonical }}">
+    <meta property="og:image" content="{% block og_image %}{{ _site_base }}/static/images/logo.png{% endblock %}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ self.title() }}">
+    <meta name="twitter:description" content="{{ self.meta_description() }}">
+    <meta name="twitter:image" content="{{ self.og_image() }}">
+
+    <!-- Structured data: Organization + WebSite -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "{{ _site_base }}/#organization",
+          "name": "MakeinWood",
+          "url": "{{ _site_base }}/",
+          "logo": "{{ _site_base }}/static/images/logo.png",
+          "description": "Premium handcrafted wood products, custom furniture, home decor, and bespoke CNC woodworking services.",
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer service",
+            "email": "hello@makeinwood.com",
+            "telephone": "+91-7510202425"
+          }
+        },
+        {
+          "@type": "WebSite",
+          "name": "MakeinWood",
+          "url": "{{ _site_base }}/",
+          "publisher": { "@id": "{{ _site_base }}/#organization" },
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": "{{ _site_base }}/shop?search={search_term_string}",
+            "query-input": "required name=search_term_string"
+          }
+        }
+      ]
+    }
+    </script>
+    {% block structured_data %}{% endblock %}
+
     <!-- Prevent FOUC: apply saved theme before render -->
     <script>
       (function(){
@@ -14,16 +66,24 @@
       })();
     </script>
 
+    <!-- Favicon -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/static/images/logo.png" type="image/png" sizes="399x399">
+    <link rel="apple-touch-icon" href="/static/images/logo.png">
+
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Token-based stylesheet -->
     <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="stylesheet" href="/static/css/luxury-shared.css">
 
     {% block extra_css %}{% endblock %}
+    <!-- Style upgrade skin — must load last to win the cascade -->
+    <link rel="stylesheet" href="/static/css/miw-style-upgrade.css">
 </head>
-<body>
+<body class="{% if active_page != 'home' %}page-with-fixed-header{% endif %}">
     <!-- Skip to content -->
     <a href="#main-content" class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0;">Skip to content</a>
 
@@ -43,16 +103,16 @@
                 <span style="font-family:var(--font-heading);font-size:1.2rem;font-weight:700;color:var(--color-primary);">MAKE IN WOOD</span>
             </a>
 
-            <button class="menu-toggle" aria-label="Toggle navigation"
-                    style="display:none;background:none;border:none;font-size:1.5rem;color:var(--color-text);cursor:pointer;min-width:44px;min-height:44px;"
+                <button class="menu-toggle" aria-label="Toggle navigation"
+                    style="background:none;border:none;font-size:1.5rem;color:var(--color-text);cursor:pointer;min-width:44px;min-height:44px;"
                     onclick="document.querySelector('.main-nav').classList.toggle('open')">☰</button>
 
             <nav class="main-nav" role="navigation" aria-label="Main navigation">
-                <a href="/">Home</a>
-                <a href="/shop">Shop</a>
-                <a href="/services">Services</a>
-                <a href="/about">About</a>
-                <a href="/contact">Contact</a>
+                <a href="/" class="{% if active_page == 'home' %}active{% endif %}">Home</a>
+                <a href="/shop" class="{% if active_page == 'shop' %}active{% endif %}">Shop</a>
+                <a href="/services" class="{% if active_page == 'services' %}active{% endif %}">Services</a>
+                <a href="/about" class="{% if active_page == 'about' %}active{% endif %}">About</a>
+                <a href="/contact" class="{% if active_page == 'contact' %}active{% endif %}">Contact</a>
             </nav>
 
             <div class="header-actions" style="display:flex;align-items:center;gap:1rem;">
@@ -77,7 +137,8 @@
                 </div>
 
                 <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode" title="Toggle dark mode">
-                    <span class="theme-icon">🌙</span>
+                    <svg class="ti-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <svg class="ti-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
                 </button>
                 <!-- Cart: only visible when logged in -->
                 <a href="/cart" id="header-cart-link" aria-label="Shopping cart" title="Cart"
@@ -122,8 +183,11 @@
         <div class="container">
             <div class="footer-grid">
                 <div class="footer-col">
-                    <h4>MakeinWood</h4>
-                    <p style="color:inherit;opacity:.8;">Premium handcrafted wood products made with passion and precision. From custom furniture to CNC routing services — every piece tells a story.</p>
+                    <a href="/" style="display:flex;align-items:center;gap:0.65rem;margin-bottom:1rem;text-decoration:none;">
+                        <img src="/static/images/logo.png" alt="MakeinWood Logo" width="52" height="52" loading="lazy" style="flex-shrink:0;border-radius:8px;">
+                        <span style="font-family:var(--font-heading);font-size:1.2rem;font-weight:700;color:#F6F0E6;letter-spacing:0.01em;">MakeinWood</span>
+                    </a>
+                    <p style="color:inherit;opacity:.75;font-size:0.9rem;line-height:1.7;">Premium handcrafted wood products made with passion and precision. From furniture to bespoke CNC services — every piece tells a story.</p>
                 </div>
                 <div class="footer-col">
                     <h4>Quick Links</h4>
@@ -135,27 +199,70 @@
                 </div>
                 <div class="footer-col">
                     <h4>Connect</h4>
-                    <ul><li><a href="#">Instagram</a></li><li><a href="#">WhatsApp</a></li><li><a href="#">Facebook</a></li><li><a href="#">YouTube</a></li></ul>
+                    <div class="footer-social-icons">
+                        <a href="#" class="footer-social-btn" aria-label="Instagram">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#F6F0E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                        </a>
+                        <a href="https://wa.me/917510202425" target="_blank" rel="noopener noreferrer" class="footer-social-btn" aria-label="WhatsApp">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#F6F0E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                        </a>
+                        <a href="#" class="footer-social-btn" aria-label="Facebook">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#F6F0E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                        </a>
+                        <a href="#" class="footer-social-btn" aria-label="YouTube">
+                            <svg viewBox="0 0 24 24" style="width:20px;height:20px;"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.4a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" fill="#F6F0E6" stroke="none"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="#2B1B14" stroke="none"/></svg>
+                        </a>
+                    </div>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2026 MakeinWood. All rights reserved. Developed and Designed @ <a style="color: var(--color-accent);" href="https://www.infotech.hofbegroups.com" target="_blank" rel="noopener noreferrer">HOFBE INFO TECH</a></p>
-                <div class="payment-badges">
-                    <span style="font-size:0.8rem;opacity:0.7;margin-right:0.25rem;">We accept:</span>
-                    <!-- Visa -->
-                    <svg width="38" height="24" viewBox="0 0 38 24" fill="none"><rect width="38" height="24" rx="4" fill="#1A1F71"/><path d="M15.6 16.2h-2.4l1.5-9.4h2.4l-1.5 9.4zm-4.8 0H8.2l-2.4-7.2c-.1-.4-.3-.6-.7-.7-.6-.3-1.5-.5-2.3-.7l.1-.4h3.8c.5 0 .9.3 1 .9l.9 5.1 2.4-6h2.6l-3.8 9zm17.4-6.1c0-2.4-3.3-2.5-3.3-3.6 0-.3.3-.7 1-.7.5 0 1 .1 1.4.3l.3-1.3c-.5-.2-1.1-.3-1.7-.3-1.8 0-3 1-3 2.3 0 1 .9 1.6 1.6 1.9.7.3 1 .6 1 .9 0 .5-.6.7-1.1.7-.6 0-1.2-.1-1.8-.4l-.3 1.3c.6.3 1.2.4 2 .4 1.9 0 3.2-.9 3.2-2.4zm5.6 6.1h2.2l-1.9-9.4h-2c-.4 0-.8.3-1 .6l-3.4 8.8h2.4l.5-1.3h2.9l.3 1.3zm-2.5-3.2l1.2-3.3.7 3.3h-1.9z" fill="white"/></svg>
-                    <!-- Mastercard -->
-                    <svg width="38" height="24" viewBox="0 0 38 24" fill="none"><rect width="38" height="24" rx="4" fill="#252525"/><circle cx="15" cy="12" r="7" fill="#EB001B"/><circle cx="23" cy="12" r="7" fill="#F79E1B"/><path d="M19 6.8a7 7 0 0 1 2.6 5.2A7 7 0 0 1 19 17.2a7 7 0 0 1-2.6-5.2A7 7 0 0 1 19 6.8z" fill="#FF5F00"/></svg>
-                    <!-- UPI -->
-                    <svg width="38" height="24" viewBox="0 0 38 24" fill="none"><rect width="38" height="24" rx="4" fill="#fff" stroke="#ddd"/><text x="19" y="15" text-anchor="middle" font-size="9" font-weight="bold" fill="#5F259F" font-family="sans-serif">UPI</text></svg>
-                    <!-- PayPal -->
-                    <svg width="38" height="24" viewBox="0 0 38 24" fill="none"><rect width="38" height="24" rx="4" fill="#fff" stroke="#ddd"/><text x="19" y="15" text-anchor="middle" font-size="7" font-weight="bold" fill="#003087" font-family="sans-serif">PayPal</text></svg>
-                    <!-- RuPay -->
-                    <svg width="38" height="24" viewBox="0 0 38 24" fill="none"><rect width="38" height="24" rx="4" fill="#fff" stroke="#ddd"/><text x="19" y="15" text-anchor="middle" font-size="7" font-weight="bold" fill="#097A44" font-family="sans-serif">RuPay</text></svg>
+                <p style="opacity:0.65;font-size:0.85rem;">&copy; 2025 MakeinWood. All rights reserved. &nbsp;&middot;&nbsp; Developed and Designed at <a style="color:#C89B5A;font-weight:600;" href="https://infotech.hofbegroups.com/" target="_blank" rel="noopener noreferrer">HOFBE INFOTECH</a></p>
+                <div class="payment-badges" style="display:flex;align-items:center;gap:0.5rem;">
+                    <span style="font-size:0.78rem;opacity:0.6;margin-right:0.25rem;">We accept</span>
+                    <span style="background:#1A1F71;color:#fff;font-size:0.68rem;font-weight:700;padding:4px 9px;border-radius:5px;letter-spacing:0.04em;">VISA</span>
+                    <span style="background:#252525;color:#fff;font-size:0.68rem;font-weight:700;padding:4px 9px;border-radius:5px;letter-spacing:0.04em;">MC</span>
+                    <span style="background:#003087;color:#fff;font-size:0.68rem;font-weight:700;padding:4px 9px;border-radius:5px;letter-spacing:0.04em;">PayPal</span>
+                    <span style="background:#1C2A56;color:#fff;font-size:0.68rem;font-weight:700;padding:4px 9px;border-radius:5px;letter-spacing:0.04em;">Amex</span>
                 </div>
             </div>
         </div>
     </footer>
+
+    <!-- WebMCP: expose site tools to in-browser AI agents (no-op where unsupported) -->
+    <script>
+        (function () {
+            if (!navigator.modelContext || !navigator.modelContext.provideContext) return;
+            function asToolResult(data) {
+                return { content: [{ type: 'text', text: JSON.stringify(data) }] };
+            }
+            try {
+                navigator.modelContext.provideContext({
+                    tools: [
+                        {
+                            name: 'search_products',
+                            description: 'Search the MakeinWood catalog of handcrafted wood products. Returns matching products with name, slug, and price in INR.',
+                            inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Search terms, e.g. "bed" or "wall art"' } }, required: ['query'] },
+                            async execute(input) {
+                                var r = await fetch('/api/v1/products?search=' + encodeURIComponent(input.query) + '&per_page=10');
+                                return asToolResult(await r.json());
+                            }
+                        },
+                        {
+                            name: 'get_product',
+                            description: 'Get full details for a MakeinWood product by its slug: price, description, images, variants, and stock.',
+                            inputSchema: { type: 'object', properties: { slug: { type: 'string', description: 'Product slug from search_products' } }, required: ['slug'] },
+                            async execute(input) {
+                                var r = await fetch('/api/v1/products/' + encodeURIComponent(input.slug));
+                                return asToolResult(await r.json());
+                            }
+                        }
+                    ]
+                });
+            } catch (e) { /* WebMCP unavailable — browsing works regardless */ }
+        })();
+    </script>
+
+    <script src="/static/js/luxury-shared.js"></script>
 
     <script>
         /* ── Promotional Banner ── */
@@ -196,8 +303,13 @@
             updateThemeIcon(next);
         }
         function updateThemeIcon(theme) {
-            var icon = document.querySelector('.theme-icon');
-            if (icon) icon.textContent = theme === 'dark' ? '☀️' : '🌙';
+            var btn = document.querySelector('.theme-toggle');
+            if (!btn) return;
+            var moon = btn.querySelector('.ti-moon'), sun = btn.querySelector('.ti-sun');
+            if (!moon || !sun) return;
+            var dark = theme === 'dark';
+            moon.style.display = dark ? 'none' : 'block';
+            sun.style.display = dark ? 'block' : 'none';
         }
         (function(){
             var saved = localStorage.getItem('miw_theme');

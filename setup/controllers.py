@@ -74,7 +74,7 @@ def database_form():
 @setup_bp.route("/database", methods=["POST"])
 def database_submit():
     db_config = {
-        "DB_DRIVER": request.form.get("db_driver", "ODBC Driver 17 for SQL Server"),
+        "DB_DRIVER": request.form.get("db_driver", "SQL Server"),
         "DB_SERVER": request.form.get("db_server", "localhost").strip(),
         "DB_PORT": request.form.get("db_port", "1433").strip(),
         "DB_NAME": request.form.get("db_name", "makeinwood").strip(),
@@ -259,6 +259,12 @@ def store_submit():
     for key in list(session.keys()):
         if key.startswith("setup_"):
             session.pop(key, None)
+
+    # Touch wsgi.py to trigger Flask's debug reloader so the app restarts
+    # in normal mode (with all blueprints registered) after setup is complete.
+    import pathlib
+    wsgi_path = pathlib.Path(__file__).resolve().parent.parent / "wsgi.py"
+    wsgi_path.touch()
 
     return redirect(url_for("setup.complete"))
 

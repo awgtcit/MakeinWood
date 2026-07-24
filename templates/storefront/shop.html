@@ -1,91 +1,662 @@
 {% extends "base.html" %}
 {% set active_page = "shop" %}
 
-{% block title %}Shop — MakeinWood{% endblock %}
+{% block title %}Shop Handcrafted Wood Products — MakeinWood{% endblock %}
+{% block meta_description %}Browse the full MakeinWood catalog: handcrafted furniture, home decor, wall art and CNC creations. Premium woods, made-to-order craftsmanship, delivered across India.{% endblock %}
 
 {% block extra_css %}
 <style>
-    .shop-layout { display: grid; grid-template-columns: 260px 1fr; gap: var(--spacing-xl); padding: var(--spacing-xl) 0; }
-    .shop-sidebar { position: sticky; top: calc(var(--header-height) + 24px); align-self: start; background:var(--color-bg-card); padding:var(--spacing-lg); border-radius:var(--radius-md); box-shadow:var(--shadow-sm); }
-    .filter-section { margin-bottom: var(--spacing-lg); padding-bottom:var(--spacing-lg); border-bottom:1px solid var(--color-border); }
+    .shop-layout { display: grid; grid-template-columns: 230px 1fr; gap: var(--spacing-xl); padding: var(--spacing-xl) 0; }
+    .shop-sidebar { position: sticky; top: calc(var(--header-height) + 24px); align-self: start; background:#FDFAF5; padding:1.4rem; border-radius:12px; box-shadow:0 2px 16px rgba(43,27,20,0.08); border:1px solid rgba(200,155,90,0.12); }
+    .filter-section { margin-bottom:0; border-bottom:1px solid rgba(200,155,90,0.15); }
     .filter-section:last-child { border-bottom:none; }
-    .filter-section h4 { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: var(--spacing-md); color: var(--color-text-primary); }
-    .filter-section label { display: flex; align-items: center; gap: var(--spacing-sm); font-size: 0.9rem; margin-bottom: var(--spacing-sm); cursor: pointer; color: var(--color-text-secondary); transition:color 0.2s; }
-    .filter-section label:hover { color:var(--color-primary); }
-    .filter-section input[type="checkbox"] { accent-color: var(--color-primary); }
+    .filter-section-header { display:flex; align-items:center; justify-content:space-between; cursor:pointer; padding:0.9rem 0; user-select:none; }
+    .filter-section-header h4 { font-size:0.95rem; font-weight:700; letter-spacing:0.02em; color:#2B1B14; margin:0; }
+    .filter-section-chevron { font-size:0.75rem; color:#C89B5A; transition:transform 0.25s; }
+    .filter-section.collapsed .filter-section-chevron { transform:rotate(180deg); }
+    .filter-section-body { overflow:hidden; padding-bottom:0.75rem; }
+    .filter-section.collapsed .filter-section-body { display:none; }
+    .filter-section label { display:flex; align-items:center; gap:0.5rem; font-size:0.88rem; margin-bottom:0.45rem; cursor:pointer; color:#5a4a3a; transition:color 0.2s; }
+    .filter-section label:hover { color:#C89B5A; }
+    .filter-section input[type="checkbox"] { accent-color:#C89B5A; width:15px; height:15px; flex-shrink:0; }
+    /* Price range slider */
+    .price-range-wrap { padding:0.5rem 0 0.25rem; }
+    .price-range-track { position:relative; height:4px; background:#e0d5c5; border-radius:999px; margin:1.2rem 0 0.6rem; }
+    .price-range-fill { position:absolute; height:4px; background:linear-gradient(90deg,#C89B5A,#A66A3F); border-radius:999px; }
+    .price-slider { position:absolute; top:50%; transform:translateY(-50%); width:100%; -webkit-appearance:none; appearance:none; background:transparent; pointer-events:none; }
+    .price-slider::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:18px; height:18px; border-radius:50%; background:#C89B5A; border:2px solid #fff; box-shadow:0 2px 6px rgba(166,106,63,0.4); cursor:pointer; pointer-events:all; }
+    .price-slider::-moz-range-thumb { width:18px; height:18px; border-radius:50%; background:#C89B5A; border:2px solid #fff; box-shadow:0 2px 6px rgba(166,106,63,0.4); cursor:pointer; pointer-events:all; border:none; }
+    .price-range-labels { display:flex; justify-content:space-between; font-size:0.82rem; color:#8A7052; margin-top:0.3rem; }
+    .price-range-labels span { font-weight:600; color:#2B1B14; }
     .view-toggle { display:flex; gap:8px; background:var(--color-bg-secondary); padding:4px; border-radius:var(--radius-sm); }
     .view-toggle button { padding:8px 16px; border:none; background:transparent; cursor:pointer; border-radius:4px; transition:all 0.2s; }
     .view-toggle button.active { background:white; box-shadow:0 2px 4px rgba(0,0,0,0.1); }
-    .product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-lg); }
+    .product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8rem; }
     .product-grid.list-view { grid-template-columns: 1fr; }
     .product-card {
-        background: var(--color-bg-card); border-radius: var(--radius-md); overflow: hidden;
+        background: var(--color-bg-card); border-radius: 12px; overflow: hidden;
         box-shadow: var(--shadow-sm); transition: all 0.3s; position:relative;
+        display:flex;
+        flex-direction:column;
+        height:100%;
     }
-    .product-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
-    .product-card .quick-view { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); opacity:0; transition:opacity 0.3s; z-index:10; }
-    .product-card:hover .quick-view { opacity:1; }
-    .product-img { aspect-ratio: 1; background: linear-gradient(135deg, #f5f3f0 0%, #fff 100%); overflow: hidden; position:relative; }
-    .product-img img { width: 100%; height: 100%; object-fit: cover; transition:transform 0.3s; }
+    .product-card-inner {
+        transition: all 0.3s;
+        display:flex;
+        flex-direction:column;
+        height:100%;
+    }
+    .product-card:hover .product-card-inner { transform: translateY(-6px); box-shadow: 0 24px 52px rgba(43,27,20,0.18); }
+    .product-img { aspect-ratio: 4/3; background: linear-gradient(135deg, #f5f3f0 0%, #fff 100%); overflow: hidden; position:relative; }
+    .product-img img { width: 100%; height: 100%; object-fit: cover; transition:transform 0.35s ease; }
     .product-card:hover .product-img img { transform:scale(1.05); }
-    .product-info { padding: var(--spacing-md); }
-    .product-category { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--color-accent-dark); margin-bottom: 4px; font-weight:600; }
-    .product-name { font-family: var(--font-heading); font-size: 1rem; margin-bottom: var(--spacing-sm); line-height:1.4; }
-    .product-price { font-weight: 700; color: var(--color-primary); font-size: 1.05rem; }
+    .product-info { padding: 1.2rem; display:flex; flex-direction:column; height:100%; }
+    .product-category { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: #C89B5A; margin-bottom: 0.4rem; font-weight:600; }
+    .product-name { font-family: var(--font-heading); font-size: 1.12rem; margin-bottom: 0.55rem; line-height:1.3; font-weight:600; min-height:2.8em; }
+    .product-rating-row { display:flex; align-items:center; gap:0.35rem; margin-bottom:0.7rem; font-size:0.82rem; color:#8A7052; }
+    .product-rating { color:#C89B5A; }
+    .product-price { font-weight: 800; color: #2B1B14; font-size: 1.45rem; letter-spacing: -0.02em; margin-bottom:0.6rem; }
+    .product-price-stack { display:flex; flex-direction:column; gap:0.15rem; margin-bottom:0.35rem; }
+    .product-price-original { font-size:0.9rem; color:#8a7052; text-decoration:line-through; opacity:0.9; }
+    .product-offer-chip {
+        display:inline-flex;
+        align-items:center;
+        width:max-content;
+        background:linear-gradient(135deg,#2f7d32,#1b5e20);
+        color:#fff;
+        font-size:0.72rem;
+        font-weight:800;
+        padding:0.18rem 0.48rem;
+        border-radius:999px;
+        margin-bottom:0.45rem;
+        letter-spacing:0.02em;
+    }
+    .product-offer-badge-corner {
+        position:absolute;
+        top:10px;
+        left:10px;
+        z-index:3;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        padding:0.34rem 0.62rem;
+        border-radius:999px;
+        background:linear-gradient(135deg,#2f7d32,#1b5e20);
+        border:1px solid rgba(255,255,255,0.34);
+        color:#fff;
+        font-size:0.72rem;
+        font-weight:800;
+        letter-spacing:0.03em;
+        box-shadow:0 6px 16px rgba(22,74,28,0.45);
+        animation:offerBadgePulse 1.8s ease-in-out infinite;
+        transform-origin:center;
+        white-space:nowrap;
+    }
+    @keyframes offerBadgePulse {
+        0%,100% { transform:scale(1); box-shadow:0 6px 16px rgba(22,74,28,0.45); }
+        50% { transform:scale(1.08); box-shadow:0 10px 22px rgba(22,74,28,0.6); }
+    }
+    .product-offer-timer {
+        display:inline-flex;
+        align-items:center;
+        gap:0.35rem;
+        width:max-content;
+        margin-top:0.2rem;
+        padding:0.22rem 0.5rem;
+        border-radius:999px;
+        font-size:0.76rem;
+        font-weight:800;
+        letter-spacing:0.01em;
+        border:1px solid transparent;
+        transition:all 0.25s ease;
+    }
+    .product-offer-timer::before{
+        content:'';
+        width:7px;
+        height:7px;
+        border-radius:50%;
+        background:currentColor;
+        box-shadow:0 0 0 4px rgba(255,255,255,0.25);
+        animation:timerDotPulse 1.4s ease-in-out infinite;
+    }
+    .product-offer-timer.timer-state-cool{
+        color:#0d6e6e;
+        background:linear-gradient(135deg,rgba(13,110,110,0.12),rgba(60,180,180,0.08));
+        border-color:rgba(13,110,110,0.25);
+    }
+    .product-offer-timer.timer-state-warm{
+        color:#8a5a00;
+        background:linear-gradient(135deg,rgba(224,168,0,0.16),rgba(255,208,64,0.1));
+        border-color:rgba(173,123,0,0.3);
+    }
+    .product-offer-timer.timer-state-hot{
+        color:#b63700;
+        background:linear-gradient(135deg,rgba(255,90,54,0.22),rgba(255,42,0,0.14));
+        border-color:rgba(182,55,0,0.35);
+    }
+    .product-offer-timer.timer-state-expired{
+        color:#5f6368;
+        background:linear-gradient(135deg,rgba(95,99,104,0.2),rgba(115,120,126,0.12));
+        border-color:rgba(95,99,104,0.35);
+    }
+    @keyframes timerDotPulse{
+        0%,100%{transform:scale(1);opacity:1;}
+        50%{transform:scale(1.25);opacity:0.7;}
+    }
+    .product-row-action { display:flex; justify-content:space-between; align-items:flex-end; margin-top:auto; gap:0.8rem; }
+    .quick-add-btn-shop { width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg,#C89B5A,#A66A3F); color:#fff; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 18px rgba(200,155,90,0.4); transition:all .2s; }
+    .quick-add-btn-shop:hover { transform:scale(1.12); box-shadow:0 10px 26px rgba(200,155,90,0.55); }
     .product-grid.list-view .product-card { display:flex; }
     .product-grid.list-view .product-img { aspect-ratio:4/3; width:280px; flex-shrink:0; }
     .product-grid.list-view .product-info { flex:1; display:flex; flex-direction:column; justify-content:center; padding:var(--spacing-lg); }
+    .product-grid.list-view .product-name { min-height:0; }
     .empty-state { text-align:center; padding:var(--spacing-xxl) var(--spacing-xl); }
     .empty-state svg { width:120px; height:120px; opacity:0.3; margin-bottom:var(--spacing-lg); }
     .sort-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg); padding-bottom: var(--spacing-md); border-bottom: 1px solid var(--color-border); }
-    .sort-bar select { padding: 8px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-family: var(--font-body); }
+    .sort-bar select { padding: 8px 12px; border: 1px solid #C89B5A; border-radius: var(--radius-sm); font-family: var(--font-body); color:#2B1B14; }
+    .admin-shop-add-btn { display:none; }
+    .admin-shop-add-btn { background:#C89B5A !important; border:none !important; color:#2B1B14 !important; }
+    .admin-shop-add-btn:hover { background:#A66A3F !important; }
     .pagination { display: flex; justify-content: center; gap: var(--spacing-sm); margin-top: var(--spacing-xl); }
-    .pagination a, .pagination span { padding: 8px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.9rem; transition:all 0.2s; }
-    .pagination a:hover { background:var(--color-primary); color:white; border-color:var(--color-primary); text-decoration:none; }
-    .pagination .active { background: var(--color-primary); color: white; border-color: var(--color-primary); }
+    .pagination a, .pagination span { padding: 8px 14px; border: 1px solid #D8C3A5; border-radius: var(--radius-sm); font-size: 0.9rem; transition:all 0.2s; }
+    .pagination a:hover { background:#C89B5A; color:white; border-color:#C89B5A; text-decoration:none; }
+    .pagination .active { background: #C89B5A; color: white; border-color: #C89B5A; }
+    @media (max-width: 1024px) and (min-width: 769px) {
+        .shop-layout { grid-template-columns: 220px 1fr; }
+        .product-grid { grid-template-columns: repeat(2, 1fr); }
+    }
     @media (max-width: 768px) {
         .shop-layout { grid-template-columns: 1fr; }
         .product-grid { grid-template-columns: repeat(2, 1fr); }
         .shop-sidebar { display: none; }
         .product-grid.list-view .product-card { flex-direction:column; }
-        .product-grid.list-view .product-img { width:100%; aspect-ratio:1; }
+        .product-grid.list-view .product-img { width:100%; aspect-ratio:4/3; }
+    }
+    @media (max-width: 480px) {
+        .product-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ===== SHOP PROMO BANNER ===== */
+    .shop-promo-wrap {
+        background: linear-gradient(135deg, #1F1410 0%, #2B1B14 55%, #3A2316 100%);
+        padding: calc(var(--header-height) + 2.2rem) 0 1.4rem;
+        position: relative;
+        overflow: hidden;
+        margin-top: calc(-1 * var(--header-height));
+    }
+    .shop-promo-wrap::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background:
+            radial-gradient(circle at 8% 50%, rgba(200,155,90,0.18) 0%, transparent 40%),
+            radial-gradient(circle at 92% 20%, rgba(166,106,63,0.14) 0%, transparent 35%);
+        pointer-events: none;
+    }
+    /* Admin-uploaded hero background image */
+    .shop-promo-wrap.has-hero-bg {
+        background-size: cover;
+        background-position: center center;
+        background-repeat: no-repeat;
+    }
+    .shop-promo-wrap.has-hero-bg::before {
+        background: linear-gradient(135deg, rgba(31,20,16,0.85) 0%, rgba(43,27,20,0.80) 55%, rgba(58,35,22,0.72) 100%);
+        z-index: 1;
+    }
+    .shop-promo-wrap.has-hero-bg .container {
+        position: relative;
+        z-index: 2;
+    }
+    .shop-promo-greeting {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.6rem;
+    }
+    .shop-promo-greeting h1 {
+        font-size: 1.6rem;
+        color: #F6F0E6;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+    }
+    .shop-promo-greeting h1 span {
+        color: #C89B5A;
+    }
+    .shop-promo-greeting p {
+        font-size: 0.9rem;
+        color: rgba(246,240,230,0.62);
+        margin-top: 0.2rem;
+    }
+    .promo-badge-live {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: rgba(200,155,90,0.18);
+        border: 1px solid rgba(200,155,90,0.35);
+        color: #C89B5A;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        padding: 0.38rem 0.9rem;
+        border-radius: 999px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+    .promo-badge-live::before {
+        content: '';
+        width: 7px; height: 7px;
+        background: #C89B5A;
+        border-radius: 50%;
+        animation: blink 1.4s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.25;} }
+
+    /* Category offer cards — 3 large dark image-style cards */
+    .cat-offers-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+        margin-bottom: 1.4rem;
+    }
+    .cat-offer-card {
+        position: relative;
+        border-radius: 16px;
+        overflow: visible;
+        background: rgba(43,27,20,0.6);
+        border: 1px solid rgba(200,155,90,0.2);
+        cursor: pointer;
+        transition: transform 0.22s ease, box-shadow 0.22s ease;
+        text-decoration: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        min-height: 200px;
+    }
+    .cat-offer-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 48px rgba(0,0,0,0.45);
+        border-color: rgba(200,155,90,0.5);
+    }
+    .cat-offer-card-overlay {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(to top, rgba(15,8,4,0.92) 0%, rgba(15,8,4,0.3) 55%, transparent 100%);
+    }
+    .cat-offer-card-body {
+        position: relative;
+        z-index: 2;
+        padding: 1.25rem 1.25rem 1.25rem;
+    }
+    .cat-offer-card-name {
+        color: #F6F0E6;
+        font-size: 1.05rem;
+        font-weight: 800;
+        line-height: 1.2;
+        margin-bottom: 0.3rem;
+        font-family: var(--font-heading);
+    }
+    .cat-offer-card-sub {
+        color: rgba(246,240,230,0.62);
+        font-size: 0.82rem;
+        margin-bottom: 0.85rem;
+    }
+    .cat-offer-learn-btn {
+        display: inline-block;
+        background: linear-gradient(135deg, #C89B5A, #A66A3F);
+        color: #fff;
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 0.42rem 1rem;
+        border-radius: 999px;
+        text-decoration: none;
+        letter-spacing: 0.04em;
+        transition: opacity 0.18s;
+    }
+    .cat-offer-learn-btn:hover { opacity: 0.85; }
+    .cat-offer-badges {
+        position: absolute;
+        top: -10px;
+        left: -10px;
+        z-index: 4;
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        flex-wrap: wrap;
+        max-width: calc(100% - 14px);
+        pointer-events: none;
+    }
+    .cat-offer-badges::before {
+        content: '';
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #fff;
+        top: -4px;
+        left: 10px;
+        box-shadow: 0 0 0 2px rgba(255, 90, 54, 0.6);
+    }
+    .cat-offer-badge {
+        position: relative;
+        background: linear-gradient(135deg, #ff5a36, #ff2a00);
+        color: #fff;
+        font-size: 0.8rem;
+        font-weight: 800;
+        padding: 7px 12px;
+        border-radius: 12px;
+        letter-spacing: 0.06em;
+        border: 2px solid rgba(255,255,255,0.95);
+        box-shadow: 0 12px 28px rgba(255,64,25,0.55);
+        white-space: nowrap;
+        text-transform: uppercase;
+        animation: catOfferBadgePulse 1.2s ease-in-out infinite;
+        transform-origin: center;
+        text-shadow: 0 1px 0 rgba(0,0,0,0.2);
+        -webkit-backdrop-filter: blur(3px);
+        backdrop-filter: blur(3px);
+    }
+    .cat-offer-badge-type {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        left: auto;
+        z-index: 4;
+        background: linear-gradient(135deg, #ffd35f, #ffb020);
+        color: #3b2605;
+        padding: 6px 11px;
+        font-size: 0.78rem;
+        border-radius: 10px;
+        box-shadow: 0 10px 24px rgba(210,140,0,0.45);
+    }
+    .cat-offer-badge-offer {
+        background: linear-gradient(135deg, #ff5a36, #ff2a00);
+        color: #fff;
+        border-color: rgba(255,255,255,0.92);
+        box-shadow: 0 12px 28px rgba(255,64,25,0.55);
+        animation-duration: 1.35s;
+    }
+    .cat-offer-badge-type.cat-offer-badge-inactive {
+        background: linear-gradient(135deg, #ffd35f, #ffb020);
+        color: #3b2605;
+        border-color: rgba(255,255,255,0.92);
+        box-shadow: 0 10px 24px rgba(210,140,0,0.45);
+    }
+    .cat-offer-badge-type::before {
+        content: 'HOT';
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 6px;
+        padding: 1px 6px;
+        font-size: 0.62rem;
+        font-weight: 900;
+        background: #fff;
+        color: #c72500;
+        border-radius: 999px;
+        letter-spacing: 0.08em;
+    }
+    @keyframes catOfferBadgePulse {
+        0%, 100% { transform: scale(1) translateY(0); box-shadow: 0 10px 26px rgba(255,64,25,0.55); }
+        50% { transform: scale(1.11) translateY(-1px); box-shadow: 0 14px 34px rgba(255,64,25,0.7); }
+    }
+
+    /* Featured deal banner */
+    .featured-deal-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: linear-gradient(90deg, rgba(200,155,90,0.16) 0%, rgba(166,106,63,0.08) 100%);
+        border: 1px solid rgba(200,155,90,0.28);
+        border-radius: 14px;
+        padding: 0.9rem 1.4rem;
+        gap: 1rem;
+        position: relative;
+        overflow: hidden;
+    }
+    .featured-deal-strip.active::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background:
+            linear-gradient(120deg, transparent 0%, transparent 38%, rgba(255,255,255,0.05) 45%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0.05) 55%, transparent 62%, transparent 100%);
+        background-size: 220% 100%;
+        transform: rotate(6deg) scale(1.15);
+        animation: dealStripShine 4.8s linear infinite;
+        pointer-events: none;
+    }
+    .featured-deal-strip.inactive {
+        background: linear-gradient(90deg, rgba(120,126,138,0.16) 0%, rgba(96,102,114,0.08) 100%);
+        border-color: rgba(170,176,188,0.35);
+    }
+    .featured-deal-strip.active .deal-text,
+    .featured-deal-strip.active .deal-cta,
+    .featured-deal-strip.active .deal-timer,
+    .featured-deal-strip.active .deal-label,
+    .featured-deal-strip.active .deal-title,
+    .featured-deal-strip.active .deal-sub {
+        position: relative;
+        z-index: 1;
+    }
+    .featured-deal-strip .deal-text {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex: 1;
+    }
+    .deal-icon {
+        font-size: 2rem;
+        flex-shrink: 0;
+    }
+    .deal-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #C89B5A;
+        font-weight: 700;
+        margin-bottom: 0.1rem;
+    }
+    .deal-title {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #F6F0E6;
+        letter-spacing: -0.01em;
+    }
+    .deal-sub {
+        font-size: 0.8rem;
+        color: rgba(246,240,230,0.55);
+        margin-top: 0.1rem;
+    }
+    .deal-cta {
+        background: linear-gradient(135deg, #C89B5A, #A66A3F);
+        color: #fff;
+        border: none;
+        padding: 0.55rem 1.4rem;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        cursor: pointer;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: transform 0.18s, box-shadow 0.18s;
+        box-shadow: 0 6px 18px rgba(200,155,90,0.35);
+    }
+    .deal-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(200,155,90,0.5); }
+    .featured-deal-strip.inactive .deal-timer {
+        display: none;
+    }
+    .featured-deal-strip.inactive .deal-label { color: #c8ced8; }
+    .featured-deal-strip.inactive .deal-title { color: #e8ecf2; }
+    .featured-deal-strip.inactive .deal-sub { color: rgba(232,236,242,0.72); }
+    @keyframes dealStripShine {
+        0% { background-position: -120% 0; }
+        100% { background-position: 120% 0; }
+    }
+
+    /* Countdown timer */
+    .deal-timer {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: rgba(246,240,230,0.7);
+        font-size: 0.78rem;
+        margin-left: 1rem;
+    }
+    .deal-timer strong {
+        font-size: 0.88rem;
+        font-variant-numeric: tabular-nums;
+        padding:0.2rem 0.45rem;
+        border-radius:8px;
+        transition:all 0.25s ease;
+    }
+    .deal-timer strong.timer-state-cool {
+        color:#5fd6d6;
+        background:rgba(12,90,90,0.35);
+    }
+    .deal-timer strong.timer-state-warm {
+        color:#ffd061;
+        background:rgba(133,90,0,0.36);
+    }
+    .deal-timer strong.timer-state-hot {
+        color:#ff8a70;
+        background:rgba(143,39,0,0.38);
+    }
+    .deal-timer strong.timer-state-expired {
+        color:#d0d4da;
+        background:rgba(85,89,94,0.4);
+    }
+
+    /* Hero centered */
+    .shop-promo-hero-center { text-align:center; max-width:600px; margin:0 auto 1.8rem; }
+    .shop-promo-hero-center h1 { font-size:2.1rem; color:#F6F0E6; font-weight:800; letter-spacing:-0.01em; }
+    .shop-promo-hero-center h1 span { color:#C89B5A; }
+    .shop-promo-hero-center p { font-size:0.95rem; color:rgba(246,240,230,0.65); margin-top:0.4rem; }
+    .shop-promo-read-more { display:inline-block; background:linear-gradient(135deg,#C89B5A,#A66A3F); color:#fff; font-size:0.88rem; font-weight:700; padding:0.62rem 2rem; border-radius:999px; text-decoration:none; margin-top:1.2rem; letter-spacing:0.04em; transition:opacity 0.2s,transform 0.2s; box-shadow:0 6px 18px rgba(200,155,90,0.38); }
+    .shop-promo-read-more:hover { opacity:0.88; transform:translateY(-2px); text-decoration:none; color:#fff; }
+    /* Deal strip outer — full-width dark brown */
+    .shop-deal-outer { background:#2B1B14; border-top:1px solid rgba(200,155,90,0.22); border-bottom:1px solid rgba(200,155,90,0.22); }
+    .shop-deal-outer .featured-deal-strip { background:transparent; border:none; border-radius:0; padding:1.05rem 0; }
+    @media (max-width: 768px) {
+        .cat-offers-row { grid-template-columns: repeat(3, 1fr); }
+        .shop-deal-outer .featured-deal-strip { flex-direction: column; align-items: flex-start; gap:0.75rem; }
+        .deal-timer { margin-left: 0; }
+    }
+    @media (max-width: 480px) {
+        .cat-offers-row { grid-template-columns: repeat(2, 1fr); }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<section style="padding:var(--spacing-xl) 0;background:var(--color-bg-secondary);border-bottom:1px solid var(--color-border);">
+<!-- Personalised Promotional Banner -->
+<section class="shop-promo-wrap{% if hero_images.get('shop') %} has-hero-bg{% endif %}"{% if hero_images.get('shop') %} style="background-image: url('{{ hero_images.shop }}')"{% endif %}>
     <div class="container">
-        <h1 style="font-size:2rem;">Shop All Products</h1>
-        <p style="color:var(--color-text-muted);">Handcrafted wood products made with love and precision</p>
+        <!-- Hero centered -->
+        <div class="shop-promo-hero-center">
+            <h1 id="promo-greeting-title">Featured Category <span>Offer</span></h1>
+            <p id="promo-greeting-sub">For new promotions, explore exclusive offers this season</p>
+            <a href="#shop-content" class="shop-promo-read-more">Read More</a>
+        </div>
+
+        <!-- Category offer cards — 3 large static cards matching brand reference -->
+        <div class="cat-offers-row" id="cat-offers-row">
+            <a href="/shop?category=furniture" class="cat-offer-card" style="background:linear-gradient(150deg,#1a0e09 0%,#3a2d1e 60%,#2b1b14 100%);">
+                <div class="cat-offer-card-overlay"></div>
+                <div class="cat-offer-badge">New Arrivals</div>
+                <div class="cat-offer-card-body">
+                    <div class="cat-offer-card-name">Custom Furniture Offer</div>
+                    <div class="cat-offer-card-sub">Tables, shelves &amp; wardrobes</div>
+                    <span class="cat-offer-learn-btn">Click to More</span>
+                </div>
+            </a>
+            <a href="/shop?category=decor" class="cat-offer-card" style="background:linear-gradient(150deg,#14180e 0%,#2a3520 60%,#1e2a14 100%);">
+                <div class="cat-offer-card-overlay"></div>
+                <div class="cat-offer-badge">Trending</div>
+                <div class="cat-offer-card-body">
+                    <div class="cat-offer-card-name">Home Decor Offer</div>
+                    <div class="cat-offer-card-sub">Wall art, clocks &amp; accents</div>
+                    <span class="cat-offer-learn-btn">Click to More</span>
+                </div>
+            </a>
+            <a href="/shop?category=cnc" class="cat-offer-card" style="background:linear-gradient(150deg,#0e1214 0%,#1e2d35 60%,#14202b 100%);">
+                <div class="cat-offer-card-overlay"></div>
+                <div class="cat-offer-badge">Best Seller</div>
+                <div class="cat-offer-card-body">
+                    <div class="cat-offer-card-name">CNC Creations Offer</div>
+                    <div class="cat-offer-card-sub">Precision-routed designs</div>
+                    <span class="cat-offer-learn-btn">Click to More</span>
+                </div>
+            </a>
+        </div>
+
     </div>
 </section>
 
-<div class="container">
+<section class="shop-deal-outer">
+    <div class="container">
+        <div class="featured-deal-strip">
+            <div class="deal-text">
+                <span class="deal-icon">🔥</span>
+                <div>
+                    <div class="deal-label">Deal / Offer</div>
+                    <div class="deal-title" id="deal-title">Exclusive Seasonal Savings</div>
+                    <div class="deal-sub" id="deal-sub">Handcrafted to order, limited availability</div>
+                </div>
+            </div>
+            <div class="deal-timer">
+                Ends in&nbsp;<strong id="deal-countdown">—</strong>
+            </div>
+            <a href="/shop?category=furniture" class="deal-cta" id="deal-cta-link">Shop the Deal →</a>
+        </div>
+    </div>
+</section>
+
+<div class="container" id="shop-content">
     <div class="shop-layout">
         <!-- Sidebar Filters -->
         <aside class="shop-sidebar">
-            <div class="filter-section">
-                <h4>Categories</h4>
-                <div id="category-filters"></div>
+            <div class="filter-section" id="fs-categories">
+                <div class="filter-section-header" onclick="toggleFilterSection('fs-categories')">
+                    <h4>Categories</h4>
+                    <span class="filter-section-chevron">&#8963;</span>
+                </div>
+                <div class="filter-section-body">
+                    <div id="category-filters"></div>
+                </div>
             </div>
-            <div class="filter-section">
-                <h4>Price Range</h4>
-                <label><input type="checkbox" name="price" value="0-1000"> Under ₹1,000</label>
-                <label><input type="checkbox" name="price" value="1000-5000"> ₹1,000 – ₹5,000</label>
-                <label><input type="checkbox" name="price" value="5000-15000"> ₹5,000 – ₹15,000</label>
-                <label><input type="checkbox" name="price" value="15000-50000"> ₹15,000 – ₹50,000</label>
-                <label><input type="checkbox" name="price" value="50000+"> ₹50,000+</label>
+            <div class="filter-section" id="fs-price">
+                <div class="filter-section-header" onclick="toggleFilterSection('fs-price')">
+                    <h4>Price range</h4>
+                    <span class="filter-section-chevron">&#8963;</span>
+                </div>
+                <div class="filter-section-body">
+                    <div class="price-range-wrap">
+                        <div class="price-range-track">
+                            <div class="price-range-fill" id="price-range-fill"></div>
+                            <input type="range" class="price-slider" id="price-min" min="0" max="100000" value="0" step="500" oninput="updatePriceSlider()">
+                            <input type="range" class="price-slider" id="price-max" min="0" max="100000" value="100000" step="500" oninput="updatePriceSlider()">
+                        </div>
+                        <div class="price-range-labels">
+                            <span id="price-min-label">₹0</span>
+                            <span id="price-max-label">₹1,00,000</span>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="filter-section">
-                <h4>Material</h4>
-                <label><input type="checkbox" name="material" value="teak"> Teak</label>
-                <label><input type="checkbox" name="material" value="walnut"> Walnut</label>
-                <label><input type="checkbox" name="material" value="oak"> Oak</label>
-                <label><input type="checkbox" name="material" value="pine"> Pine</label>
-                <label><input type="checkbox" name="material" value="mdf"> MDF</label>
+            <div class="filter-section" id="fs-material">
+                <div class="filter-section-header" onclick="toggleFilterSection('fs-material')">
+                    <h4>Material</h4>
+                    <span class="filter-section-chevron">&#8963;</span>
+                </div>
+                <div class="filter-section-body">
+                    <label><input type="checkbox" name="material" value="teak"> Teak</label>
+                    <label><input type="checkbox" name="material" value="walnut"> Walnut</label>
+                    <label><input type="checkbox" name="material" value="oak"> Oak</label>
+                    <label><input type="checkbox" name="material" value="pine"> Pine</label>
+                    <label><input type="checkbox" name="material" value="mdf"> MDF</label>
+                </div>
             </div>
-            <button class="btn btn-primary" style="width:100%;" onclick="applyFilters()">Apply Filters</button>
+            <button class="btn btn-primary" style="width:100%;margin-top:1rem;" onclick="applyFilters()">Apply Filters</button>
         </aside>
 
         <!-- Product Grid -->
@@ -93,6 +664,7 @@
             <div class="sort-bar">
                 <span id="result-count" style="font-size:0.9rem;color:var(--color-text-muted);">Loading...</span>
                 <div style="display:flex;align-items:center;gap:var(--spacing-md);">
+                    <button type="button" id="admin-shop-add-btn" class="btn btn-primary admin-shop-add-btn">+ Add Product</button>
                     <div class="view-toggle">
                         <button onclick="toggleView('grid')" id="view-grid" class="active" title="Grid View">☰</button>
                         <button onclick="toggleView('list')" id="view-list" title="List View">≡</button>
@@ -119,50 +691,319 @@
 <script>
     let currentPage = 1;
     let currentView = 'grid';
-    
+
+    /* ── Collapsible filter sections ── */
+    function toggleFilterSection(id) {
+        const section = document.getElementById(id);
+        if (section) section.classList.toggle('collapsed');
+    }
+
+    /* ── Dual-handle price range slider ── */
+    function updatePriceSlider() {
+        const minEl = document.getElementById('price-min');
+        const maxEl = document.getElementById('price-max');
+        const fill  = document.getElementById('price-range-fill');
+        const minLbl = document.getElementById('price-min-label');
+        const maxLbl = document.getElementById('price-max-label');
+        if (!minEl || !maxEl) return;
+
+        let minVal = parseInt(minEl.value, 10);
+        let maxVal = parseInt(maxEl.value, 10);
+        const range = parseInt(minEl.max, 10);
+
+        // Keep min ≤ max with a gap
+        if (minVal >= maxVal - 500) {
+            if (document.activeElement === minEl) {
+                minEl.value = maxVal - 500;
+                minVal = maxVal - 500;
+            } else {
+                maxEl.value = minVal + 500;
+                maxVal = minVal + 500;
+            }
+        }
+
+        // Re-read corrected values to keep fill and labels exactly in sync with handles.
+        minVal = parseInt(minEl.value, 10);
+        maxVal = parseInt(maxEl.value, 10);
+
+        const leftPct  = (minVal / range) * 100;
+        const rightPct = (maxVal / range) * 100;
+        fill.style.left  = leftPct  + '%';
+        fill.style.width = (rightPct - leftPct) + '%';
+
+        const fmt = v => '\u20b9' + v.toLocaleString('en-IN');
+        minLbl.textContent = fmt(minVal);
+        maxLbl.textContent = fmt(maxVal);
+    }
+
+    function loadScriptOnce(src) {
+        return new Promise((resolve, reject) => {
+            const existing = document.querySelector(`script[src="${src}"]`);
+            if (existing) {
+                if (existing.dataset.loaded === 'true') {
+                    resolve();
+                    return;
+                }
+                existing.addEventListener('load', () => resolve(), { once: true });
+                existing.addEventListener('error', () => reject(new Error('Failed to load script.')), { once: true });
+                return;
+            }
+
+            const script = document.createElement('script');
+            script.src = src;
+            script.async = true;
+            script.addEventListener('load', () => {
+                script.dataset.loaded = 'true';
+                resolve();
+            }, { once: true });
+            script.addEventListener('error', () => reject(new Error('Failed to load script.')), { once: true });
+            document.body.appendChild(script);
+        });
+    }
+
+    async function ensureProductModalMarkup() {
+        if (document.getElementById('product-modal')) return;
+
+        const res = await fetch('/partials/product-modal');
+        if (!res.ok) {
+            throw new Error('Failed to load product form.');
+        }
+
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = await res.text();
+
+        const scripts = Array.from(wrapper.querySelectorAll('script'));
+        scripts.forEach((script) => script.remove());
+
+        while (wrapper.firstChild) {
+            document.body.appendChild(wrapper.firstChild);
+        }
+
+        scripts.forEach((oldScript) => {
+            const script = document.createElement('script');
+            if (oldScript.src) {
+                script.src = oldScript.src;
+            } else {
+                script.textContent = oldScript.textContent;
+            }
+            document.body.appendChild(script);
+        });
+    }
+
+    async function initShopAdminActions() {
+        await loadScriptOnce('{{ url_for("static", filename="js/admin_product_modal.js") }}');
+        if (typeof window.miwEnsureAdminAccess !== 'function') return;
+        const allowed = await window.miwEnsureAdminAccess();
+        if (!allowed) return;
+
+        await ensureProductModalMarkup();
+
+        const addBtn = document.getElementById('admin-shop-add-btn');
+        if (addBtn) {
+            addBtn.style.display = 'inline-flex';
+            addBtn.onclick = function() {
+                window.miwOpenStorefrontProductModal('create');
+            };
+        }
+    }
+
     function toggleView(view) {
         currentView = view;
         document.getElementById('product-grid').className = view === 'list' ? 'product-grid list-view' : 'product-grid';
         document.getElementById('view-grid').classList.toggle('active', view === 'grid');
         document.getElementById('view-list').classList.toggle('active', view === 'list');
     }
-    
+
+    let productOfferTimerHandle = null;
+
+    function sanitizeOfferPercent(value) {
+        const parsed = Number.parseInt(String(value || '').replace('%', '').trim(), 10);
+        if (!Number.isFinite(parsed)) return 0;
+        return Math.min(90, Math.max(0, parsed));
+    }
+
+    function computeDiscountedPrice(basePrice, offerPercent) {
+        if (!Number.isFinite(basePrice) || basePrice <= 0 || offerPercent <= 0) {
+            return basePrice;
+        }
+        return Math.max(0, Math.round((basePrice * (100 - offerPercent) / 100) * 100) / 100);
+    }
+
+    function parseOfferTimestamp(value) {
+        const raw = String(value || '').trim();
+        if (!raw) return null;
+        const parsed = new Date(raw);
+        if (Number.isNaN(parsed.getTime())) return null;
+        return parsed.getTime();
+    }
+
+    function normalizeOfferCards() {
+        const cards = Array.isArray(SHOP_OFFER_SETTINGS.cards) ? SHOP_OFFER_SETTINGS.cards : [];
+        return cards.slice(0, 3).map((card, index) => {
+            const productIds = Array.isArray(card?.product_ids)
+                ? card.product_ids.map((id) => String(id || '').trim()).filter(Boolean).slice(0, 50)
+                : String(card?.product_ids || '').split(',').map((id) => id.trim()).filter(Boolean).slice(0, 50);
+
+            const discountPercent = sanitizeOfferPercent(card?.discount_percent);
+            const startMs = parseOfferTimestamp(card?.start_at);
+            const endMs = parseOfferTimestamp(card?.end_at);
+            const isActiveFlag = card?.is_active === true || String(card?.status || '').toLowerCase() === 'active';
+
+            return {
+                index,
+                title: String(card?.title || ''),
+                discount_percent: discountPercent,
+                start_at: String(card?.start_at || ''),
+                end_at: String(card?.end_at || ''),
+                start_ms: startMs,
+                end_ms: endMs,
+                is_active: isActiveFlag,
+                product_ids: productIds,
+            };
+        });
+    }
+
+    function isOfferCurrentlyActive(offer, nowMs) {
+        if (!offer || !offer.is_active || offer.discount_percent <= 0) return false;
+        if (offer.start_ms && nowMs < offer.start_ms) return false;
+        if (offer.end_ms && nowMs > offer.end_ms) return false;
+        return true;
+    }
+
+    function getProductOffer(productId, preferredOfferCardIndex, nowMs, offers) {
+        const matches = offers.filter((offer) => offer.product_ids.includes(productId) && isOfferCurrentlyActive(offer, nowMs));
+        if (!matches.length) return null;
+
+        if (Number.isFinite(preferredOfferCardIndex) && preferredOfferCardIndex >= 0) {
+            const preferred = matches.find((offer) => offer.index === preferredOfferCardIndex);
+            if (preferred) return preferred;
+        }
+
+        matches.sort((a, b) => b.discount_percent - a.discount_percent);
+        return matches[0] || null;
+    }
+
+    function formatDuration(ms) {
+        if (!Number.isFinite(ms) || ms <= 0) return 'Expired';
+        const h = String(Math.floor(ms / 3600000)).padStart(2, '0');
+        const m = String(Math.floor((ms % 3600000) / 60000)).padStart(2, '0');
+        const s = String(Math.floor((ms % 60000) / 1000)).padStart(2, '0');
+        return `${h}:${m}:${s}`;
+    }
+
+    function getTimerState(msRemaining) {
+        if (!Number.isFinite(msRemaining) || msRemaining <= 0) return 'timer-state-expired';
+        if (msRemaining <= 3 * 60 * 60 * 1000) return 'timer-state-hot';
+        if (msRemaining <= 12 * 60 * 60 * 1000) return 'timer-state-warm';
+        return 'timer-state-cool';
+    }
+
+    function refreshProductOfferTimers() {
+        const nowMs = Date.now();
+        document.querySelectorAll('.product-offer-timer[data-offer-end]').forEach((el) => {
+            const endIso = el.getAttribute('data-offer-end');
+            const endMs = parseOfferTimestamp(endIso);
+            if (!endMs) {
+                el.textContent = 'Offer live';
+                el.classList.remove('timer-state-cool', 'timer-state-warm', 'timer-state-hot', 'timer-state-expired');
+                el.classList.add('timer-state-cool');
+                return;
+            }
+            const remaining = endMs - nowMs;
+            el.textContent = `Ends in ${formatDuration(remaining)}`;
+            el.classList.remove('timer-state-cool', 'timer-state-warm', 'timer-state-hot', 'timer-state-expired');
+            el.classList.add(getTimerState(remaining));
+        });
+    }
+
+    function startProductOfferTimers() {
+        if (productOfferTimerHandle) {
+            clearInterval(productOfferTimerHandle);
+            productOfferTimerHandle = null;
+        }
+        if (!document.querySelector('.product-offer-timer[data-offer-end]')) return;
+        refreshProductOfferTimers();
+        productOfferTimerHandle = setInterval(refreshProductOfferTimers, 1000);
+    }
+
     async function loadProducts(page = 1) {
         currentPage = page;
         const sort = document.getElementById('sort').value;
         const params = new URLSearchParams({ page, per_page: 12, sort });
-        
-        // Get URL search params for category etc.
+
+        // Get URL search params for category, search, price, material etc.
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('category')) params.set('category', urlParams.get('category'));
         if (urlParams.get('search')) params.set('search', urlParams.get('search'));
-        
+        if (urlParams.get('price_min')) params.set('price_min', urlParams.get('price_min'));
+        if (urlParams.get('price_max')) params.set('price_max', urlParams.get('price_max'));
+        if (urlParams.get('material')) params.set('material', urlParams.get('material'));
+        if (urlParams.get('product_ids')) params.set('product_ids', urlParams.get('product_ids'));
+        const requestedOfferCardIndex = Math.max(0, Number.parseInt(urlParams.get('offer_card') || '0', 10) - 1);
+        const preferredCardIndex = Number.isFinite(requestedOfferCardIndex) ? requestedOfferCardIndex : null;
+        const configuredOffers = normalizeOfferCards();
+        const nowMs = Date.now();
+
         try {
             const res = await fetch(`/api/v1/products?${params}`);
             const data = await res.json();
             const items = Array.isArray(data.data) ? data.data : (data.data?.items || []);
             const total = data.meta?.pagination?.total || data.data?.total || items.length;
-            
+
             document.getElementById('result-count').textContent = `${total} products`;
-            
-            document.getElementById('product-grid').innerHTML = items.length ? items.map(p => `
-                <a href="/product/${p.slug}" style="text-decoration:none;color:inherit;">
+
+            document.getElementById('product-grid').innerHTML = items.length ? items.map((p, idx) => {
+                const rating = p.rating || 4.8;
+                const fullStars = Math.floor(rating);
+                const emptyStars = 5 - Math.ceil(rating);
+                const halfStar = rating % 1 >= 0.25 && rating % 1 < 0.75 ? 1 : 0;
+                const starHTML = '<span style="color:#C89B5A;">' + '★'.repeat(fullStars) + (halfStar ? '★' : '') + '</span><span style="color:#D8C3A5;">' + '★'.repeat(emptyStars) + '</span>';
+                const reviewCount = p.review_count || Math.floor(50 + idx * 37 + fullStars * 20);
+                const safeSlug = (p.slug || '').replace(/[^a-zA-Z0-9_-]/g, '');
+                const safeId = String(p.id).replace(/[^a-zA-Z0-9_-]/g, '');
+                const safeName = (p.name || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                const safePrimaryImage = (p.primary_image || '').replace(/"/g, '%22');
+                const matchedOffer = getProductOffer(String(p.id || ''), preferredCardIndex, nowMs, configuredOffers);
+                const basePrice = Number(p.base_price) || 0;
+                const activeOfferPercent = matchedOffer?.discount_percent || 0;
+                const finalPrice = computeDiscountedPrice(basePrice, activeOfferPercent);
+                const hasDiscount = activeOfferPercent > 0 && finalPrice < basePrice;
+                const offerTimerMarkup = hasDiscount
+                    ? `<div class="product-offer-timer" data-offer-end="${(matchedOffer?.end_at || '').replace(/"/g, '&quot;')}">Offer live</div>`
+                    : '';
+                const cornerOfferBadgeMarkup = hasDiscount
+                    ? `<span class="product-offer-badge-corner">-${activeOfferPercent}% OFF</span>`
+                    : '';
+                const priceMarkup = hasDiscount
+                    ? `<div class="product-price-stack"><span class="product-price-original">₹${basePrice.toLocaleString('en-IN')}</span><p class="product-price">₹${finalPrice.toLocaleString('en-IN')}</p>${offerTimerMarkup}</div>`
+                    : `<p class="product-price">₹${basePrice.toLocaleString('en-IN')}</p>`;
+
+                return `
+                <a href="/product/${safeSlug}" style="text-decoration:none;color:inherit;display:block;height:100%;">
                     <div class="product-card">
-                        <div class="product-img">
-                            ${p.primary_image ? `<img src="${p.primary_image}" alt="${p.name}">` : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--color-text-muted);font-size:3rem;opacity:0.2;">🪵</div>'}
-                            <button class="quick-view btn btn-sm btn-accent" onclick="event.preventDefault();alert('Quick view coming soon!');" style="padding:8px 20px;">Quick View</button>
-                        </div>
-                        <div class="product-info">
-                            <p class="product-category">${p.category_name || 'WOOD PRODUCT'}</p>
-                            <h3 class="product-name">${p.name}</h3>
-                            <div style="display:flex;justify-content:space-between;align-items:center;">
-                                <p class="product-price">₹${Number(p.base_price).toLocaleString('en-IN')}</p>
-                                <span style="font-size:0.85rem;color:var(--color-text-muted);">★ 4.8</span>
+                        <div class="product-card-inner">
+                            <div class="product-img">
+                                ${cornerOfferBadgeMarkup}
+                                ${p.primary_image ? `<img src="${p.primary_image}" alt="${(p.name||'').replace(/"/g,'&quot;')}">` : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--color-text-muted);font-size:3rem;opacity:0.2;">🪵</div>'}
+                            </div>
+                            <div class="product-info">
+                                <p class="product-category">${p.category_name || 'Wood Product'}</p>
+                                <h3 class="product-name">${(p.name || '').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</h3>
+                                <div class="product-rating-row">
+                                    <span class="product-rating">${starHTML}</span>
+                                    <span>${rating.toFixed(1)} (${reviewCount})</span>
+                                </div>
+                                <div class="product-row-action">
+                                    ${priceMarkup}
+                                    <button onclick="event.preventDefault();event.stopPropagation();quickAddToCart('${safeId}','${safeName}',${finalPrice},'${safeSlug}','${safePrimaryImage}')" class="quick-add-btn-shop" title="Add to cart">
+                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </a>
-            `).join('') : `
+            `; }).join('') : `
                 <div style="grid-column:1/-1;" class="empty-state">
                     <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="2"/>
@@ -175,19 +1016,461 @@
                     <a href="/shop" class="btn btn-primary">Clear Filters</a>
                 </div>
             `;
-            
-            // Pagination
+
+            // Pagination with prev/next arrows
             const totalPages = Math.ceil(total / 12);
             let pagHtml = '';
+            if (currentPage > 1) pagHtml += `<a href="#" onclick="loadProducts(${currentPage - 1});return false;" title="Previous" aria-label="Previous page">&#8592;</a>`;
             for (let i = 1; i <= totalPages && i <= 10; i++) {
                 pagHtml += `<a href="#" onclick="loadProducts(${i});return false;" class="${i === currentPage ? 'active' : ''}">${i}</a>`;
             }
+            if (currentPage < totalPages) pagHtml += `<a href="#" onclick="loadProducts(${currentPage + 1});return false;" title="Next" aria-label="Next page">&#8594;</a>`;
             document.getElementById('pagination').innerHTML = pagHtml;
+            startProductOfferTimers();
         } catch(e) {
             document.getElementById('product-grid').innerHTML = '<p style="text-align:center;padding:40px;color:var(--color-text-muted);">Failed to load products.</p>';
         }
     }
-    
+
+    function applyFilters() {
+        updatePriceSlider(); // sync slider visuals before reading values
+        const minEl = document.getElementById('price-min');
+        const maxEl = document.getElementById('price-max');
+        const priceMin = minEl ? parseInt(minEl.value, 10) : 0;
+        const priceMax = maxEl ? parseInt(maxEl.value, 10) : 100000;
+
+        const materials = [...document.querySelectorAll('input[name="material"]:checked')]
+            .map(cb => cb.value);
+
+        const params = new URLSearchParams(window.location.search);
+        params.set('price_min', priceMin);
+        params.set('price_max', priceMax);
+        if (materials.length) params.set('material', materials.join(','));
+        else params.delete('material');
+
+        const newUrl = window.location.pathname + '?' + params.toString();
+        window.history.pushState({}, '', newUrl);
+        loadProducts(1);
+    }
+
+    async function initCategoryFilters() {
+        const container = document.getElementById('category-filters');
+        if (!container) return;
+        try {
+            const res = await fetch('/api/v1/products/categories');
+            if (!res.ok) throw new Error('failed');
+            const data = await res.json();
+            const cats = Array.isArray(data.data) ? data.data : (data.data?.items || data.categories || []);
+            const urlParams = new URLSearchParams(window.location.search);
+            const activeCat = urlParams.get('category') || '';
+
+            const allLabel = activeCat ? '' : 'checked';
+            let html = `<label><input type="radio" name="category" value="" onchange="filterByCategory('')" ${allLabel}> All</label>`;
+            cats.forEach(cat => {
+                const slug = (cat.slug || cat.name || '').toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'');
+                const safeLabel = (cat.name || slug).replace(/</g,'&lt;').replace(/>/g,'&gt;');
+                const checked = slug === activeCat ? 'checked' : '';
+                html += `<label><input type="radio" name="category" value="${slug}" onchange="filterByCategory('${slug}')" ${checked}> ${safeLabel}</label>`;
+            });
+            container.innerHTML = html;
+        } catch(e) {
+            container.innerHTML = '<label><input type="radio" name="category" value="" onchange="filterByCategory(\'\')" checked> All</label>';
+        }
+    }
+
+    const SHOP_PROMO_SETTINGS = {{ (shop_promo_settings or {})|tojson }};
+    const SHOP_OFFER_SETTINGS = {{ (shop_offer_settings or {})|tojson }};
+
+    initShopAdminActions();
     loadProducts();
+    initCategoryFilters();
+    updatePriceSlider(); // initialise fill on load
+
+    function filterByCategory(slug) {
+        const params = new URLSearchParams(window.location.search);
+        if (slug) params.set('category', slug);
+        else params.delete('category');
+        params.delete('offer_card');
+        params.delete('offer_pct');
+        params.delete('product_ids');
+        window.history.pushState({}, '', window.location.pathname + (params.toString() ? '?' + params.toString() : ''));
+        loadProducts(1);
+    }
+
+    /* ======== PROMO BANNER LOGIC ======== */
+    (function initPromoBanner() {
+
+        function escapeHtml(value) {
+            return String(value || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function applyCategoryTemplate(template, categoryLabel) {
+            return String(template || '').replaceAll('{category}', escapeHtml(categoryLabel));
+        }
+
+        function applyTokenTemplate(template, tokenMap, escapeValues = true) {
+            let output = String(template || '');
+            Object.entries(tokenMap || {}).forEach(([token, value]) => {
+                const resolved = escapeValues ? escapeHtml(value) : String(value || '');
+                output = output.replaceAll(`{${token}}`, resolved);
+            });
+            return output;
+        }
+
+        function getOfferBadges() {
+            const badgesRaw = String(SHOP_OFFER_SETTINGS.badges_csv || 'New Arrivals,Trending,Best Seller');
+            const badges = badgesRaw.split(',').map(v => v.trim()).filter(Boolean);
+            return badges.length ? badges : ['Featured'];
+        }
+
+        // --- Personalised greeting ---
+        function buildGreeting() {
+            const hour = new Date().getHours();
+            const tod = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+
+            // Try to get user name from page (injected by base.html or global)
+            const userName = (window.currentUser && window.currentUser.name)
+                ? ', ' + window.currentUser.name.split(' ')[0]
+                : '';
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const searchTerm = urlParams.get('search');
+            const catParam = urlParams.get('category');
+
+            if (searchTerm) {
+                document.getElementById('promo-greeting-title').innerHTML =
+                    `Results for <span>"${escapeHtml(searchTerm)}"</span>`;
+                document.getElementById('promo-greeting-sub').textContent =
+                    'Handcrafted wood products — filtered to your search';
+            } else if (catParam) {
+                const catLabel = catParam.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+                const titleTpl = SHOP_PROMO_SETTINGS.title_template || '{category} Collection';
+                const subtitleTpl = SHOP_PROMO_SETTINGS.subtitle_template || 'Premium handcrafted pieces in this category';
+                document.getElementById('promo-greeting-title').innerHTML =
+                    applyCategoryTemplate(titleTpl, catLabel);
+                document.getElementById('promo-greeting-sub').textContent =
+                    applyCategoryTemplate(subtitleTpl, catLabel).replace(/<[^>]+>/g, '');
+            } else {
+                document.getElementById('promo-greeting-title').innerHTML =
+                    'Featured Category <span>Offer</span>';
+                document.getElementById('promo-greeting-sub').textContent =
+                    'For new promotions, explore exclusive offers this season';
+            }
+        }
+        buildGreeting();
+
+        // --- Category offer cards ---
+        const OFFERS = [15, 20, 25, 30, 35, 40]; // rotate through these per category
+        const FALLBACK_CARD_BACKGROUNDS = [
+            'linear-gradient(150deg,#1a0e09 0%,#3a2d1e 60%,#2b1b14 100%)',
+            'linear-gradient(150deg,#14180e 0%,#2a3520 60%,#1e2a14 100%)',
+            'linear-gradient(150deg,#0e1214 0%,#1e2d35 60%,#14202b 100%)',
+        ];
+
+        function getConfiguredOfferCards() {
+            const cards = Array.isArray(SHOP_OFFER_SETTINGS.cards) ? SHOP_OFFER_SETTINGS.cards : [];
+            const normalized = cards.slice(0, 3).map((card) => {
+                const productIds = Array.isArray(card?.product_ids)
+                    ? card.product_ids.map((id) => String(id || '').trim()).filter(Boolean).slice(0, 50)
+                    : String(card?.product_ids || '').split(',').map((id) => id.trim()).filter(Boolean).slice(0, 50);
+                return {
+                    title: String(card?.title || ''),
+                    subtitle: String(card?.subtitle || ''),
+                    badge: String(card?.badge || ''),
+                    button_label: String(card?.button_label || 'Click to More'),
+                    bg_image_url: String(card?.bg_image_url || ''),
+                    product_ids: productIds,
+                    discount_percent: sanitizeOfferPercent(card?.discount_percent),
+                    start_at: String(card?.start_at || ''),
+                    end_at: String(card?.end_at || ''),
+                    is_active: card?.is_active === true || String(card?.status || '').toLowerCase() === 'active',
+                };
+            });
+            while (normalized.length < 3) {
+                normalized.push({ title: '', subtitle: '', badge: '', button_label: 'Click to More', bg_image_url: '', product_ids: [], discount_percent: 0, start_at: '', end_at: '', is_active: false });
+            }
+            return normalized;
+        }
+
+        function buildOfferHref(card, cardIndex) {
+            const params = new URLSearchParams();
+            params.set('offer_card', String(cardIndex + 1));
+            params.set('offer_pct', String(card.discount_percent || OFFERS[cardIndex] || OFFERS[0] || 0));
+            if (Array.isArray(card.product_ids) && card.product_ids.length) {
+                params.set('product_ids', card.product_ids.join(','));
+            }
+            return `/shop?${params.toString()}`;
+        }
+
+        function isConfiguredCardActive(card, nowMs) {
+            if (!card || !card.is_active || !(card.discount_percent > 0)) return false;
+            const startMs = parseOfferTimestamp(card.start_at);
+            const endMs = parseOfferTimestamp(card.end_at);
+            if (startMs && nowMs < startMs) return false;
+            if (endMs && nowMs > endMs) return false;
+            return true;
+        }
+
+        async function renderCatOffers() {
+            try {
+                const offerTitleTemplate = SHOP_OFFER_SETTINGS.title_template || '{name} Offer';
+                const offerSubTemplate = SHOP_OFFER_SETTINGS.subtitle_template || 'Explore our collection';
+                const offerButtonLabel = SHOP_OFFER_SETTINGS.button_label || 'Click to More';
+                const dealTitleTemplate = SHOP_OFFER_SETTINGS.deal_title_template || '{name} - Up to {discount}% Off';
+                const dealSubtitle = SHOP_OFFER_SETTINGS.deal_subtitle || 'Handcrafted to order, limited availability';
+                const dealCtaLabel = SHOP_OFFER_SETTINGS.deal_cta_label || 'Shop the Deal ->';
+                const badges = getOfferBadges();
+
+                const configuredCards = getConfiguredOfferCards();
+                const hasCustomCards = configuredCards.some((card) => (
+                    card.title || card.subtitle || card.badge || card.bg_image_url || (card.product_ids && card.product_ids.length) || card.discount_percent
+                ));
+
+                if (hasCustomCards) {
+                    const nowMs = Date.now();
+                    const html = configuredCards.map((card, i) => {
+                        const title = escapeHtml(card.title || `Offer ${i + 1}`);
+                        const subtitle = escapeHtml(card.subtitle || 'Explore our collection');
+                        const categoryBadge = escapeHtml(card.badge || badges[i] || badges[badges.length - 1] || 'Featured');
+                        const isOfferVisible = isConfiguredCardActive(card, nowMs);
+                        const offerBadge = isOfferVisible ? escapeHtml(`${card.discount_percent}% OFF`) : '';
+                        const buttonLabel = escapeHtml(card.button_label || offerButtonLabel);
+                        const bgImage = String(card.bg_image_url || '').replace(/"/g, '%22').replace(/'/g, '%27');
+                        const bgStyle = bgImage
+                            ? ` style="background-image:url('${bgImage}');background-size:cover;background-position:center;"`
+                            : ` style="background:${FALLBACK_CARD_BACKGROUNDS[i] || FALLBACK_CARD_BACKGROUNDS[0]};"`;
+                        const href = buildOfferHref(card, i);
+
+                        return `
+                        <a class="cat-offer-card" href="${href}"${bgStyle}>
+                            <div class="cat-offer-card-overlay"></div>
+                            <div class="cat-offer-badges">
+                                ${offerBadge ? `<span class="cat-offer-badge cat-offer-badge-offer">${offerBadge}</span>` : ''}
+                            </div>
+                            <span class="cat-offer-badge cat-offer-badge-type ${offerBadge ? '' : 'cat-offer-badge-inactive'}">${categoryBadge}</span>
+                            <div class="cat-offer-card-body">
+                                <div class="cat-offer-card-name">${title}</div>
+                                <div class="cat-offer-card-sub">${subtitle}</div>
+                                <span class="cat-offer-learn-btn">${buttonLabel}</span>
+                            </div>
+                        </a>`;
+                    }).join('');
+
+                    document.getElementById('cat-offers-row').innerHTML = html;
+
+                    const activeParams = new URLSearchParams(window.location.search);
+                    const requestedIndex = Math.max(0, parseInt(activeParams.get('offer_card') || '1', 10) - 1);
+                    const topIndex = Number.isFinite(requestedIndex) ? Math.min(requestedIndex, 2) : 0;
+                    const topCard = configuredCards[topIndex] || configuredCards[0];
+                    const topName = topCard.title || 'Top Picks';
+                    const topDiscount = topCard.discount_percent || OFFERS[topIndex] || 15;
+                    const dealStrip = document.querySelector('.featured-deal-strip');
+                    const dealCountdown = document.getElementById('deal-countdown');
+                    const dealTitleEl = document.getElementById('deal-title');
+                    const dealSubEl = document.getElementById('deal-sub');
+                    const dealCtaEl = document.getElementById('deal-cta-link');
+                    const dealIsActive = isConfiguredCardActive(topCard, nowMs);
+
+                    if (dealIsActive) {
+                        dealStrip?.classList.remove('inactive');
+                        dealStrip?.classList.add('active');
+                        if (dealCountdown) {
+                            dealCountdown.dataset.offerState = 'active';
+                            dealCountdown.dataset.offerEnd = topCard.end_at || '';
+                            dealCountdown.textContent = '';
+                        }
+                        dealTitleEl.textContent = applyTokenTemplate(dealTitleTemplate, { name: topName, discount: topDiscount }, false);
+                        dealSubEl.textContent = dealSubtitle;
+                        dealCtaEl.textContent = dealCtaLabel;
+                        dealCtaEl.href = buildOfferHref(topCard, topIndex);
+                    } else {
+                        dealStrip?.classList.add('inactive');
+                        dealStrip?.classList.remove('active');
+                        if (dealCountdown) {
+                            dealCountdown.dataset.offerState = 'inactive';
+                            dealCountdown.dataset.offerEnd = '';
+                            dealCountdown.textContent = '';
+                        }
+                        dealTitleEl.textContent = topName;
+                        dealSubEl.textContent = 'This offer is currently paused. Please check back later.';
+                        dealCtaEl.textContent = 'Browse Products →';
+                        dealCtaEl.href = '/shop';
+                    }
+                    return;
+                }
+
+                const res = await fetch('/api/v1/products/categories');
+                if (!res.ok) throw new Error('failed');
+                const data = await res.json();
+                const cats = Array.isArray(data.data) ? data.data : (data.data?.items || data.categories || []);
+
+                if (!cats.length) {
+                    document.getElementById('cat-offers-row').innerHTML = '';
+                    return;
+                }
+
+                const display = cats.slice(0, 3);
+                // Display name & gradient map by slug
+                const CAT_DISPLAY = {
+                    furniture: { name: 'Custom Furniture', sub: 'Tables, shelves &amp; wardrobes', bg: 'linear-gradient(150deg,#1a0e09 0%,#3a2d1e 60%,#2b1b14 100%)' },
+                    decor:     { name: 'Home Decor',       sub: 'Wall art, clocks &amp; accents',  bg: 'linear-gradient(150deg,#14180e 0%,#2a3520 60%,#1e2a14 100%)' },
+                    cnc:       { name: 'CNC Creations',    sub: 'Precision-routed designs',        bg: 'linear-gradient(150deg,#0e1214 0%,#1e2d35 60%,#14202b 100%)' },
+                };
+                const html = display.map((cat, i) => {
+                    const slug = (cat.slug || cat.name || '').toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'');
+                    const fallbackName = escapeHtml(cat.name || 'Category');
+                    const meta = CAT_DISPLAY[slug] || { name: fallbackName, sub: 'Explore our collection', bg: '' };
+                    const offerPct = OFFERS[i % OFFERS.length];
+                    const badge = escapeHtml(badges[i] || badges[badges.length - 1] || 'Featured');
+                    const offerBadge = escapeHtml(`${offerPct}% OFF`);
+                    const bgStyle = meta.bg ? ` style="background:${meta.bg};"` : ` style="background:${FALLBACK_CARD_BACKGROUNDS[i] || FALLBACK_CARD_BACKGROUNDS[0]};"`;
+                    const cardName = applyTokenTemplate(offerTitleTemplate, { name: meta.name, discount: offerPct });
+                    const cardSub = applyTokenTemplate(offerSubTemplate, { name: meta.name, discount: offerPct });
+                    const buttonLabel = escapeHtml(offerButtonLabel);
+
+                    return `
+                    <a class="cat-offer-card" href="/shop?category=${encodeURIComponent(slug)}&offer_pct=${offerPct}"${bgStyle}>
+                        <div class="cat-offer-card-overlay"></div>
+                        <div class="cat-offer-badges">
+                            <span class="cat-offer-badge cat-offer-badge-offer">${offerBadge}</span>
+                        </div>
+                        <span class="cat-offer-badge cat-offer-badge-type">${badge}</span>
+                        <div class="cat-offer-card-body">
+                            <div class="cat-offer-card-name">${cardName}</div>
+                            <div class="cat-offer-card-sub">${cardSub}</div>
+                            <span class="cat-offer-learn-btn">${buttonLabel}</span>
+                        </div>
+                    </a>`;
+                }).join('');
+
+                document.getElementById('cat-offers-row').innerHTML = html;
+
+                // Update deal CTA to use first category
+                if (display.length > 0) {
+                    const topCat = display[0];
+                    const topSlug = (topCat.slug || topCat.name || '').toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'');
+                    const topLabel = (topCat.name || 'Top Picks').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+                    const dealTitle = applyTokenTemplate(dealTitleTemplate, { name: topLabel, discount: OFFERS[0] }, false);
+                    document.getElementById('deal-title').textContent = dealTitle;
+                    document.getElementById('deal-sub').textContent = dealSubtitle;
+                    document.getElementById('deal-cta-link').textContent = dealCtaLabel;
+                    document.getElementById('deal-cta-link').href = `/shop?category=${encodeURIComponent(topSlug)}&offer_pct=${OFFERS[0]}`;
+                    const dealStrip = document.querySelector('.featured-deal-strip');
+                    const dealCountdown = document.getElementById('deal-countdown');
+                    dealStrip?.classList.remove('inactive');
+                    dealStrip?.classList.add('active');
+                    if (dealCountdown) {
+                        dealCountdown.dataset.offerState = 'active';
+                        dealCountdown.dataset.offerEnd = '';
+                        dealCountdown.textContent = '';
+                    }
+                }
+            } catch(e) {
+                const offerTitleTemplate = SHOP_OFFER_SETTINGS.title_template || '{name} Offer';
+                const offerSubTemplate = SHOP_OFFER_SETTINGS.subtitle_template || 'Explore our collection';
+                const offerButtonLabel = SHOP_OFFER_SETTINGS.button_label || 'Click to More';
+                const dealTitleTemplate = SHOP_OFFER_SETTINGS.deal_title_template || '{name} - Up to {discount}% Off';
+                const dealSubtitle = SHOP_OFFER_SETTINGS.deal_subtitle || 'Teak & walnut pieces, limited stock';
+                const dealCtaLabel = SHOP_OFFER_SETTINGS.deal_cta_label || 'Shop the Deal ->';
+                const badges = getOfferBadges();
+                // Fallback static categories
+                const fallbacks = [
+                    { name:'Custom Furniture', slug:'furniture', pct:15 },
+                    { name:'Home Decor', slug:'decor', pct:20 },
+                    { name:'CNC Creations', slug:'cnc', pct:25 },
+                ];
+                document.getElementById('cat-offers-row').innerHTML = fallbacks.map((f, idx) => `
+                    <a class="cat-offer-card" href="/shop?category=${f.slug}&offer_pct=${f.pct}">
+                        <div class="cat-offer-card-overlay"></div>
+                        <div class="cat-offer-badges">
+                            <span class="cat-offer-badge cat-offer-badge-offer">${escapeHtml(`${f.pct}% OFF`)}</span>
+                        </div>
+                        <span class="cat-offer-badge cat-offer-badge-type">${escapeHtml(badges[idx] || badges[badges.length - 1] || 'Featured')}</span>
+                        <div class="cat-offer-card-body">
+                            <div class="cat-offer-card-name">${applyTokenTemplate(offerTitleTemplate, { name: f.name, discount: f.pct })}</div>
+                            <div class="cat-offer-card-sub">${applyTokenTemplate(offerSubTemplate, { name: f.name, discount: f.pct })}</div>
+                            <span class="cat-offer-learn-btn">${escapeHtml(offerButtonLabel)}</span>
+                        </div>
+                    </a>`).join('');
+                document.getElementById('deal-title').textContent = applyTokenTemplate(dealTitleTemplate, { name: fallbacks[0].name, discount: fallbacks[0].pct }, false);
+                document.getElementById('deal-sub').textContent = dealSubtitle;
+                document.getElementById('deal-cta-link').textContent = dealCtaLabel;
+                document.getElementById('deal-cta-link').href = `/shop?category=${fallbacks[0].slug}&offer_pct=${fallbacks[0].pct}`;
+                const dealStrip = document.querySelector('.featured-deal-strip');
+                const dealCountdown = document.getElementById('deal-countdown');
+                dealStrip?.classList.remove('inactive');
+                dealStrip?.classList.add('active');
+                if (dealCountdown) {
+                    dealCountdown.dataset.offerState = 'active';
+                    dealCountdown.dataset.offerEnd = '';
+                    dealCountdown.textContent = '';
+                }
+            }
+        }
+        renderCatOffers();
+
+        // --- Countdown timer (offer end time if available, else day-end fallback) ---
+        function getDealCountdownTargetMs() {
+            const countdownEl = document.getElementById('deal-countdown');
+            if (countdownEl?.dataset.offerState === 'inactive') {
+                return null;
+            }
+            const selectedEndMs = parseOfferTimestamp(countdownEl?.dataset.offerEnd || '');
+            if (selectedEndMs && selectedEndMs > Date.now()) {
+                return selectedEndMs;
+            }
+
+            const cards = getConfiguredOfferCards();
+            const nowMs = Date.now();
+            const requestedIndex = Math.max(0, parseInt(new URLSearchParams(window.location.search).get('offer_card') || '1', 10) - 1);
+            const preferred = Number.isFinite(requestedIndex) ? cards[Math.min(requestedIndex, 2)] : null;
+
+            if (preferred && preferred.end_at) {
+                const preferredEndMs = parseOfferTimestamp(preferred.end_at);
+                if (preferredEndMs && preferredEndMs > nowMs) {
+                    return preferredEndMs;
+                }
+            }
+
+            const activeEnds = cards
+                .filter((card) => card.is_active && card.end_at)
+                .map((card) => parseOfferTimestamp(card.end_at))
+                .filter((ts) => Number.isFinite(ts) && ts > nowMs)
+                .sort((a, b) => a - b);
+
+            if (activeEnds.length) return activeEnds[0];
+
+            const midnight = new Date();
+            midnight.setHours(23, 59, 59, 999);
+            return midnight.getTime();
+        }
+
+        function updateCountdown() {
+            const nowMs = Date.now();
+            const targetMs = getDealCountdownTargetMs();
+            const countdownEl = document.getElementById('deal-countdown');
+            if (!countdownEl) return;
+
+            if (!targetMs) {
+                countdownEl.textContent = '';
+                countdownEl.classList.remove('timer-state-cool', 'timer-state-warm', 'timer-state-hot', 'timer-state-expired');
+                countdownEl.classList.add('timer-state-expired');
+                return;
+            }
+
+            const diff = targetMs - nowMs;
+            countdownEl.textContent = formatDuration(diff);
+            countdownEl.classList.remove('timer-state-cool', 'timer-state-warm', 'timer-state-hot', 'timer-state-expired');
+            countdownEl.classList.add(getTimerState(diff));
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+    })();
 </script>
 {% endblock %}

@@ -20,6 +20,10 @@
         return getEl('product-form');
     }
 
+    function getImageManager() {
+        return window.miwProductImageManager || null;
+    }
+
     function isTokenExpired(token) {
         if (!token) return true;
         try {
@@ -119,6 +123,22 @@
         if (enrichBtn) enrichBtn.style.display = 'none';
         const error = getEl('pm-error');
         if (error) error.textContent = '';
+        const imageManager = getImageManager();
+        if (imageManager && typeof imageManager.reset === 'function') {
+            imageManager.reset();
+        }
+        const categoryManager = window.miwProductCategoryManager || null;
+        if (categoryManager && typeof categoryManager.reset === 'function') {
+            categoryManager.reset();
+        }
+        const variantManager = window.miwProductVariantManager || null;
+        if (variantManager && typeof variantManager.reset === 'function') {
+            variantManager.reset();
+        }
+        const groupManager = window.miwProductGroupManager || null;
+        if (groupManager && typeof groupManager.set === 'function') {
+            groupManager.set('');
+        }
     }
 
     function hydrateProductForm(product) {
@@ -133,6 +153,26 @@
         getEl('pm-short-desc').value = product.short_description || '';
         getEl('pm-description').value = product.description || '';
         getEl('pm-tags').value = Array.isArray(product.tags) ? product.tags.join(', ') : '';
+        const categoryManager = window.miwProductCategoryManager || null;
+        if (categoryManager && typeof categoryManager.setSelected === 'function') {
+            categoryManager.setSelected(product);
+        }
+        const imageManager = getImageManager();
+        if (imageManager && typeof imageManager.loadExisting === 'function') {
+            const imageUrls = Array.isArray(product.images)
+                ? product.images.map((image) => image?.url || image?.image_url).filter(Boolean)
+                : [];
+            imageManager.loadExisting(imageUrls);
+        }
+        const variantManager = window.miwProductVariantManager || null;
+        if (variantManager && typeof variantManager.load === 'function') {
+            variantManager.load(Array.isArray(product.variants) ? product.variants : []);
+        }
+        const groupManager = window.miwProductGroupManager || null;
+        if (groupManager) {
+            if (typeof groupManager.load === 'function') groupManager.load();
+            if (typeof groupManager.set === 'function') groupManager.set(product.variant_group || '');
+        }
     }
 
     function buildPayload() {
@@ -140,6 +180,13 @@
         const tagsRaw = getEl('pm-tags').value || '';
         const skuValue = getEl('pm-sku').value.trim();
         const descriptionValue = getEl('pm-description').value.trim();
+        const categoryManager = window.miwProductCategoryManager || null;
+        const categoryIds = categoryManager && typeof categoryManager.getSelectedIds === 'function'
+            ? categoryManager.getSelectedIds()
+            : [];
+        const newCategoryName = categoryManager && typeof categoryManager.getNewCategoryName === 'function'
+            ? categoryManager.getNewCategoryName()
+            : '';
 
         const payload = {
             name: getEl('pm-name').value.trim(),
@@ -148,6 +195,32 @@
             status: getEl('pm-status').value,
             tags: tagsRaw ? tagsRaw.split(',').map((item) => item.trim()).filter(Boolean) : [],
         };
+
+        if (categoryIds.length) {
+            payload.category_ids = categoryIds;
+        }
+        if (newCategoryName) {
+            payload.new_category_name = newCategoryName;
+        }
+
+        const imageManager = getImageManager();
+        if (imageManager && typeof imageManager.getUploadedUrls === 'function') {
+            payload.image_urls = imageManager.getUploadedUrls();
+        }
+
+        const variantManager = window.miwProductVariantManager || null;
+        if (variantManager && typeof variantManager.getVariants === 'function') {
+            payload.variants = variantManager.getVariants(); // may throw on invalid row
+        }
+
+        const groupManager = window.miwProductGroupManager || null;
+        if (groupManager && typeof groupManager.get === 'function') {
+            payload.variant_group = groupManager.get(); // '' clears the link on edit
+        }
+
+        if (!Array.isArray(payload.image_urls) || payload.image_urls.length === 0) {
+            throw new Error('Upload at least one product image.');
+        }
 
         if (descriptionValue) {
             payload.description = descriptionValue;
@@ -169,6 +242,9 @@
         }
         if (!payload.name) {
             throw new Error('Product name is required.');
+        }
+        if (!payload.category_ids && !payload.new_category_name) {
+            throw new Error('Select a category or choose Other to create one.');
         }
         if (!Number.isFinite(payload.stock_quantity) || payload.stock_quantity < 0) {
             payload.stock_quantity = 0;
@@ -248,6 +324,19 @@
             if (!window.location.pathname.startsWith('/admin')) {
                 getEl('pm-status').value = 'active';
             }
+        }
+
+        const categoryManager = window.miwProductCategoryManager || null;
+        if (categoryManager && typeof categoryManager.load === 'function') {
+            const selectedId = mode === 'edit' && product && Array.isArray(product.categories) && product.categories.length
+                ? product.categories[0].id
+                : '';
+            categoryManager.load(selectedId);
+        }
+
+        const groupManager = window.miwProductGroupManager || null;
+        if (groupManager && typeof groupManager.load === 'function') {
+            groupManager.load();
         }
 
         modal.style.display = 'flex';

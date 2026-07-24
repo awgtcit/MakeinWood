@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Delivery truck">
+  <defs>
+    <linearGradient id="mwBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBF3E3"/>
+      <stop offset="1" stop-color="#E6D2AF"/>
+    </linearGradient>
+    <linearGradient id="mwCab" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F5E9D2"/>
+      <stop offset="1" stop-color="#DCC49E"/>
+    </linearGradient>
+    <linearGradient id="mwKraft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D9B67E"/>
+      <stop offset="1" stop-color="#BB8E52"/>
+    </linearGradient>
+    <linearGradient id="mwKraftTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E7CB9B"/>
+      <stop offset="1" stop-color="#D2AA6E"/>
+    </linearGradient>
+    <linearGradient id="mwGlass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#AFCad9"/>
+      <stop offset="1" stop-color="#7C9FB6"/>
+    </linearGradient>
+    <radialGradient id="mwTire" cx="0.38" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#514a42"/>
+      <stop offset="1" stop-color="#282420"/>
+    </radialGradient>
+  </defs>
+
+  <!-- ground shadow -->
+  <ellipse cx="64" cy="98" rx="49" ry="6.5" fill="#2b1b14" opacity="0.16"/>
+
+  <!-- cargo body -->
+  <rect x="11" y="40" width="76" height="42" rx="8" fill="url(#mwBody)"/>
+  <!-- roof highlight -->
+  <rect x="11" y="40" width="76" height="8" rx="8" fill="#ffffff" opacity="0.28"/>
+
+  <!-- cab -->
+  <path d="M87 40 h13 a5 5 0 0 1 4 2 l9 13 a6 6 0 0 1 1 3 v19 a3 3 0 0 1 -3 3 H87 Z" fill="url(#mwCab)"/>
+  <!-- windshield -->
+  <path d="M101 45 l7 11 h-9 a2 2 0 0 1 -2 -2 v-7 a2 2 0 0 1 2 -2 z" fill="url(#mwGlass)"/>
+  <path d="M101 45 l7 11" stroke="#ffffff" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+  <!-- headlight + bumper -->
+  <circle cx="111" cy="70" r="2.6" fill="#F6C560"/>
+  <rect x="113" y="74" width="3" height="9" rx="1.5" fill="#C7AE86"/>
+
+  <!-- kraft cargo package on the side panel -->
+  <rect x="19" y="47" width="54" height="28" rx="4" fill="url(#mwKraft)"/>
+  <rect x="19" y="47" width="54" height="9" rx="4" fill="url(#mwKraftTop)"/>
+  <!-- packing tape seam -->
+  <rect x="43.5" y="47" width="5" height="28" fill="#8A5A24" opacity="0.28"/>
+  <!-- up arrow (this way up) -->
+  <path d="M46 53 l6 7 h-4 v6 h-4 v-6 h-4 z" fill="#7A4E1E"/>
+
+  <!-- wheels -->
+  <g>
+    <circle cx="35" cy="82" r="11.5" fill="url(#mwTire)"/>
+    <circle cx="35" cy="82" r="4.6" fill="#8A7C68"/>
+    <circle cx="35" cy="82" r="1.8" fill="#4b4238"/>
+  </g>
+  <g>
+    <circle cx="99" cy="82" r="11.5" fill="url(#mwTire)"/>
+    <circle cx="99" cy="82" r="4.6" fill="#8A7C68"/>
+    <circle cx="99" cy="82" r="1.8" fill="#4b4238"/>
+  </g>
+</svg>

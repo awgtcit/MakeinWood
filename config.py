@@ -24,16 +24,16 @@ def load_instance_config() -> dict:
     """Load instance/config.json if it exists. Returns {} if not found.
     Caches the result and only reloads if file is modified."""
     global _instance_config_cache, _instance_config_mtime
-    
+
     if not INSTANCE_CONFIG_FILE.is_file():
         return {}
-    
+
     try:
         current_mtime = INSTANCE_CONFIG_FILE.stat().st_mtime
         # Return cached config if file hasn't changed
         if _instance_config_cache is not None and _instance_config_mtime == current_mtime:
             return _instance_config_cache
-        
+
         # Load and cache
         with open(INSTANCE_CONFIG_FILE, "r", encoding="utf-8") as f:
             _instance_config_cache = json.load(f)
@@ -50,11 +50,22 @@ def is_setup_complete() -> bool:
 
 
 def _ic(key: str, default=None):
-    """Get a value: env var > instance config > default."""
+    """Get a configuration value with setup-aware precedence.
+
+    Before setup completion: env var > instance config > default
+    After setup completion:  instance config > env var > default
+    """
+    cfg = load_instance_config()
+
+    # After wizard completion, prefer persisted instance settings to avoid
+    # accidental overrides from unrelated machine-level environment variables.
+    if cfg.get("setup_complete") is True and key in cfg:
+        return cfg.get(key, default)
+
     env = os.getenv(key)
     if env is not None:
         return env
-    return load_instance_config().get(key, default)
+    return cfg.get(key, default)
 
 
 class Config:
@@ -75,7 +86,7 @@ class Config:
     )
 
     # ── Database (SQL Server via pyodbc) ──
-    DB_DRIVER = _ic("DB_DRIVER", "ODBC Driver 17 for SQL Server")
+    DB_DRIVER = _ic("DB_DRIVER", "SQL Server")
     DB_SERVER = _ic("DB_SERVER", "localhost")
     DB_PORT = _ic("DB_PORT", "1433")
     DB_NAME = _ic("DB_NAME", "makeinwood")
@@ -105,6 +116,14 @@ class Config:
     OPENAI_API_KEY = _ic("OPENAI_API_KEY", "")
     OPENAI_MODEL = _ic("OPENAI_MODEL", "gpt-4o")
 
+    # ── OAuth (Sign in with Google / Apple) ──
+    GOOGLE_CLIENT_ID = _ic("GOOGLE_CLIENT_ID", "")
+    GOOGLE_CLIENT_SECRET = _ic("GOOGLE_CLIENT_SECRET", "")
+    APPLE_CLIENT_ID = _ic("APPLE_CLIENT_ID", "")      # Services ID (e.g. com.makeinwood.web)
+    APPLE_TEAM_ID = _ic("APPLE_TEAM_ID", "")
+    APPLE_KEY_ID = _ic("APPLE_KEY_ID", "")
+    APPLE_PRIVATE_KEY = _ic("APPLE_PRIVATE_KEY", "")  # .p8 contents; escape newlines as \n
+
     # ── Stripe ──
     STRIPE_SECRET_KEY = _ic("STRIPE_SECRET_KEY", "")
     STRIPE_PUBLISHABLE_KEY = _ic("STRIPE_PUBLISHABLE_KEY", "")
@@ -128,6 +147,7 @@ class Config:
     SMTP_PASSWORD = _ic("SMTP_PASSWORD", "")
     SMTP_FROM_EMAIL = _ic("SMTP_FROM_EMAIL", "hello@makeinwood.com")
     SMTP_FROM_NAME = _ic("SMTP_FROM_NAME", "MakeinWood")
+    ADMIN_EMAIL = _ic("ADMIN_EMAIL", "hello@makeinwood.com")
 
     # ── Upload ──
     UPLOAD_FOLDER = _ic("UPLOAD_FOLDER", "uploads")
@@ -151,6 +171,8 @@ class Config:
 class DevelopmentConfig(Config):
     DEBUG = True
     ENABLE_DEV_TOOLS = True  # Always enabled in development
+    # Use in-memory rate limiting in development (no Redis required)
+    REDIS_URL = os.getenv("REDIS_URL", "memory://")
 
 
 class ProductionConfig(Config):

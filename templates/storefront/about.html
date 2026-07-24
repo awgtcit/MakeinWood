@@ -1,96 +1,250 @@
 {% extends "base.html" %}
+{% set active_page = "about" %}
 {% block title %}About Us — MakeinWood{% endblock %}
 {% block meta_description %}Learn about MakeinWood's journey, our passion for handcrafted wood products, and the artisans behind every piece.{% endblock %}
 
 {% block content %}
+
+<style>
+/* ── About Page Styles ─────────────────────────────────── */
+/* .abt-hero background & base layout provided by .page-dark-hero in main.css */
+.abt-hero{ /* additional overrides only */ }
+.abt-hero h1{font-size:clamp(2rem,5vw,3rem);font-weight:700;margin-bottom:.75rem;}
+.abt-hero p{font-size:1.05rem;color:rgba(255,255,255,0.7);max-width:520px;margin:0 auto;}
+
+/* Story Section */
+.abt-story{padding:5rem 0;background:#faf8f4;}
+.abt-story-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;}
+@media(max-width:768px){.abt-story-grid{grid-template-columns:1fr;}}
+.abt-story-text .kicker{text-transform:uppercase;letter-spacing:2px;font-size:0.8rem;color:#C89B5A;font-weight:700;display:block;margin-bottom:.6rem;}
+.abt-story-text h2{font-size:clamp(1.5rem,2.5vw,2rem);color:#2B1B14;font-weight:700;margin:0 0 1rem;}
+.abt-story-text p{color:#6b5c50;line-height:1.8;margin-bottom:1rem;font-size:.95rem;}
+
+/* Value pills below story text */
+.abt-value-pills{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem;}
+.abt-pill{
+  display:flex;align-items:center;gap:.5rem;
+  background:#fff;border:1.5px solid rgba(200,155,90,0.2);border-radius:50px;
+  padding:.5rem 1rem;font-size:.85rem;font-weight:600;color:#2B1B14;
+}
+.abt-pill-icon{width:28px;height:28px;border-radius:50%;background:rgba(200,155,90,0.12);display:flex;align-items:center;justify-content:center;}
+.abt-pill-icon svg{width:15px;height:15px;stroke:#C89B5A;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+
+.abt-story-img{border-radius:16px;overflow:hidden;aspect-ratio:4/3;background:linear-gradient(135deg,#3a2d1e 0%,#2b1b14 100%);display:flex;align-items:center;justify-content:center;}
+.abt-story-img img{width:100%;height:100%;object-fit:cover;display:block;}
+.abt-story-img-placeholder{opacity:.25;}
+
+/* Top 3 value cards */
+.abt-top-values{padding:2.4rem 0 1.2rem;background:#faf8f4;}
+.abt-top-values-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+@media(max-width:860px){.abt-top-values-grid{grid-template-columns:1fr;}}
+.abt-top-value-card{background:#fff;border:1px solid rgba(200,155,90,0.18);border-radius:14px;padding:1.25rem;box-shadow:0 2px 12px rgba(43,27,20,0.07);}
+.abt-top-value-card h3{font-size:1rem;color:#2B1B14;margin:.55rem 0 .45rem;font-weight:700;}
+.abt-top-value-card p{font-size:.85rem;color:#6b5c50;line-height:1.55;margin:0 0 .8rem;}
+
+/* What Drives Us (4 icon cards 2x2) */
+.abt-values-section{padding:5rem 0;background:#fff;}
+.abt-section-header{text-align:center;margin-bottom:3rem;}
+.abt-section-header .kicker{text-transform:uppercase;letter-spacing:2px;font-size:0.8rem;color:#C89B5A;font-weight:700;display:block;margin-bottom:.6rem;}
+.abt-section-header h2{font-size:clamp(1.5rem,2.5vw,2rem);color:#2B1B14;font-weight:700;margin:0;}
+.abt-section-header p{color:#9e856d;margin:.5rem auto 0;max-width:480px;font-size:.95rem;}
+.abt-values-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem;}
+@media(max-width:560px){.abt-values-grid{grid-template-columns:1fr;}}
+.abt-value-card{
+  background:#faf8f4;border-radius:16px;padding:2rem;
+  border:1px solid rgba(200,155,90,0.12);
+  display:flex;flex-direction:column;gap:.75rem;
+  transition:transform .25s,box-shadow .25s;
+}
+.abt-value-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(43,27,20,0.1);}
+.abt-value-icon{width:52px;height:52px;border-radius:50%;background:rgba(200,155,90,0.1);border:1.5px solid rgba(200,155,90,0.25);display:flex;align-items:center;justify-content:center;}
+.abt-value-icon svg{width:24px;height:24px;stroke:#C89B5A;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.abt-value-card h3{font-size:1rem;font-weight:700;color:#2B1B14;margin:0;}
+.abt-value-card p{font-size:.88rem;color:#6b5c50;line-height:1.6;margin:0;flex:1;}
+.abt-val-btn{
+  display:inline-block;margin-top:.25rem;
+  background:linear-gradient(135deg,#C89B5A,#A66A3F);color:#fff;
+  border:none;border-radius:8px;padding:.5rem 1.1rem;
+  font-size:.82rem;font-weight:700;cursor:pointer;
+  text-decoration:none;transition:opacity .2s;
+}
+.abt-val-btn:hover{opacity:.85;}
+
+/* Team Section */
+.abt-team{padding:5rem 0;background:#faf8f4;}
+.abt-team .abt-section-header .kicker{color:#C89B5A;}
+.abt-team .abt-section-header h2{color:#2B1B14;}
+.abt-team .abt-section-header p{color:#6b5c50;}
+.abt-team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.75rem;margin-top:2.5rem;}
+@media(max-width:768px){.abt-team-grid{grid-template-columns:1fr;}}
+.abt-team-card{background:#fff;border:1px solid rgba(200,155,90,0.15);border-radius:16px;overflow:hidden;transition:transform .25s,box-shadow .25s;box-shadow:0 2px 12px rgba(43,27,20,0.07);}
+.abt-team-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(43,27,20,0.13);}
+.abt-team-photo{aspect-ratio:1;background:linear-gradient(135deg,#f0ece5 0%,#e8e0d4 100%);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.abt-team-photo img{width:100%;height:100%;object-fit:cover;display:block;}
+.abt-team-avatar-fallback{font-size:4rem;opacity:.65;}
+.abt-team-info{padding:1.25rem 1.5rem 1.5rem;}
+.abt-team-info h4{font-size:1rem;font-weight:700;color:#2B1B14;margin:0 0 .25rem;}
+.abt-team-info .role{font-size:.82rem;color:#C89B5A;font-weight:600;letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:.4rem;}
+.abt-team-info p{font-size:.85rem;color:#6b5c50;line-height:1.55;margin:0;}
+
+/* Team Photo */
+.abt-team-photo-banner{margin-top:3rem;border-radius:16px;overflow:hidden;aspect-ratio:21/9;background:linear-gradient(135deg,#2b1b14 0%,#1a110b 100%);display:flex;align-items:center;justify-content:center;}
+.abt-team-photo-banner img{width:100%;height:100%;object-fit:cover;display:block;}
+.abt-team-photo-banner-placeholder{opacity:.35;text-align:center;color:#C89B5A;font-size:.9rem;}
+</style>
+
 <!-- Hero -->
-<section class="about-hero">
+<section class="abt-hero page-dark-hero{% if hero_images.get('about') %} has-hero-bg{% endif %}"{% if hero_images.get('about') %} style="background-image: url('{{ hero_images.about }}')"{% endif %}>
   <div class="container">
     <h1>Our Story</h1>
     <p>Where tradition meets technology in every piece of wood.</p>
   </div>
 </section>
 
-<!-- Story -->
-<section class="section">
-  <div class="container about-story">
-    <div class="story-text">
-      <h2>Crafting with <span class="text-accent">Purpose</span></h2>
-      <p>MakeinWood was born from a simple belief: that beautifully crafted wood products deserve to reach every home. We combine the timeless art of woodworking with modern CNC technology to create pieces that are precise, durable, and full of character.</p>
-      <p>Every product in our collection is designed with care and crafted with responsibly sourced wood. From kitchen essentials to decorative masterpieces, we pour our passion into every grain.</p>
-    </div>
-    <div class="story-image">
-      <img src="/static/images/workshop.jpg" alt="MakeinWood workshop" onerror="this.style.display='none'">
-    </div>
-  </div>
-</section>
-
-<!-- Values -->
-<section class="section" style="background:var(--color-neutral);">
-  <div class="container text-center">
-    <h2>What Drives Us</h2>
-    <div class="values-grid">
-      <div class="value-card">
-        <div class="value-icon">🌿</div>
+<!-- Top Value Cards -->
+<section class="abt-top-values">
+  <div class="container">
+    <div class="abt-top-values-grid">
+      <div class="abt-top-value-card">
+        <div class="abt-value-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
         <h3>Sustainability</h3>
-        <p>We source responsibly and minimise waste in every production run.</p>
+        <p>Eco-conscious materials and responsible production in every crafted piece.</p>
+        <a href="/contact" class="abt-val-btn">Book Now</a>
       </div>
-      <div class="value-card">
-        <div class="value-icon">🎯</div>
+      <div class="abt-top-value-card">
+        <div class="abt-value-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg></div>
         <h3>Precision</h3>
-        <p>CNC routing ensures every cut is exact, every detail intentional.</p>
+        <p>Measured craftsmanship with CNC-level accuracy and artisan finishing standards.</p>
+        <a href="/contact" class="abt-val-btn">Book Now</a>
       </div>
-      <div class="value-card">
-        <div class="value-icon">🤝</div>
+      <div class="abt-top-value-card">
+        <div class="abt-value-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
         <h3>Community</h3>
-        <p>We empower local artisans and invest in skill development.</p>
+        <p>Empowering local artisans and creating long-term value for craft communities.</p>
+        <a href="/contact" class="abt-val-btn">Book Now</a>
       </div>
-      <div class="value-card">
-        <div class="value-icon">💡</div>
+    </div>
+  </div>
+</section>
+
+<!-- Story + Workshop Image -->
+<section class="abt-story">
+  <div class="container">
+    <div class="abt-story-grid">
+      <div class="abt-story-text">
+        <span class="kicker">Who We Are</span>
+        <h2>Crafting with Purpose</h2>
+        <p>MakeinWood was born from a simple belief: that beautifully crafted wood products deserve to reach every home. We combine the timeless art of woodworking with modern CNC technology to create pieces that are precise, durable and full of character.</p>
+        <p>Every product in our collection is designed with care and crafted from responsibly sourced wood. From kitchen essentials to decorative masterpieces, we pour our passion into every grain.</p>
+        <div class="abt-value-pills">
+          <span class="abt-pill">
+            <span class="abt-pill-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+            Sustainability
+          </span>
+          <span class="abt-pill">
+            <span class="abt-pill-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg></span>
+            Precision
+          </span>
+          <span class="abt-pill">
+            <span class="abt-pill-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            Community
+          </span>
+        </div>
+      </div>
+      <div class="abt-story-img">
+        <img src="/static/images/WhatsApp_Image_2026-02-12_at_7.54.02_AM_04bbe714.jpeg" alt="MakeinWood workshop"
+             onerror="this.style.display='none';this.parentElement.innerHTML+='<div class=\'abt-story-img-placeholder\'><svg width=\'80\' height=\'80\' viewBox=\'0 0 48 48\' fill=\'none\' stroke=\'rgba(200,155,90,0.5)\' stroke-width=\'1.2\' stroke-linecap=\'round\'><path d=\'M6 12 Q12 10 18 12 Q24 14 30 12 Q36 10 42 12\'/><path d=\'M6 24 Q12 22 18 24 Q24 26 30 24 Q36 22 42 24\'/><path d=\'M6 36 Q12 34 18 36 Q24 38 30 36 Q36 34 42 36\'/></svg></div>'">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- What Drives Us — 4 Value Cards -->
+<section class="abt-values-section">
+  <div class="container">
+    <div class="abt-section-header">
+      <span class="kicker">Our Values</span>
+      <h2>What Drives Us</h2>
+      <p>Four principles that guide every piece we craft and every relationship we build.</p>
+    </div>
+    <div class="abt-values-grid">
+      <div class="abt-value-card">
+        <div class="abt-value-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3>Sustainability</h3>
+        <p>We source responsibly and minimise waste in every production run. Every piece is made to last generations.</p>
+        <a href="/contact" class="abt-val-btn">Book Now</a>
+      </div>
+      <div class="abt-value-card">
+        <div class="abt-value-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg></div>
+        <h3>Precision</h3>
+        <p>CNC routing ensures every cut is exact, every detail intentional. Tolerances measured in fractions of millimetres.</p>
+        <a href="/contact" class="abt-val-btn">Book Now</a>
+      </div>
+      <div class="abt-value-card">
+        <div class="abt-value-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <h3>Community</h3>
+        <p>We empower local artisans, invest in skill development and bring quality woodcraft to every corner of the region.</p>
+        <a href="/contact" class="abt-val-btn">Book Now</a>
+      </div>
+      <div class="abt-value-card">
+        <div class="abt-value-icon"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
         <h3>Innovation</h3>
-        <p>AI-powered design and personalisation set us apart.</p>
+        <p>AI-powered design, social ordering and personalisation set us apart — combining tradition with tomorrow's tools.</p>
+        <a href="/contact" class="abt-val-btn">Book Now</a>
       </div>
     </div>
   </div>
 </section>
 
-<!-- Team -->
-<section class="section">
-  <div class="container text-center">
-    <h2>Meet the Team</h2>
-    <p class="section-subtitle">The artisans and engineers behind MakeinWood.</p>
-    <div class="team-grid">
-      <div class="team-card">
-        <div class="team-avatar">👨‍🎨</div>
-        <h4>Founder & Lead Designer</h4>
-        <p>Bringing two decades of woodworking expertise to every project.</p>
+<!-- Team Section -->
+<section class="abt-team">
+  <div class="container">
+    <div class="abt-section-header">
+      <span class="kicker">The People</span>
+      <h2>Meet the Team</h2>
+      <p>The artisans and engineers behind every piece from MakeinWood.</p>
+    </div>
+    <div class="abt-team-grid">
+      <div class="abt-team-card">
+        <div class="abt-team-photo">
+          <img src="/static/images/WhatsApp_Image_2026-02-12_at_7.36.30_AM_4ec4f279.jpeg" alt="Founder"
+               onerror="this.style.display='none';this.parentElement.innerHTML='<div class=\'abt-team-avatar-fallback\'>👨‍🎨</div>'">
+        </div>
+        <div class="abt-team-info">
+          <h4>Ahmed Al Rashidi</h4>
+          <span class="role">Founder &amp; Lead Designer</span>
+          <p>Bringing two decades of woodworking expertise to every project. Passionate about bridging craft tradition and modern design.</p>
+        </div>
       </div>
-      <div class="team-card">
-        <div class="team-avatar">👩‍💻</div>
-        <h4>Tech Lead</h4>
-        <p>Building the AI engines that power our platform.</p>
+      <div class="abt-team-card">
+        <div class="abt-team-photo">
+          <img src="/static/images/WhatsApp_Image_2026-02-12_at_7.36.30_AM_5d71f068.jpeg" alt="Tech Lead"
+               onerror="this.style.display='none';this.parentElement.innerHTML='<div class=\'abt-team-avatar-fallback\'>👩‍💻</div>'">
+        </div>
+        <div class="abt-team-info">
+          <h4>Fatima Hassan</h4>
+          <span class="role">Tech Lead</span>
+          <p>Building the AI engines and digital platforms that power our social ordering and personalisation capabilities.</p>
+        </div>
       </div>
-      <div class="team-card">
-        <div class="team-avatar">🧑‍🔧</div>
-        <h4>Master Craftsman</h4>
-        <p>Operating our CNC machines with artisan-level finesse.</p>
+      <div class="abt-team-card">
+        <div class="abt-team-photo">
+          <img src="/static/images/WhatsApp_Image_2026-02-12_at_7.36.31_AM_12d56f65.jpeg" alt="Master Craftsman"
+               onerror="this.style.display='none';this.parentElement.innerHTML='<div class=\'abt-team-avatar-fallback\'>🧑‍🔧</div>'">
+        </div>
+        <div class="abt-team-info">
+          <h4>Khalid Mohammed</h4>
+          <span class="role">Master Craftsman</span>
+          <p>Operating our CNC machines with artisan-level finesse. Every cut, every joint — crafted to perfection.</p>
+        </div>
       </div>
+    </div>
+    <!-- Team photo banner -->
+    <div class="abt-team-photo-banner">
+      <img src="/static/images/WhatsApp_Image_2026-02-12_at_7.54.02_AM_1_634a3df1.jpeg" alt="MakeinWood team"
+           onerror="this.style.display='none';this.parentElement.innerHTML='<div class=\'abt-team-photo-banner-placeholder\'><svg width=\'64\' height=\'64\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'rgba(200,155,90,0.5)\' stroke-width=\'1.5\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><path d=\'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2\'/><circle cx=\'9\' cy=\'7\' r=\'4\'/><path d=\'M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75\'/></svg><p style=\'margin:.75rem 0 0;\'>Our Workshop Team</p></div>'">
     </div>
   </div>
 </section>
 
-<style>
-.about-hero{background:linear-gradient(135deg,var(--color-primary),var(--color-secondary));color:#fff;padding:5rem 0;text-align:center;}
-.about-hero h1{font-size:2.5rem;margin-bottom:.5rem;}
-.about-story{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;}
-.about-story img{width:100%;border-radius:var(--radius-lg);box-shadow:var(--shadow-md);}
-.values-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2rem;margin-top:2rem;}
-.value-card{background:#fff;padding:2rem;border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);}
-.value-icon{font-size:2.5rem;margin-bottom:.75rem;}
-.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2rem;margin-top:2rem;}
-.team-card{background:var(--color-neutral);padding:2rem;border-radius:var(--radius-lg);}
-.team-avatar{font-size:3rem;margin-bottom:.75rem;}
-.section-subtitle{color:#888;max-width:480px;margin:0 auto 1rem;}
-@media(max-width:768px){.about-story{grid-template-columns:1fr;}}
-</style>
 {% endblock %}

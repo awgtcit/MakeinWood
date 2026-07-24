@@ -1,165 +1,380 @@
 {% extends "base.html" %}
+{% set active_page = "services" %}
 {% block title %}Custom Woodworking Services — MakeinWood{% endblock %}
 {% block meta_description %}Book professional CNC routing, custom furniture design, wood restoration and carpentry consultation services from MakeinWood.{% endblock %}
 
 {% block content %}
+
+<style>
+/* ── Services Page Styles ─────────────────────────────── */
+/* .svc-hero background & base layout provided by .page-dark-hero in main.css */
+.svc-hero h1{font-size:clamp(2rem,5vw,3rem);font-weight:700;margin-bottom:.75rem;letter-spacing:-0.5px;}
+.svc-hero p{font-size:1.1rem;color:rgba(255,255,255,0.72);max-width:560px;margin:0 auto;line-height:1.7;}
+
+/* Service Cards */
+.svc-section{padding:5rem 0;background:#faf8f4;}
+.svc-section-header{text-align:center;margin-bottom:3rem;}
+.svc-section-header .kicker{text-transform:uppercase;letter-spacing:2px;font-size:0.8rem;color:#C89B5A;font-weight:700;margin-bottom:.6rem;}
+.svc-section-header h2{font-size:clamp(1.6rem,3vw,2.2rem);color:#2B1B14;font-weight:700;margin:0;}
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.75rem;}
+@media(max-width:900px){.svc-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:580px){.svc-grid{grid-template-columns:1fr;}}
+.svc-card{
+  background:#fff;border-radius:16px;padding:2rem 1.75rem 1.75rem;
+  box-shadow:0 2px 12px rgba(43,27,20,0.07);
+  display:flex;flex-direction:column;gap:.75rem;
+  transition:transform .25s,box-shadow .25s;
+  border:1px solid rgba(200,155,90,0.1);
+}
+.svc-card:hover{transform:translateY(-5px);box-shadow:0 12px 32px rgba(43,27,20,0.13);}
+.svc-card-icon{
+  width:56px;height:56px;border-radius:50%;
+  background:rgba(200,155,90,0.1);border:1.5px solid rgba(200,155,90,0.25);
+  display:flex;align-items:center;justify-content:center;margin-bottom:.25rem;
+}
+.svc-card-icon svg{width:26px;height:26px;stroke:#C89B5A;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.svc-card h3{font-size:1.05rem;font-weight:700;color:#2B1B14;margin:0;}
+.svc-card p{font-size:0.9rem;color:#6b5c50;line-height:1.6;flex:1;margin:0;}
+.svc-card .svc-meta{display:flex;align-items:center;gap:.75rem;font-size:.85rem;color:#9e856d;}
+.svc-card .svc-btn{
+  margin-top:.5rem;
+  background:linear-gradient(135deg,#C89B5A,#A66A3F);color:#fff;
+  border:none;border-radius:8px;padding:.6rem 1.25rem;
+  font-size:.85rem;font-weight:700;letter-spacing:.4px;cursor:pointer;
+  transition:opacity .2s,transform .15s;text-align:center;text-decoration:none;display:inline-block;
+}
+.svc-btn:hover{opacity:.88;transform:translateY(-1px);}
+
+/* Service Image Cards */
+.svc-img-section{padding:0 0 5rem;background:#faf8f4;}
+.svc-img-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;}
+@media(max-width:900px){.svc-img-grid{grid-template-columns:1fr;}}
+.svc-img-card{
+  position:relative;border-radius:16px;overflow:hidden;
+  min-height:260px;display:flex;flex-direction:column;justify-content:flex-end;
+  cursor:pointer;transition:transform .25s,box-shadow .25s;
+}
+.svc-img-card:hover{transform:translateY(-5px);box-shadow:0 20px 48px rgba(43,27,20,0.28);}
+.svc-img-card-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(20,12,7,0.88) 0%,rgba(20,12,7,0.2) 60%,transparent 100%);}
+.svc-img-card-content{position:relative;z-index:2;padding:1.75rem;}
+.svc-img-card-content h3{font-size:1.15rem;font-weight:700;color:#fff;margin:0 0 .4rem;}
+.svc-img-card-content p{font-size:.85rem;color:rgba(255,255,255,0.72);margin:0 0 1rem;line-height:1.5;}
+.svc-img-cta{
+  display:inline-block;
+  background:linear-gradient(135deg,#C89B5A,#A66A3F);color:#fff;
+  border:none;border-radius:8px;padding:.5rem 1.25rem;
+  font-size:.82rem;font-weight:700;cursor:pointer;letter-spacing:.4px;
+  text-decoration:none;transition:opacity .2s;
+}
+.svc-img-cta:hover{opacity:.88;}
+
+/* How It Works */
+.how-section{padding:5rem 0;background:#faf8f4;}
+.how-section .svc-section-header .kicker{color:#C89B5A;}
+.how-section .svc-section-header h2{color:#2B1B14;}
+.how-steps{display:flex;gap:2rem;justify-content:center;flex-wrap:wrap;margin-top:2.5rem;}
+.how-step{flex:1;min-width:200px;max-width:280px;text-align:center;padding:1.5rem;}
+.how-num{
+  width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(135deg,#C89B5A,#A66A3F);
+  color:#fff;display:inline-flex;align-items:center;justify-content:center;
+  font-size:1.4rem;font-weight:700;margin:0 auto .9rem;
+}
+.how-step h3{font-size:1rem;color:#2B1B14;font-weight:700;margin-bottom:.4rem;}
+.how-step p{font-size:.88rem;color:#6b5c50;line-height:1.6;margin:0;}
+
+/* CTA Banner — dark gradient provided by .page-dark-section in main.css */
+.svc-cta{
+  padding:5rem 0;text-align:center;
+}
+.svc-cta h2{font-size:clamp(1.6rem,3vw,2.2rem);color:#F6F0E6;font-weight:700;margin-bottom:.75rem;}
+.svc-cta p{font-size:1rem;color:rgba(246,240,230,0.7);max-width:520px;margin:0 auto 2rem;}
+.svc-cta-btn{
+  display:inline-block;
+  background:linear-gradient(135deg,#C89B5A,#A66A3F);color:#fff;
+  border:none;border-radius:10px;padding:.85rem 2.5rem;
+  font-size:1rem;font-weight:700;letter-spacing:.5px;cursor:pointer;
+  text-decoration:none;transition:opacity .2s,transform .2s;
+}
+.svc-cta-btn:hover{opacity:.88;transform:translateY(-2px);}
+
+/* Booking Modal */
+.svc-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2000;display:flex;align-items:center;justify-content:center;}
+.svc-modal{background:#fff;border-radius:16px;padding:2rem;max-width:480px;width:90%;position:relative;max-height:90vh;overflow-y:auto;}
+.svc-modal-close{position:absolute;top:1rem;right:1rem;background:none;border:none;font-size:1.5rem;cursor:pointer;color:#6b5c50;}
+.svc-modal h2{color:#2B1B14;margin-bottom:1.25rem;font-size:1.3rem;}
+.svc-form-group{margin-bottom:1rem;}
+.svc-form-group label{display:block;font-weight:600;margin-bottom:.3rem;font-size:.9rem;color:#2B1B14;}
+.svc-form-group input,.svc-form-group textarea{width:100%;padding:.65rem .8rem;border:1.5px solid #e0d5c8;border-radius:8px;font-size:.95rem;box-sizing:border-box;}
+.svc-form-group input:focus,.svc-form-group textarea:focus{outline:none;border-color:#C89B5A;}
+.slots-grid{display:flex;flex-wrap:wrap;gap:.5rem;}
+.slot-btn{padding:.4rem .8rem;border:1.5px solid #C89B5A;border-radius:6px;background:none;cursor:pointer;transition:all .2s;font-size:.85rem;}
+.slot-btn:hover,.slot-btn.selected{background:#C89B5A;color:#fff;border-color:#C89B5A;}
+.svc-submit-btn{width:100%;background:linear-gradient(135deg,#C89B5A,#A66A3F);color:#fff;border:none;border-radius:8px;padding:.75rem;font-size:1rem;font-weight:700;cursor:pointer;margin-top:.5rem;transition:opacity .2s;}
+.svc-submit-btn:hover{opacity:.88;}
+</style>
+
 <!-- Hero -->
-<section class="services-hero">
+<section class="svc-hero page-dark-hero{% if hero_images.get('services') %} has-hero-bg{% endif %}"{% if hero_images.get('services') %} style="background-image: url('{{ hero_images.services }}')"{% endif %}>
   <div class="container">
-    <h1>Our <span class="text-accent">Services</span></h1>
+    <h1>Our Services</h1>
     <p>Expert craftsmanship meets modern technology. Book a session with our skilled artisans.</p>
   </div>
 </section>
 
-<!-- Services List -->
-<section class="services-list section">
+<!-- Services Grid -->
+<section class="svc-section">
   <div class="container">
-    <div id="services-grid" class="services-grid">
-      <!-- Populated via JS -->
+    <div class="svc-section-header">
+      <p class="kicker">What We Offer</p>
+      <h2>Expert Woodworking Services</h2>
+    </div>
+    <div class="svc-grid" id="services-grid">
+      <!-- Static fallback cards shown while API loads -->
+      <div class="svc-card">
+        <div class="svc-card-icon"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
+        <h3>CNC Routing</h3>
+        <p>Precision cutting, engraving and 3D routing with computer-controlled accuracy for complex wood designs.</p>
+        <button class="svc-btn" onclick="openBooking('','CNC Routing')">Book Now</button>
+      </div>
+      <div class="svc-card">
+        <div class="svc-card-icon"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
+        <h3>Custom Furniture Design</h3>
+        <p>Bespoke tables, shelves, wardrobes and living room pieces crafted to your exact measurements and taste.</p>
+        <button class="svc-btn" onclick="openBooking('','Custom Furniture Design')">Book Now</button>
+      </div>
+      <div class="svc-card">
+        <div class="svc-card-icon"><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+        <h3>Furniture Restoration</h3>
+        <p>Expert repair, refinishing and restoration of antique and modern furniture to its original character.</p>
+        <button class="svc-btn" onclick="openBooking('','Furniture Restoration')">Book Now</button>
+      </div>
+      <div class="svc-card">
+        <div class="svc-card-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+        <h3>Home Decor Crafting</h3>
+        <p>Handcrafted wall art, clocks, frames and accent pieces that bring warmth and character to every room.</p>
+        <button class="svc-btn" onclick="openBooking('','Home Decor Crafting')">Book Now</button>
+      </div>
+      <div class="svc-card">
+        <div class="svc-card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg></div>
+        <h3>Wood Engraving</h3>
+        <p>Personalised laser and CNC engravings on wood — perfect for gifts, signage, awards and keepsakes.</p>
+        <button class="svc-btn" onclick="openBooking('','Wood Engraving')">Book Now</button>
+      </div>
+      <div class="svc-card">
+        <div class="svc-card-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <h3>Consultation</h3>
+        <p>One-on-one sessions with our master craftsmen to plan, design and visualise your custom wood project.</p>
+        <button class="svc-btn" onclick="openBooking('','Consultation')">Book Now</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Service Showcases -->
+<section class="svc-img-section">
+  <div class="container">
+    <div class="svc-img-grid">
+      <div class="svc-img-card" style="background:linear-gradient(135deg,#1a0e09 0%,#3a2d1e 50%,#2b1b14 100%);">
+        <div class="svc-img-card-overlay"></div>
+        <div class="svc-img-card-content">
+          <h3>CNC Routing</h3>
+          <p>Precision computer-guided cutting for complex wood designs, signs and personalised gifts.</p>
+          <button class="svc-img-cta" onclick="openBooking('','CNC Routing')">Book Now</button>
+        </div>
+      </div>
+      <div class="svc-img-card" style="background:linear-gradient(135deg,#2a1d0e 0%,#4a3520 50%,#3a2a14 100%);">
+        <div class="svc-img-card-overlay"></div>
+        <div class="svc-img-card-content">
+          <h3>Wood Crafting</h3>
+          <p>Bespoke tables, shelves and wardrobes crafted to your exact dimensions and style.</p>
+          <button class="svc-img-cta" onclick="openBooking('','Home Decor Crafting')">Book Now</button>
+        </div>
+      </div>
+      <div class="svc-img-card" style="background:linear-gradient(135deg,#0e1a10 0%,#1e3020 50%,#2b1b14 100%);">
+        <div class="svc-img-card-overlay"></div>
+        <div class="svc-img-card-content">
+          <h3>Wood Engraving</h3>
+          <p>Personalised laser and CNC engravings for signage, decor, keepsakes and gifts.</p>
+          <button class="svc-img-cta" onclick="openBooking('','Wood Engraving')">Book Now</button>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- How It Works -->
-<section class="how-it-works section" style="background:var(--color-neutral);">
-  <div class="container text-center">
-    <h2>How It Works</h2>
-    <div class="steps-row">
-      <div class="step-card">
-        <div class="step-number">1</div>
+<section class="how-section">
+  <div class="container">
+    <div class="svc-section-header">
+      <p class="kicker">Simple Process</p>
+      <h2>How It Works</h2>
+    </div>
+    <div class="how-steps">
+      <div class="how-step">
+        <div class="how-num">1</div>
         <h3>Choose a Service</h3>
-        <p>Browse our range of professional woodworking services.</p>
+        <p>Pick your required service and share your basic requirements with our team.</p>
       </div>
-      <div class="step-card">
-        <div class="step-number">2</div>
+      <div class="how-step">
+        <div class="how-num">2</div>
         <h3>Pick a Slot</h3>
-        <p>Select a date and time that works for you.</p>
+        <p>Select a convenient date and time for consultation, design discussion or execution.</p>
       </div>
-      <div class="step-card">
-        <div class="step-number">3</div>
+      <div class="how-step">
+        <div class="how-num">3</div>
         <h3>Confirm Booking</h3>
-        <p>Provide details and confirm. We'll handle the rest.</p>
+        <p>Confirm details and receive your booking confirmation from MakeInWood.</p>
       </div>
     </div>
   </div>
 </section>
 
+<!-- Bottom CTA -->
+<section class="svc-cta page-dark-section">
+  <div class="container">
+    <h2>Custom Woodworking &amp; Bespoke Services</h2>
+    <p>Expert craftsmanship meets modern technology. Book a session with our skilled artisans and bring your vision to life.</p>
+    <a href="/contact" class="svc-cta-btn">Book Now</a>
+  </div>
+</section>
+
 <!-- Booking Modal -->
-<div id="booking-modal" class="modal-overlay" style="display:none;">
-  <div class="modal-content">
-    <button class="modal-close" onclick="closeBookingModal()">&times;</button>
+<div id="booking-modal" class="svc-modal-overlay" style="display:none;">
+  <div class="svc-modal">
+    <button class="svc-modal-close" onclick="closeBookingModal()">&times;</button>
     <h2 id="bm-service-name">Book Service</h2>
     <form id="booking-form" onsubmit="submitBooking(event)">
       <input type="hidden" id="bm-service-id">
-      <div class="form-group">
+      <div class="svc-form-group">
         <label>Date</label>
         <input type="date" id="bm-date" required min="">
       </div>
-      <div class="form-group">
+      <div class="svc-form-group">
         <label>Available Slots</label>
         <div id="bm-slots" class="slots-grid"></div>
       </div>
-      <div class="form-group">
+      <div class="svc-form-group">
         <label>Notes (optional)</label>
         <textarea id="bm-notes" rows="3" placeholder="Describe your requirements..."></textarea>
       </div>
-      <button type="submit" class="btn btn-primary btn-full">Confirm Booking</button>
+      <button type="submit" class="svc-submit-btn">Confirm Booking</button>
     </form>
   </div>
 </div>
 
-<style>
-.services-hero{background:linear-gradient(135deg,var(--color-primary),var(--color-secondary));color:#fff;padding:5rem 0;text-align:center;}
-.services-hero h1{font-size:2.5rem;margin-bottom:.5rem;}
-.services-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2rem;}
-.service-card{background:#fff;border-radius:var(--radius-lg);padding:2rem;box-shadow:var(--shadow-md);transition:transform .2s;}
-.service-card:hover{transform:translateY(-4px);}
-.service-card h3{color:var(--color-primary);margin-bottom:.5rem;}
-.service-card .price{font-size:1.3rem;font-weight:700;color:var(--color-accent);margin:.5rem 0;}
-.service-card .duration{font-size:.9rem;color:#888;margin-bottom:1rem;}
-.steps-row{display:flex;gap:2rem;justify-content:center;margin-top:2rem;flex-wrap:wrap;}
-.step-card{flex:1;min-width:200px;max-width:260px;text-align:center;}
-.step-number{width:48px;height:48px;border-radius:50%;background:var(--color-primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700;margin-bottom:.75rem;}
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2000;display:flex;align-items:center;justify-content:center;}
-.modal-content{background:#fff;border-radius:var(--radius-lg);padding:2rem;max-width:480px;width:90%;position:relative;}
-.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:none;font-size:1.5rem;cursor:pointer;}
-.form-group{margin-bottom:1rem;}
-.form-group label{display:block;font-weight:600;margin-bottom:.25rem;}
-.form-group input,.form-group textarea{width:100%;padding:.6rem;border:1px solid #ddd;border-radius:var(--radius-sm);}
-.slots-grid{display:flex;flex-wrap:wrap;gap:.5rem;}
-.slot-btn{padding:.4rem .8rem;border:1px solid var(--color-primary);border-radius:var(--radius-sm);background:none;cursor:pointer;transition:all .2s;}
-.slot-btn:hover,.slot-btn.selected{background:var(--color-primary);color:#fff;}
-.btn-full{width:100%;}
-</style>
-
 <script>
-document.addEventListener('DOMContentLoaded', loadServices);
+(function(){
+  /* Icon map for API-loaded services */
+  const ICONS = {
+    cnc: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    design: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+    restoration: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
+    decor: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+    engraving: '<circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>',
+    consultation: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    default: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v4M12 16h.01"/>'
+  };
 
-async function loadServices(){
-  try{
-    const r=await fetch('/api/v1/bookings/services');
-    const d=await r.json();
-    const grid=document.getElementById('services-grid');
-    if(!d.data||!d.data.length){grid.innerHTML='<p>No services available at the moment.</p>';return;}
-    grid.innerHTML=d.data.map(s=>`
-      <div class="service-card">
-        ${s.image_url?`<img src="${s.image_url}" alt="${s.name}" style="width:100%;border-radius:var(--radius-md);margin-bottom:1rem;">`:''}
-        <h3>${s.name}</h3>
-        <p>${s.description||''}</p>
-        <div class="price">₹${Number(s.price).toLocaleString()}</div>
-        <div class="duration">${s.duration_minutes} minutes</div>
-        <button class="btn btn-secondary" onclick="openBooking('${s.id}','${s.name}')">Book Now</button>
-      </div>
-    `).join('');
-  }catch(e){console.error(e);}
-}
+  function getIcon(name) {
+    const lower = (name || '').toLowerCase();
+    if (lower.includes('cnc')) return ICONS.cnc;
+    if (lower.includes('design') || lower.includes('furniture')) return ICONS.design;
+    if (lower.includes('restor')) return ICONS.restoration;
+    if (lower.includes('decor') || lower.includes('home')) return ICONS.decor;
+    if (lower.includes('engrav')) return ICONS.engraving;
+    if (lower.includes('consult')) return ICONS.consultation;
+    return ICONS.default;
+  }
 
-let selectedSlot=null;
+  function escSvc(v) {
+    return String(v || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
 
-function openBooking(id,name){
-  document.getElementById('bm-service-id').value=id;
-  document.getElementById('bm-service-name').textContent='Book: '+name;
-  const dateInput=document.getElementById('bm-date');
-  const today=new Date().toISOString().split('T')[0];
-  dateInput.min=today;dateInput.value='';
-  document.getElementById('bm-slots').innerHTML='<p style="color:#888;">Select a date first.</p>';
-  selectedSlot=null;
-  document.getElementById('booking-modal').style.display='flex';
-}
+  async function loadServices() {
+    try {
+      const r = await fetch('/api/v1/bookings/services');
+      const d = await r.json();
+      if (!d.data || !d.data.length) return; // keep static fallback cards
+      const grid = document.getElementById('services-grid');
+      grid.innerHTML = d.data.map(s => `
+        <div class="svc-card">
+          <div class="svc-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#C89B5A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${getIcon(s.name)}</svg></div>
+          <h3>${escSvc(s.name)}</h3>
+          <p>${escSvc(s.description)}</p>
+          <div class="svc-meta">
+            <span>₹${Number(s.price).toLocaleString('en-IN')}</span>
+            <span>&middot;</span>
+            <span>${escSvc(String(s.duration_minutes))} min</span>
+          </div>
+          <button class="svc-btn" onclick="openBooking('${escSvc(String(s.id))}','${escSvc(s.name)}')">Book Now</button>
+        </div>
+      `).join('');
+    } catch(e) { console.error('Services load error:', e); }
+  }
 
-function closeBookingModal(){document.getElementById('booking-modal').style.display='none';}
+  document.addEventListener('DOMContentLoaded', loadServices);
 
-document.getElementById('bm-date').addEventListener('change',async function(){
-  const sid=document.getElementById('bm-service-id').value;
-  const dt=this.value;
-  if(!dt)return;
-  try{
-    const r=await fetch(`/api/v1/bookings/services/${sid}/slots?date=${dt}`);
-    const d=await r.json();
-    const container=document.getElementById('bm-slots');
-    if(!d.data||!d.data.length){container.innerHTML='<p style="color:#888;">No slots available on this date.</p>';return;}
-    container.innerHTML=d.data.map(s=>`<button type="button" class="slot-btn" onclick="pickSlot(this,'${s}')">${s}</button>`).join('');
-  }catch(e){console.error(e);}
-});
+  let selectedSlot = null;
 
-function pickSlot(el,time){
-  document.querySelectorAll('.slot-btn').forEach(b=>b.classList.remove('selected'));
-  el.classList.add('selected');
-  selectedSlot=time;
-}
+  window.openBooking = function(id, name) {
+    document.getElementById('bm-service-id').value = id;
+    document.getElementById('bm-service-name').textContent = 'Book: ' + name;
+    const dateInput = document.getElementById('bm-date');
+    dateInput.min = new Date().toISOString().split('T')[0];
+    dateInput.value = '';
+    document.getElementById('bm-slots').innerHTML = '<p style="color:#9e856d;font-size:.9rem;">Select a date first.</p>';
+    selectedSlot = null;
+    document.getElementById('booking-modal').style.display = 'flex';
+  };
 
-async function submitBooking(e){
-  e.preventDefault();
-  if(!selectedSlot){alert('Please select a time slot.');return;}
-  const token=localStorage.getItem('access_token');
-  if(!token){alert('Please log in to book a service.');return;}
-  const body={service_id:document.getElementById('bm-service-id').value,booking_date:document.getElementById('bm-date').value,booking_time:selectedSlot,notes:document.getElementById('bm-notes').value};
-  try{
-    const r=await fetch('/api/v1/bookings',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(body)});
-    const d=await r.json();
-    if(r.ok){alert('Booking confirmed! We will contact you shortly.');closeBookingModal();}
-    else{alert(d.error?.message||'Booking failed.');}
-  }catch(e){alert('Network error.');}
-}
+  window.closeBookingModal = function() {
+    document.getElementById('booking-modal').style.display = 'none';
+  };
+
+  document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('bm-date').addEventListener('change', async function() {
+      const sid = document.getElementById('bm-service-id').value;
+      const dt = this.value;
+      if (!dt) return;
+      try {
+        const r = await fetch(`/api/v1/bookings/services/${encodeURIComponent(sid)}/slots?date=${encodeURIComponent(dt)}`);
+        const d = await r.json();
+        const container = document.getElementById('bm-slots');
+        if (!d.data || !d.data.length) { container.innerHTML = '<p style="color:#9e856d;font-size:.9rem;">No slots available on this date.</p>'; return; }
+        container.innerHTML = d.data.map(s => `<button type="button" class="slot-btn" onclick="pickSlot(this,'${escSvc(s)}')">${escSvc(s)}</button>`).join('');
+      } catch(e) { console.error(e); }
+    });
+  });
+
+  window.pickSlot = function(el, time) {
+    document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedSlot = time;
+  };
+
+  window.submitBooking = async function(e) {
+    e.preventDefault();
+    if (!selectedSlot) { alert('Please select a time slot.'); return; }
+    const token = localStorage.getItem('access_token');
+    if (!token) { alert('Please log in to book a service.'); return; }
+    const body = {
+      service_id: document.getElementById('bm-service-id').value,
+      booking_date: document.getElementById('bm-date').value,
+      booking_time: selectedSlot,
+      notes: document.getElementById('bm-notes').value
+    };
+    try {
+      const r = await fetch('/api/v1/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify(body)
+      });
+      const d = await r.json();
+      if (r.ok) { alert('Booking confirmed! We will contact you shortly.'); closeBookingModal(); }
+      else { alert((d.error && d.error.message) || 'Booking failed.'); }
+    } catch(e) { alert('Network error. Please try again.'); }
+  };
+}());
 </script>
 {% endblock %}

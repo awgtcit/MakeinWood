@@ -1,107 +1,309 @@
 {% extends "base.html" %}
+{% set active_page = "contact" %}
 {% block title %}Contact Us — MakeinWood{% endblock %}
 {% block meta_description %}Get in touch with MakeinWood for custom orders, wholesale enquiries, or general questions. We'd love to hear from you.{% endblock %}
 
 {% block content %}
-<section class="contact-hero">
+
+<style>
+/* ── Contact Page Styles ────────────────────────────────── */
+/* .ct-hero background & base layout provided by .page-dark-hero in main.css */
+.ct-hero h1{font-size:clamp(2rem,5vw,3rem);font-weight:700;margin-bottom:.75rem;}
+.ct-hero p{font-size:1.05rem;color:rgba(255,255,255,0.7);max-width:520px;margin:0 auto;}
+
+/* Main Grid */
+.ct-section{padding:5rem 0;background:#faf8f4;}
+.ct-grid{display:grid;grid-template-columns:1.2fr 0.8fr;gap:3rem;align-items:start;}
+@media(max-width:860px){.ct-grid{grid-template-columns:1fr;}}
+
+/* Form Card */
+.ct-form-card{
+  background:#fff;border-radius:16px;padding:2.5rem;
+  box-shadow:0 2px 16px rgba(43,27,20,0.08);
+  border:1px solid rgba(200,155,90,0.08);
+}
+.ct-form-card h2{font-size:1.3rem;font-weight:700;color:#2B1B14;margin:0 0 1.5rem;}
+.ct-form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+@media(max-width:540px){.ct-form-row{grid-template-columns:1fr;}}
+.ct-fg{margin-bottom:1.1rem;}
+.ct-fg label{display:block;font-weight:700;font-size:.85rem;color:#2B1B14;margin-bottom:.35rem;letter-spacing:.2px;}
+.ct-fg input,.ct-fg select,.ct-fg textarea{
+  width:100%;padding:.65rem .85rem;
+  border:1.5px solid #e0d5c8;border-radius:8px;
+  font-size:.92rem;box-sizing:border-box;
+  background:#faf8f4;color:#2B1B14;
+  transition:border-color .2s;
+}
+.ct-fg input:focus,.ct-fg select:focus,.ct-fg textarea:focus{
+  outline:none;border-color:#C89B5A;background:#fff;
+}
+.ct-fg textarea{resize:vertical;}
+
+/* Custom Select */
+.ct-select{position:relative;}
+.ct-select-btn{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+  padding:.65rem .85rem;border:1.5px solid #e0d5c8;border-radius:8px;
+  font-size:.92rem;background:#faf8f4;color:#2B1B14;cursor:pointer;
+  text-align:left;transition:border-color .2s,background .2s;
+}
+.ct-select-btn:focus-visible,.ct-select.is-open .ct-select-btn{outline:none;border-color:#C89B5A;background:#fff;}
+.ct-select-chev{width:18px;height:18px;min-width:18px;fill:none;stroke:#C89B5A;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s;}
+.ct-select.is-open .ct-select-chev{transform:rotate(180deg);}
+.ct-select-list{
+  position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:20;
+  margin:0;padding:.35rem;list-style:none;
+  background:#fff;border:1.5px solid #e0d5c8;border-radius:10px;
+  box-shadow:0 8px 24px rgba(43,27,20,0.14);
+  max-height:260px;overflow-y:auto;
+  opacity:0;visibility:hidden;transform:translateY(-4px);
+  transition:opacity .15s,transform .15s,visibility .15s;
+}
+.ct-select.is-open .ct-select-list{opacity:1;visibility:visible;transform:translateY(0);}
+.ct-select-list li{
+  padding:.55rem .75rem;border-radius:6px;font-size:.9rem;color:#2B1B14;cursor:pointer;
+  transition:background .12s,color .12s;
+}
+.ct-select-list li:hover,.ct-select-list li.is-active{background:rgba(200,155,90,0.14);}
+.ct-select-list li.is-selected{color:#A66A3F;font-weight:700;background:rgba(200,155,90,0.1);}
+.ct-submit-btn{
+  width:100%;
+  background:linear-gradient(135deg,#C89B5A,#A66A3F);color:#fff;
+  border:none;border-radius:10px;padding:.8rem;
+  font-size:1rem;font-weight:700;cursor:pointer;
+  margin-top:.25rem;transition:opacity .2s,transform .2s;
+}
+.ct-submit-btn:hover{opacity:.88;transform:translateY(-1px);}
+.ct-status{margin-top:.85rem;font-size:.9rem;border-radius:8px;padding:.65rem .9rem;display:none;}
+.ct-status.success{background:#e8f6ef;color:#1a7a47;display:block;}
+.ct-status.error{background:#fdf0ef;color:#c0392b;display:block;}
+
+/* Info Panel */
+.ct-info-panel{display:flex;flex-direction:column;gap:1.25rem;}
+.ct-info-card{
+  background:#fff;border-radius:16px;padding:1.5rem;
+  border:1px solid rgba(200,155,90,0.1);
+  box-shadow:0 1px 8px rgba(43,27,20,0.05);
+  display:flex;gap:1rem;align-items:flex-start;
+}
+.ct-info-icon{
+  width:44px;height:44px;min-width:44px;border-radius:50%;
+  background:rgba(200,155,90,0.1);border:1.5px solid rgba(200,155,90,0.2);
+  display:flex;align-items:center;justify-content:center;
+}
+.ct-info-icon svg{width:20px;height:20px;stroke:#C89B5A;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.ct-info-text h4{font-size:.9rem;font-weight:700;color:#2B1B14;margin:0 0 .3rem;}
+.ct-info-text p{font-size:.85rem;color:#6b5c50;margin:0;line-height:1.55;}
+.ct-info-text p a{color:#A66A3F;text-decoration:none;transition:color .2s;}
+.ct-info-text p a:hover{color:#C89B5A;text-decoration:underline;}
+.ct-info-text small{font-size:.8rem;color:#9e856d;}
+.ct-wa-btn{
+  display:inline-block;margin-top:.6rem;
+  background:linear-gradient(135deg,#25D366,#20b25a);color:#fff;
+  border:none;border-radius:8px;padding:.5rem 1.2rem;
+  font-size:.85rem;font-weight:700;cursor:pointer;
+  text-decoration:none;transition:opacity .2s;
+}
+.ct-wa-btn:hover{opacity:.85;}
+</style>
+
+<!-- Hero -->
+<section class="ct-hero page-dark-hero{% if hero_images.get('contact') %} has-hero-bg{% endif %}"{% if hero_images.get('contact') %} style="background-image: url('{{ hero_images.contact }}')"{% endif %}>
   <div class="container">
     <h1>Get In Touch</h1>
     <p>Have a question or custom requirement? We'd love to hear from you.</p>
   </div>
 </section>
 
-<section class="section">
-  <div class="container contact-grid">
+<!-- Form + Info -->
+<section class="ct-section">
+  <div class="container ct-grid">
+
     <!-- Contact Form -->
-    <div class="contact-form-wrap">
+    <div class="ct-form-card">
       <h2>Send a Message</h2>
-      <form id="contact-form" onsubmit="submitContact(event)">
-        <div class="form-row">
-          <div class="form-group">
+      <form id="contact-form" onsubmit="submitContact(event)" novalidate>
+        <div class="ct-form-row">
+          <div class="ct-fg">
             <label for="cf-name">Full Name</label>
-            <input type="text" id="cf-name" required placeholder="Your name">
+            <input type="text" id="cf-name" required placeholder="Your name" autocomplete="name">
           </div>
-          <div class="form-group">
+          <div class="ct-fg">
             <label for="cf-email">Email</label>
-            <input type="email" id="cf-email" required placeholder="you@example.com">
+            <input type="email" id="cf-email" required placeholder="you@example.com" autocomplete="email">
           </div>
         </div>
-        <div class="form-group">
+        <div class="ct-fg">
           <label for="cf-phone">Phone (optional)</label>
-          <input type="tel" id="cf-phone" placeholder="+91-XXXXX XXXXX">
+          <input type="tel" id="cf-phone" placeholder="+971-XXXXX XXXXX" autocomplete="tel">
         </div>
-        <div class="form-group">
-          <label for="cf-subject">Subject</label>
-          <select id="cf-subject">
-            <option value="general">General Enquiry</option>
-            <option value="custom">Custom Order</option>
-            <option value="wholesale">Wholesale / Bulk Order</option>
-            <option value="support">Order Support</option>
-            <option value="booking">Service Booking</option>
-          </select>
+        <div class="ct-fg">
+          <label id="cf-subject-label">Subject</label>
+          <div class="ct-select" data-value="general">
+            <button type="button" class="ct-select-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="cf-subject-label">
+              <span class="ct-select-value">General Enquiry</span>
+              <svg class="ct-select-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <ul class="ct-select-list" role="listbox" tabindex="-1" aria-labelledby="cf-subject-label">
+              <li role="option" data-value="general" class="is-selected">General Enquiry</li>
+              <li role="option" data-value="custom">Custom Order</li>
+              <li role="option" data-value="wholesale">Wholesale / Bulk Order</li>
+              <li role="option" data-value="support">Order Support</li>
+              <li role="option" data-value="booking">Service Booking</li>
+            </ul>
+            <input type="hidden" id="cf-subject" value="general">
+          </div>
         </div>
-        <div class="form-group">
+        <div class="ct-fg">
           <label for="cf-message">Message</label>
           <textarea id="cf-message" rows="5" required placeholder="Tell us how we can help..."></textarea>
         </div>
-        <button type="submit" class="btn btn-primary">Send Message</button>
-        <p id="cf-status" style="margin-top:1rem;display:none;"></p>
+        <button type="submit" class="ct-submit-btn">Send Message</button>
+        <p id="cf-status" class="ct-status" aria-live="polite"></p>
       </form>
     </div>
 
-    <!-- Contact Info -->
-    <div class="contact-info">
-      <div class="info-block">
-        <h3>📍 Visit Us</h3>
-        <p>MakeinWood Workshop<br>Industrial Area Phase II<br>Chandigarh, India 160002</p>
+    <!-- Info Panel -->
+    <div class="ct-info-panel">
+      <div class="ct-info-card">
+        <div class="ct-info-icon"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <div class="ct-info-text">
+          <h4>Visit Us</h4>
+          <p>MakeinWood<br>Kadampuzha PO, Mukkilapeedika-Chaliyarkudam<br>Malappuram Dist, Kerala 676553</p>
+        </div>
       </div>
-      <div class="info-block">
-        <h3>📞 Call</h3>
-        <p>+91-9876543210</p>
-        <p style="font-size:.85rem;color:#888;">Mon – Sat, 9 AM – 6 PM IST</p>
+      <div class="ct-info-card">
+        <div class="ct-info-icon"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.62 3.47 2 2 0 0 1 3.61 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.72 16z"/></svg></div>
+        <div class="ct-info-text">
+          <h4>Call</h4>
+          <p><a href="tel:+917510202425">+91 751 020 2425</a></p>
+          <small>Mon – Sat, 9 AM – 6 PM IST</small>
+        </div>
       </div>
-      <div class="info-block">
-        <h3>✉️ Email</h3>
-        <p>hello@makeinwood.com</p>
+      <div class="ct-info-card">
+        <div class="ct-info-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+        <div class="ct-info-text">
+          <h4>Email</h4>
+          <p><a href="mailto:hello@makeinwood.com">hello@makeinwood.com</a></p>
+        </div>
       </div>
-      <div class="info-block">
-        <h3>💬 WhatsApp</h3>
-        <p>Chat with our AI assistant on WhatsApp for instant help.</p>
-        <a href="https://wa.me/919876543210" target="_blank" class="btn btn-outline" style="margin-top:.5rem;">Open WhatsApp</a>
+      <div class="ct-info-card">
+        <div class="ct-info-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <div class="ct-info-text">
+          <h4>WhatsApp</h4>
+          <p>Chat with our AI assistant for instant help with orders and bookings.</p>
+          <a href="https://wa.me/917510202425" target="_blank" rel="noopener noreferrer" class="ct-wa-btn">Open WhatsApp</a>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<style>
-.contact-hero{background:linear-gradient(135deg,var(--color-primary),var(--color-secondary));color:#fff;padding:5rem 0;text-align:center;}
-.contact-hero h1{font-size:2.5rem;margin-bottom:.5rem;}
-.contact-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:3rem;}
-.contact-form-wrap{background:#fff;padding:2rem;border-radius:var(--radius-lg);box-shadow:var(--shadow-md);}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
-.form-group{margin-bottom:1rem;}
-.form-group label{display:block;font-weight:600;margin-bottom:.25rem;font-size:.9rem;}
-.form-group input,.form-group select,.form-group textarea{width:100%;padding:.6rem .8rem;border:1px solid #ddd;border-radius:var(--radius-sm);font-size:.95rem;}
-.form-group textarea{resize:vertical;}
-.contact-info{display:flex;flex-direction:column;gap:1.5rem;}
-.info-block{background:var(--color-neutral);padding:1.5rem;border-radius:var(--radius-lg);}
-.info-block h3{margin-bottom:.5rem;}
-@media(max-width:768px){.contact-grid{grid-template-columns:1fr;}.form-row{grid-template-columns:1fr;}}
-</style>
-
 <script>
-function submitContact(e){
-  e.preventDefault();
-  const status=document.getElementById('cf-status');
-  status.style.display='block';
-  status.style.color='var(--color-primary)';
-  status.textContent='Sending...';
-  // In production, POST to an API endpoint
-  setTimeout(()=>{
-    status.style.color='green';
-    status.textContent='Thank you! We will get back to you within 24 hours.';
-    document.getElementById('contact-form').reset();
-  },1000);
-}
+(function(){
+  function escCt(v){ return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  /* ── Custom Select ── */
+  (function initSelect(){
+    const root = document.querySelector('.ct-select');
+    if(!root) return;
+    const btn = root.querySelector('.ct-select-btn');
+    const list = root.querySelector('.ct-select-list');
+    const valueEl = root.querySelector('.ct-select-value');
+    const hidden = root.querySelector('#cf-subject');
+    const opts = Array.from(list.querySelectorAll('li'));
+    let active = opts.findIndex(o => o.classList.contains('is-selected'));
+
+    function open(){
+      root.classList.add('is-open');
+      btn.setAttribute('aria-expanded','true');
+      setActive(active < 0 ? 0 : active);
+      list.focus();
+    }
+    function close(){
+      root.classList.remove('is-open');
+      btn.setAttribute('aria-expanded','false');
+    }
+    function setActive(i){
+      active = i;
+      opts.forEach((o,idx) => o.classList.toggle('is-active', idx === i));
+      if(opts[i]) opts[i].scrollIntoView({block:'nearest'});
+    }
+    function choose(i){
+      active = i;
+      opts.forEach(o => o.classList.remove('is-selected'));
+      opts[i].classList.add('is-selected');
+      valueEl.textContent = opts[i].textContent;
+      hidden.value = opts[i].dataset.value;
+      root.dataset.value = opts[i].dataset.value;
+      close(); btn.focus();
+    }
+
+    btn.addEventListener('click', () => root.classList.contains('is-open') ? close() : open());
+    opts.forEach((o,i) => o.addEventListener('click', () => choose(i)));
+    document.addEventListener('click', e => { if(!root.contains(e.target)) close(); });
+
+    const form = root.closest('form');
+    if(form) form.addEventListener('reset', () => setTimeout(() => choose(0), 0));
+
+    root.addEventListener('keydown', e => {
+      const isOpen = root.classList.contains('is-open');
+      if(e.key === 'Escape'){ close(); btn.focus(); }
+      else if(e.key === 'ArrowDown'){ e.preventDefault(); isOpen ? setActive(Math.min(active+1, opts.length-1)) : open(); }
+      else if(e.key === 'ArrowUp'){ e.preventDefault(); if(isOpen) setActive(Math.max(active-1, 0)); }
+      else if((e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); isOpen ? choose(active) : open(); }
+    });
+  }());
+
+  window.submitContact = function(e){
+    e.preventDefault();
+    const name = document.getElementById('cf-name').value.trim();
+    const email = document.getElementById('cf-email').value.trim();
+    const message = document.getElementById('cf-message').value.trim();
+    const status = document.getElementById('cf-status');
+
+    if(!name || !email || !message){
+      status.className = 'ct-status error';
+      status.textContent = 'Please fill in all required fields.';
+      return;
+    }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+      status.className = 'ct-status error';
+      status.textContent = 'Please enter a valid email address.';
+      return;
+    }
+
+    const btn = document.querySelector('.ct-submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    status.className = 'ct-status';
+    status.textContent = '';
+
+    fetch('/api/v1/notifications/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: name,
+        email: email,
+        phone: document.getElementById('cf-phone').value.trim(),
+        subject: document.getElementById('cf-subject').value,
+        message: message
+      })
+    }).then(function(res){
+      if(!res.ok) throw new Error('send_failed');
+      return res.json();
+    }).then(function(){
+      status.className = 'ct-status success';
+      status.textContent = 'Thank you, ' + escCt(name.split(' ')[0]) + '! We will get back to you within 24 hours.';
+      document.getElementById('contact-form').reset();
+    }).catch(function(){
+      status.className = 'ct-status error';
+      status.textContent = 'Could not send your message. Please try again, or reach us on WhatsApp.';
+    }).finally(function(){
+      btn.disabled = false;
+      btn.textContent = 'Send Message';
+    });
+  };
+}());
 </script>
 {% endblock %}

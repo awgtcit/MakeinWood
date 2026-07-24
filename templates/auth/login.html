@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login — MakeinWood</title>
+    <title>Sign in — MakeinWood</title>
 
     <script>
       (function(){
@@ -13,7 +13,7 @@
     </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/main.css">
 
     <style>
@@ -26,73 +26,152 @@
             margin: 0;
             padding: 1rem;
         }
-        .login-container {
+
+        /* ── Split card ── */
+        .login-shell {
+            display: flex;
             width: 100%;
-            max-width: 420px;
-        }
-        .login-header {
-            text-align: center;
-            margin-bottom: 1.5rem;
-        }
-        .login-header .logo-text {
-            font-family: var(--font-heading);
-            font-size: 1.6rem;
-            font-weight: 700;
-            color: var(--color-primary);
-        }
-        .login-header .subtitle {
-            font-family: var(--font-body);
-            color: var(--color-text-secondary);
-            font-size: 0.9rem;
-            margin-top: 0.25rem;
-        }
-        .login-card {
+            max-width: 960px;
+            min-height: 600px;
             background: var(--color-surface);
             border: 1px solid var(--color-border);
             border-radius: var(--radius-lg);
-            padding: 2rem;
-            box-shadow: var(--shadow-md);
+            box-shadow: var(--shadow-xl, var(--shadow-lg));
+            overflow: hidden;
         }
-        .login-card h2 {
-            font-family: var(--font-heading);
-            font-size: 1.3rem;
-            color: var(--color-text);
-            margin: 0 0 0.25rem;
-            text-align: center;
+        .login-left {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2.5rem clamp(1.5rem, 5vw, 4rem);
+            position: relative;
+            overflow: hidden;
         }
-        .login-card .desc {
-            text-align: center;
-            color: var(--color-text-secondary);
-            font-size: 0.85rem;
-            margin: 0 0 1.5rem;
+        /* Soft mouse-follow aura behind the form */
+        .login-aura {
+            position: absolute;
+            width: 500px; height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(184,149,106,0.18), transparent 60%);
+            filter: blur(40px);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            z-index: 0;
         }
-        .form-group {
-            margin-bottom: 1.25rem;
-        }
-        .form-group label {
-            display: block;
-            font-weight: 600;
-            font-size: 0.85rem;
-            color: var(--color-text);
-            margin-bottom: 0.35rem;
-        }
-        .form-group input {
+        .login-left.hovering .login-aura { opacity: 1; }
+
+        .login-form {
+            position: relative;
+            z-index: 1;
             width: 100%;
-            padding: 10px 12px;
-            border: 1px solid var(--color-border);
+            max-width: 360px;
+            text-align: center;
+        }
+        .login-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+        .login-brand img { width: 40px; height: 40px; border-radius: 8px; }
+        .login-brand span {
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            color: var(--color-text);
+        }
+        .login-form h1 {
+            font-family: var(--font-heading);
+            font-size: clamp(1.8rem, 4vw, 2.4rem);
+            font-weight: 700;
+            color: var(--color-text);
+            margin: 0 0 1.25rem;
+        }
+
+        /* ── Social buttons ── */
+        .social-row { display: flex; justify-content: center; gap: 14px; }
+        .social-btn {
+            width: 48px; height: 48px;
+            display: flex; align-items: center; justify-content: center;
+            border: 2px solid var(--color-primary);
+            border-radius: 50%;
+            background: transparent;
+            color: var(--color-text);
+            cursor: pointer;
+            transition: background 0.35s, transform 0.35s, color 0.35s;
+        }
+        .social-btn svg { width: 22px; height: 22px; transition: transform 0.5s; }
+        .social-btn:hover {
+            background: var(--color-primary);
+            color: var(--color-primary-on);
+            transform: translateY(-2px);
+        }
+        .social-btn:hover svg { transform: rotateY(360deg); }
+
+        .login-or {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--color-text-secondary);
+            margin: 1.1rem 0 1.25rem;
+        }
+
+        /* ── Inputs with mouse-follow glow ── */
+        .miw-field { position: relative; margin-bottom: 1rem; text-align: left; }
+        .miw-field input {
+            width: 100%;
+            height: 52px;
+            padding: 0 44px 0 16px;
+            border: 2px solid var(--color-border);
             border-radius: var(--radius-md);
-            font-family: var(--font-body);
-            font-size: 0.95rem;
             background: var(--color-surface);
             color: var(--color-text);
-            box-sizing: border-box;
-            transition: border-color 0.15s;
-        }
-        .form-group input:focus {
+            font-family: var(--font-body);
+            font-size: 0.95rem;
             outline: none;
-            border-color: var(--color-border-focus);
-            box-shadow: var(--focus-ring);
+            box-sizing: border-box;
+            transition: background 0.2s, border-color 0.2s;
         }
+        .miw-field input:focus { background: var(--color-bg); border-color: var(--color-primary); }
+        .miw-field input::placeholder { color: var(--color-text-muted); }
+        .miw-field::before, .miw-field::after {
+            content: '';
+            position: absolute;
+            left: 0; right: 0;
+            height: 2px;
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            background: radial-gradient(30px circle at var(--mx, 50%) 50%, var(--color-primary) 0%, transparent 70%);
+        }
+        .miw-field::before { top: 0; }
+        .miw-field::after { bottom: 0; }
+        .miw-field.glow::before, .miw-field.glow::after { opacity: 1; }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px; top: 50%;
+            transform: translateY(-50%);
+            background: none; border: none;
+            cursor: pointer; padding: 0;
+            font-size: 1.05rem;
+            color: var(--color-text-secondary);
+            z-index: 6;
+        }
+
+        .forgot-link {
+            display: inline-block;
+            font-size: 0.82rem;
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            margin: 0.25rem 0 1.25rem;
+        }
+        .forgot-link:hover { color: var(--color-primary); }
+
+        /* ── Alerts ── */
         .alert {
             padding: 10px 14px;
             border-radius: var(--radius-md);
@@ -100,88 +179,68 @@
             margin-bottom: 1rem;
             display: none;
             line-height: 1.4;
+            text-align: left;
         }
-        .alert-error {
-            background: var(--color-error-subtle);
-            color: var(--color-error);
-            border: 1px solid var(--color-error);
-        }
-        .alert-success {
-            background: var(--color-success-subtle);
-            color: var(--color-success);
-            border: 1px solid var(--color-success);
-        }
+        .alert-error { background: var(--color-error-subtle); color: var(--color-error); border: 1px solid var(--color-error); }
+        .alert-success { background: var(--color-success-subtle); color: var(--color-success); border: 1px solid var(--color-success); }
+
+        /* ── Sign In button with shine sweep ── */
         .btn-login {
+            position: relative;
             width: 100%;
-            padding: 12px;
+            padding: 13px;
             border: none;
             border-radius: var(--radius-md);
             font-family: var(--font-body);
             font-size: 1rem;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             background: var(--color-primary);
             color: var(--color-primary-on);
-            transition: background 0.15s, transform 0.1s;
+            overflow: hidden;
+            transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
         }
-        .btn-login:hover { background: var(--color-primary-hover); }
-        .btn-login:active { transform: scale(0.98); }
-        .btn-login:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-login:hover { background: var(--color-primary-hover); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .btn-login:active { transform: translateY(0); }
+        .btn-login:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-login::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 40px; height: 100%;
+            background: rgba(255,255,255,0.35);
+            transform: skewX(-16deg) translateX(-200%);
+        }
+        .btn-login:hover::after { transition: transform 0.9s ease; transform: skewX(-16deg) translateX(600%); }
 
-        .login-footer {
-            text-align: center;
-            margin-top: 1.25rem;
-            font-size: 0.82rem;
-            color: var(--color-text-secondary);
-        }
-        .login-footer a {
-            color: var(--color-primary);
-            text-decoration: none;
-        }
-        .login-footer a:hover { text-decoration: underline; }
+        .login-footer { margin-top: 1.25rem; font-size: 0.82rem; }
+        .login-footer a { color: var(--color-text-secondary); text-decoration: none; }
+        .login-footer a:hover { color: var(--color-primary); }
 
-        /* Theme toggle */
+        /* ── Right image panel ── */
+        .login-right { display: none; flex: 1; position: relative; }
+        .login-right img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .login-right::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(120deg, rgba(26,20,16,0.35), rgba(26,20,16,0));
+        }
+        @media (min-width: 900px) { .login-right { display: block; } }
+
+        /* ── Theme toggle ── */
         .login-theme-toggle {
-            position: fixed;
-            top: 1rem;
-            right: 1rem;
+            position: fixed; top: 1rem; right: 1rem;
             background: var(--color-surface-alt);
             border: 1px solid var(--color-border);
             border-radius: var(--radius-full);
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            font-size: 1.1rem;
+            width: 40px; height: 40px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 1.1rem; z-index: 10;
         }
 
-        /* Password visibility toggle */
-        .password-wrapper {
-            position: relative;
-        }
-        .password-wrapper input {
-            padding-right: 40px;
-        }
-        .password-toggle {
-            position: absolute;
-            right: 10px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: none;
-            border: none;
-            cursor: pointer;
-            font-size: 1.1rem;
-            color: var(--color-text-secondary);
-            padding: 0;
-        }
-
-        /* Spinner */
         .spinner {
             display: inline-block;
-            width: 18px;
-            height: 18px;
+            width: 18px; height: 18px;
             border: 3px solid var(--color-primary-on);
             border-top-color: transparent;
             border-radius: 50%;
@@ -197,47 +256,48 @@
         <span class="theme-icon">🌙</span>
     </button>
 
-    <div class="login-container">
-        <div class="login-header">
-            <div class="logo-text">🪵 MAKE IN WOOD</div>
-            <div class="subtitle">Admin Portal</div>
-        </div>
+    <div class="login-shell">
+        <div class="login-left" id="loginLeft">
+            <div class="login-aura" id="loginAura"></div>
 
-        <div class="login-card">
-            <h2>Welcome back</h2>
-            <p class="desc">Sign in to your admin account</p>
+            <form class="login-form" id="loginForm">
+                <div class="login-brand">
+                    <img src="/static/images/logo.png" alt="MakeinWood">
+                    <span>MAKE IN WOOD</span>
+                </div>
 
-            <div class="alert alert-error" id="alertError"></div>
-            <div class="alert alert-success" id="alertSuccess"></div>
+                <h1>Admin sign in</h1>
 
-            <form id="loginForm">
-                <div class="form-group">
-                    <label for="email">Email</label>
-                    <input type="email" id="email" name="email"
-                           placeholder="admin@makeinwood.com"
+                <span class="login-or">Staff & administrators only</span>
+
+                <div class="alert alert-error" id="alertError"></div>
+                <div class="alert alert-success" id="alertSuccess"></div>
+
+                <div class="miw-field">
+                    <input type="email" id="email" name="email" placeholder="Email"
                            required autocomplete="email" autofocus>
                 </div>
 
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <div class="password-wrapper">
-                        <input type="password" id="password" name="password"
-                               placeholder="••••••••"
-                               required autocomplete="current-password">
-                        <button type="button" class="password-toggle" onclick="togglePassword()">
-                            <span id="eyeIcon">👁</span>
-                        </button>
-                    </div>
+                <div class="miw-field">
+                    <input type="password" id="password" name="password" placeholder="Password"
+                           required autocomplete="current-password">
+                    <button type="button" class="password-toggle" onclick="togglePassword()" aria-label="Show password">
+                        <span id="eyeIcon">👁</span>
+                    </button>
                 </div>
 
-                <button type="submit" class="btn-login" id="loginBtn">
-                    Sign In
-                </button>
-            </form>
+                <a href="#" class="forgot-link" onclick="return false;">Forgot your password?</a>
 
-            <div class="login-footer">
-                <a href="/">← Back to Store</a>
-            </div>
+                <button type="submit" class="btn-login" id="loginBtn">Sign In</button>
+
+                <div class="login-footer">
+                    <a href="/">← Back to Store</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="login-right">
+            <img src="/static/images/heroes/shop_hero.jpeg" alt="Handcrafted wood furniture by MakeinWood">
         </div>
     </div>
 
@@ -260,16 +320,34 @@
         function togglePassword() {
             var input = document.getElementById('password');
             var icon = document.getElementById('eyeIcon');
-            if (input.type === 'password') {
-                input.type = 'text';
-                icon.textContent = '🙈';
-            } else {
-                input.type = 'password';
-                icon.textContent = '👁';
-            }
+            if (input.type === 'password') { input.type = 'text'; icon.textContent = '🙈'; }
+            else { input.type = 'password'; icon.textContent = '👁'; }
         }
 
-        /* ── Login form submit ── */
+        /* ── Mouse-follow aura on the left panel ── */
+        (function(){
+            var left = document.getElementById('loginLeft');
+            var aura = document.getElementById('loginAura');
+            left.addEventListener('mousemove', function(ev){
+                var r = left.getBoundingClientRect();
+                aura.style.transform = 'translate(' + (ev.clientX - r.left - 250) + 'px,' + (ev.clientY - r.top - 250) + 'px)';
+            });
+            left.addEventListener('mouseenter', function(){ left.classList.add('hovering'); });
+            left.addEventListener('mouseleave', function(){ left.classList.remove('hovering'); });
+        })();
+
+        /* ── Mouse-follow glow border on inputs ── */
+        document.querySelectorAll('.miw-field').forEach(function(f){
+            var inp = f.querySelector('input');
+            inp.addEventListener('mousemove', function(ev){
+                var r = f.getBoundingClientRect();
+                f.style.setProperty('--mx', (ev.clientX - r.left) + 'px');
+            });
+            inp.addEventListener('mouseenter', function(){ f.classList.add('glow'); });
+            inp.addEventListener('mouseleave', function(){ f.classList.remove('glow'); });
+        });
+
+        /* ── Login form submit (unchanged working auth) ── */
         document.getElementById('loginForm').addEventListener('submit', function(e) {
             e.preventDefault();
 

@@ -235,6 +235,67 @@ class AuthService:
             **tokens,
         }
 
+    def login_or_create_oauth(self, email: str, first_name: str = "", last_name: str = "") -> dict:
+        """Log in (or create on first use) a user authenticated via an OAuth
+        provider. The caller MUST have already verified the email with the
+        provider. Returns the same shape as login()."""
+        email = email.lower().strip()
+
+        with ReadOnlyConnection() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT id, first_name, last_name FROM users WHERE email = ?", (email,)
+            )
+            row = cursor.fetchone()
+
+        if row:
+            user_id, first_name, last_name = row
+            with TransactionManager() as txn:
+                cursor = txn.cursor()
+                cursor.execute(
+                    "UPDATE users SET last_login_at = GETUTCDATE() WHERE id = ?", (user_id,)
+                )
+                txn.commit()
+        else:
+            user_id = str(uuid.uuid4())
+            # OAuth users have no password; store an unusable random hash so the
+            # NOT NULL constraint holds and password login is impossible for them.
+            pw_hash = hash_password(generate_token(32))
+            with TransactionManager() as txn:
+                cursor = txn.cursor()
+                self._insert_user_compat(
+                    cursor, user_id, email, pw_hash,
+                    first_name or email.split("@")[0], last_name or "",
+                )
+                cursor.execute("SELECT id FROM roles WHERE name = 'customer'")
+                role_row = cursor.fetchone()
+                if role_row:
+                    cursor.execute(
+                        "INSERT INTO user_roles (user_id, role_id, assigned_at) "
+                        "VALUES (?, ?, GETUTCDATE())",
+                        (user_id, role_row[0]),
+                    )
+                txn.commit()
+            audit_log("user.registered", resource_type="user", resource_id=user_id,
+                      details={"email": email, "via": "oauth"}, actor_id=user_id)
+
+        roles = self._get_user_roles(user_id)
+        tokens = self._generate_token_pair(user_id, roles, name=first_name)
+
+        audit_log("auth.login_success", resource_type="user", resource_id=user_id,
+                  details={"via": "oauth"}, actor_id=user_id)
+        logger.info("user_logged_in_oauth", user_id=user_id)
+        return {
+            "user": {
+                "id": user_id,
+                "email": email,
+                "first_name": first_name,
+                "last_name": last_name,
+                "roles": roles,
+            },
+            **tokens,
+        }
+
     def refresh_token(self, refresh_token: str) -> dict:
         """Refresh an access token using a valid refresh token."""
         from common.security import decode_jwt

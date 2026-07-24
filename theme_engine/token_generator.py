@@ -15,8 +15,8 @@ logger = structlog.get_logger(__name__)
 STYLE_MAP = {
     "luxury-artisan": {
         "border_radius": "2px",
-        "font_heading": "'Playfair Display', serif",
-        "font_body": "'Source Sans 3', sans-serif",
+        "font_heading": "'Cormorant Garamond', serif",
+        "font_body": "'Manrope', sans-serif",
         "shadow": "0 4px 6px rgba(0,0,0,0.07)",
         "spacing_unit": "8px",
     },

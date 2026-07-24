@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Signing you in… — MakeinWood</title>
+    <style>
+        body { font-family: system-ui, sans-serif; display: flex; align-items: center;
+               justify-content: center; min-height: 100vh; margin: 0; color: #6b5a45; }
+    </style>
+</head>
+<body>
+    <p>Signing you in…</p>
+
+    <script>
+        (function () {
+            var auth = {{ auth | tojson }};
+            try {
+                var token = auth.access_token;
+                var user = auth.user || {};
+                localStorage.setItem('miw_token', token);
+                localStorage.setItem('miw_refresh_token', auth.refresh_token || '');
+                localStorage.setItem('miw_user', JSON.stringify(user));
+
+                // Flush any pending add-to-cart item (parity with password login).
+                var pending = sessionStorage.getItem('miw_pending_cart');
+                if (pending) {
+                    sessionStorage.removeItem('miw_pending_cart');
+                    try {
+                        var pl = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+                        var cartKey = 'miw_cart_' + pl.sub;
+                        var cart = JSON.parse(localStorage.getItem(cartKey) || '[]');
+                        var item = JSON.parse(pending);
+                        var existing = cart.find(function (i) { return i.id === item.id; });
+                        if (existing) existing.quantity = (existing.quantity || 1) + 1;
+                        else cart.push(Object.assign({}, item, { quantity: 1 }));
+                        localStorage.setItem(cartKey, JSON.stringify(cart));
+                    } catch (e) {}
+                }
+
+                var roles = user.roles || [];
+                var isAdmin = roles.indexOf('super_admin') !== -1 ||
+                              roles.indexOf('admin') !== -1 ||
+                              roles.indexOf('store_manager') !== -1;
+                var redirectTo = sessionStorage.getItem('miw_redirect_after_login');
+                sessionStorage.removeItem('miw_redirect_after_login');
+                window.location.replace(redirectTo || (isAdmin ? '/admin' : '/'));
+            } catch (e) {
+                window.location.replace('/login?oauth_error=' + encodeURIComponent('Sign-in failed. Please try again.'));
+            }
+        })();
+    </script>
+</body>
+</html>

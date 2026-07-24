@@ -21,12 +21,12 @@
 <!-- Hero Images Tab -->
 <div id="tab-hero" class="tab-content">
     <div style="background:#f8f8f8;padding:1.5rem;border-radius:8px;margin-bottom:2rem;">
-        <h3 style="margin-bottom:1rem;">📤 Upload Hero Images (Max 5)</h3>
+        <h3 style="margin-bottom:1rem;">📤 Upload Hero Media (Max 5)</h3>
         <form id="upload-form" enctype="multipart/form-data">
-            <input type="file" id="file-input" name="files" multiple accept="image/*" 
+            <input type="file" id="file-input" name="files" multiple accept="image/*,video/*"
                    style="margin-bottom:1rem;padding:0.5rem;border:2px dashed #ccc;border-radius:4px;width:100%;">
-            <button type="submit" class="btn-admin btn-admin-primary">Upload Images</button>
-            <p style="color:#666;font-size:0.9rem;margin-top:0.5rem;">Select up to 5 images. Supported formats: JPG, PNG, GIF, WebP</p>
+            <button type="submit" class="btn-admin btn-admin-primary">Upload Media</button>
+            <p style="color:#666;font-size:0.9rem;margin-top:0.5rem;">Select up to 5 files. Images: JPG, PNG, GIF, WebP (max 10 MB). Videos: MP4, WebM, MOV (max 100 MB).</p>
         </form>
         <div id="upload-progress" style="display:none;margin-top:1rem;">
             <div style="background:#e0e0e0;border-radius:4px;height:24px;overflow:hidden;">
@@ -60,7 +60,7 @@
 <div id="tab-categories" class="tab-content" style="display:none;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
         <h3>Category Images</h3>
-        <select id="category-filter" onchange="loadCategoryImages()" 
+        <select id="category-filter" onchange="loadCategoryImages()"
                 style="padding:0.5rem 1rem;border:1px solid #ddd;border-radius:4px;">
             <option value="">All Categories</option>
             <option value="furniture">Furniture</option>
@@ -98,43 +98,44 @@
         <h3 id="modal-title" style="margin-bottom:1.5rem;">Add Hero Image</h3>
         <form id="hero-form">
             <input type="hidden" id="hero-id">
-            
+
             <label style="display:block;margin-bottom:1rem;">
-                <strong>Image URL *</strong>
-                <input type="text" id="hero-image-url" required 
+                <strong>Media URL *</strong>
+                <input type="text" id="hero-image-url" required
+                       placeholder="/static/images/photo.jpg or https://... or /static/images/video.mp4"
                        style="width:100%;padding:0.5rem;margin-top:0.25rem;border:1px solid #ddd;border-radius:4px;">
             </label>
-            
+
             <label style="display:block;margin-bottom:1rem;">
                 <strong>Title (HTML allowed)</strong>
-                <textarea id="hero-title" rows="2" 
+                <textarea id="hero-title" rows="2"
                           style="width:100%;padding:0.5rem;margin-top:0.25rem;border:1px solid #ddd;border-radius:4px;"></textarea>
             </label>
-            
+
             <label style="display:block;margin-bottom:1rem;">
                 <strong>Subtitle/Description</strong>
-                <textarea id="hero-subtitle" rows="3" 
+                <textarea id="hero-subtitle" rows="3"
                           style="width:100%;padding:0.5rem;margin-top:0.25rem;border:1px solid #ddd;border-radius:4px;"></textarea>
             </label>
-            
+
             <label style="display:block;margin-bottom:1rem;">
                 <strong>Button Text</strong>
-                <input type="text" id="hero-button-text" 
+                <input type="text" id="hero-button-text"
                        style="width:100%;padding:0.5rem;margin-top:0.25rem;border:1px solid #ddd;border-radius:4px;">
             </label>
-            
+
             <label style="display:block;margin-bottom:1rem;">
                 <strong>Button Link</strong>
-                <input type="text" id="hero-button-link" 
+                <input type="text" id="hero-button-link"
                        style="width:100%;padding:0.5rem;margin-top:0.25rem;border:1px solid #ddd;border-radius:4px;">
             </label>
-            
+
             <label style="display:block;margin-bottom:1.5rem;">
                 <strong>Sort Order</strong>
-                <input type="number" id="hero-sort-order" value="0" 
+                <input type="number" id="hero-sort-order" value="0"
                        style="width:100%;padding:0.5rem;margin-top:0.25rem;border:1px solid #ddd;border-radius:4px;">
             </label>
-            
+
             <div style="display:flex;gap:1rem;justify-content:flex-end;">
                 <button type="button" class="btn-admin" onclick="closeModal()">Cancel</button>
                 <button type="submit" class="btn-admin btn-admin-primary">Save</button>
@@ -173,12 +174,36 @@
     transition:box-shadow 0.2s;
 }
 .hero-image-card:hover { box-shadow:0 4px 12px rgba(0,0,0,0.1); }
-.hero-image-card img {
+.hero-image-card img,
+.hero-image-card video {
     width:200px;
     height:120px;
     object-fit:cover;
     border-radius:4px;
+    flex-shrink:0;
 }
+.hero-media-wrap {
+    position:relative;
+    flex-shrink:0;
+}
+.hero-media-wrap .change-media-btn {
+    position:absolute;
+    bottom:4px;
+    left:0;
+    right:0;
+    margin:0 4px;
+    padding:3px 0;
+    font-size:0.68rem;
+    border:none;
+    border-radius:3px;
+    cursor:pointer;
+    background:rgba(0,0,0,0.55);
+    color:#fff;
+    opacity:0;
+    transition:opacity 0.2s;
+}
+.hero-media-wrap:hover .change-media-btn { opacity:1; }
+.hero-media-status { font-size:0.68rem;color:#888;margin-top:3px;text-align:center;height:14px; }
 .hero-image-card .details { flex:1; }
 .hero-image-card .actions {
     display:flex;
@@ -302,12 +327,22 @@ function renderHeroImages() {
         return;
     }
 
+    const VIDEO_EXTS = /\.(mp4|webm|ogg|mov)(\?|$)/i;
     container.innerHTML = heroImages.map((img, index) => {
         // Strip HTML tags for alt text, but render title with innerHTML
         const plainTitle = (img.title || '').replace(/<[^>]*>/g, '') || 'Untitled';
+        const isVid = VIDEO_EXTS.test(img.image_url);
+        const mediaThumbnail = isVid
+            ? `<video src="${img.image_url}" style="width:200px;height:120px;object-fit:cover;border-radius:4px;" muted playsinline loop autoplay></video>`
+            : `<img src="${img.image_url}" alt="${plainTitle}">`;
         return `
         <div class="hero-image-card">
-            <img src="${img.image_url}" alt="${plainTitle}">
+            <div class="hero-media-wrap">
+                ${mediaThumbnail}
+                <button class="change-media-btn" onclick="document.getElementById('change-media-${img.id}').click()">📷 Change Media</button>
+                <input type="file" id="change-media-${img.id}" accept="image/*,video/*" style="display:none;" onchange="changeHeroMedia('${img.id}', this)">
+                <div id="change-media-status-${img.id}" class="hero-media-status"></div>
+            </div>
             <div class="details">
                 <h4 style="margin-bottom:0.5rem;" class="hero-title-render">${img.title || 'Untitled'}</h4>
                 <p style="color:#666;font-size:0.9rem;margin-bottom:0.5rem;">${img.subtitle || 'No description'}</p>
@@ -336,11 +371,21 @@ document.getElementById('upload-form').addEventListener('submit', async (e) => {
     const fileInput = document.getElementById('file-input');
     const files = fileInput.files;
 
-    if (!files.length) { alert('Please select at least one image'); return; }
-    if (files.length > 5) { alert('Maximum 5 images allowed'); return; }
+    if (!files.length) { alert('Please select at least one file'); return; }
+    if (files.length > 5) { alert('Maximum 5 files allowed'); return; }
     if (heroImages.length + files.length > 5) {
-        alert('You can only have 5 hero images total. Currently: ' + heroImages.length);
+        alert('You can only have 5 hero slides total. Currently: ' + heroImages.length);
         return;
+    }
+
+    // Per-file size validation
+    for (const file of files) {
+        const isVideo = file.type.startsWith('video/');
+        const maxBytes = isVideo ? 100 * 1024 * 1024 : 10 * 1024 * 1024;
+        if (file.size > maxBytes) {
+            alert(`"${file.name}" is too large. ${isVideo ? 'Videos max 100 MB' : 'Images max 10 MB'}.`);
+            return;
+        }
     }
 
     const formData = new FormData();
@@ -369,7 +414,7 @@ document.getElementById('upload-form').addEventListener('submit', async (e) => {
         }
 
         progressBar.style.width = '100%';
-        statusText.textContent = data.message + ' — Images saved to database.';
+        statusText.textContent = data.message + ' — Saved to database.';
         statusText.style.color = '#4caf50';
 
         fileInput.value = '';
@@ -384,6 +429,50 @@ document.getElementById('upload-form').addEventListener('submit', async (e) => {
         console.error('Hero upload error:', err);
     }
 });
+
+// ────────────────────────────────────────────────────
+// Change Media (upload replacement for existing card)
+// ────────────────────────────────────────────────────
+async function changeHeroMedia(id, input) {
+    const file = input.files[0];
+    if (!file) return;
+    const statusEl = document.getElementById('change-media-status-' + id);
+    const isVideo = file.type.startsWith('video/');
+    const maxBytes = isVideo ? 100 * 1024 * 1024 : 10 * 1024 * 1024;
+    if (file.size > maxBytes) {
+        statusEl.textContent = `✗ Too large (max ${isVideo ? '100 MB' : '10 MB'})`;
+        statusEl.style.color = '#f44336';
+        input.value = ''; return;
+    }
+    statusEl.textContent = 'Uploading...';
+    statusEl.style.color = '#888';
+    const formData = new FormData();
+    formData.append('files', file);
+    formData.append('image_type', 'raw');
+    try {
+        const upRes = await adminFetch('/api/v1/admin/page-editor/upload', { method: 'POST', body: formData });
+        if (!upRes) { statusEl.textContent = 'Session expired'; statusEl.style.color = '#f44336'; return; }
+        const upData = await upRes.json();
+        if (!upRes.ok || !upData.success) throw new Error(upData.message || 'Upload failed');
+        const newUrl = upData.data && upData.data.urls && upData.data.urls[0];
+        if (!newUrl) throw new Error('No URL returned');
+        const patchRes = await adminFetch('/api/v1/admin/page-editor/hero-images/' + id, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image_url: newUrl })
+        });
+        if (!patchRes) { statusEl.textContent = 'Save failed'; statusEl.style.color = '#f44336'; return; }
+        const patchData = await patchRes.json();
+        if (!patchData.success) throw new Error(patchData.message || 'Failed to update');
+        statusEl.textContent = '✓ Updated';
+        statusEl.style.color = '#4caf50';
+        setTimeout(() => loadHeroImages(), 800);
+    } catch (err) {
+        statusEl.textContent = '✗ ' + err.message;
+        statusEl.style.color = '#f44336';
+    }
+    input.value = '';
+}
 
 // ────────────────────────────────────────────────────
 // Hero Image CRUD (Add from URL / Edit / Delete)

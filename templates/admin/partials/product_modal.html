@@ -12,6 +12,17 @@
           <label>Product Name *</label>
           <input type="text" id="pm-name" required>
         </div>
+        <div class="form-group full">
+          <label>Category *</label>
+          <select id="pm-category" title="Category" aria-label="Category" onchange="pmToggleNewCategoryField(this.value)">
+            <option value="">Loading categories...</option>
+          </select>
+          <p class="field-help">Pick an existing category or choose Other to add a new one.</p>
+        </div>
+        <div class="form-group full pm-new-category-wrap is-hidden" id="pm-new-category-wrap">
+          <label>New Category Name *</label>
+          <input type="text" id="pm-new-category" placeholder="e.g. Bedroom, Office, Outdoor">
+        </div>
         <div class="form-group">
           <label>Price (₹) *</label>
           <input type="number" id="pm-price" step="0.01" required>
@@ -52,9 +63,27 @@
           <label>Tags (comma-separated)</label>
           <input type="text" id="pm-tags" placeholder="handmade, kitchen, decor">
         </div>
+        <!-- ── Link same-kind products (shared group) ── -->
+        <div class="form-group full">
+          <label>Variant group <span style="color:#888;font-weight:400;font-size:.8rem;">(optional — products with the same group link to each other on the storefront)</span></label>
+          <div class="pm-combo" id="pm-group-combo">
+            <input type="text" id="pm-variant-group-search" class="pm-combo-input" placeholder="Search a group or create one…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="pm-group-listbox" aria-autocomplete="list">
+            <input type="hidden" id="pm-variant-group">
+            <button type="button" class="pm-combo-clear" id="pm-group-clear" title="Clear group" aria-label="Clear group">&times;</button>
+            <ul class="pm-combo-list" id="pm-group-listbox" role="listbox"></ul>
+          </div>
+          <p class="field-help">Search existing groups or create a new one. Leave blank if this product isn't part of a set.</p>
+        </div>
+        <!-- ── Variants (material / size + own pricing) ── -->
+        <div class="form-group full">
+          <label>Variants <span style="color:#888;font-weight:400;font-size:.8rem;">(same model, different material/size — each with its own price, stock &amp; image)</span></label>
+          <div id="pm-variant-rows"></div>
+          <button type="button" class="btn btn-outline btn-sm" id="pm-add-variant" onclick="pmAddVariantRow()" style="margin-top:.5rem;">+ Add variant</button>
+          <p class="field-help">Leave empty if this product has no variations. The base Price above is used when there are no variants.</p>
+        </div>
         <!-- ── Image Upload (max 5) ── -->
         <div class="form-group full">
-          <label>Product Images <span style="color:#888;font-weight:400;font-size:.8rem;">(max 5 · jpg/png/webp)</span></label>
+          <label>Product Images * <span style="color:#888;font-weight:400;font-size:.8rem;">(max 5 · jpg/png/webp)</span></label>
           <div id="pm-img-dropzone" onclick="document.getElementById('pm-img-input').click()"
                style="border:2px dashed #d4c5b0;border-radius:10px;padding:1.5rem;text-align:center;cursor:pointer;transition:border-color .2s;background:#faf7f4;"
                ondragover="event.preventDefault();this.style.borderColor='#6A4A2F';"
@@ -83,8 +112,12 @@
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
 .form-group{display:flex;flex-direction:column;}
 .form-group.full{grid-column:1/-1;}
-.form-group label{font-weight:600;margin-bottom:.25rem;font-size:.85rem;}
-.form-group input,.form-group select,.form-group textarea{padding:.5rem;border:1px solid #ddd;border-radius:6px;}
+.form-group label{font-weight:600;margin-bottom:.35rem;font-size:.85rem;color:#3a2a1b;}
+.form-group input,.form-group select,.form-group textarea{padding:.75rem .9rem;border:1.5px solid #ddd6ca;border-radius:12px;background:#fff;font-family:inherit;font-size:.95rem;transition:border-color .15s,box-shadow .15s,transform .15s;}
+.is-hidden{display:none;}
+.form-group input::placeholder,.form-group textarea::placeholder{color:#a39a8d;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--admin-primary,#6A4A2F);box-shadow:0 0 0 3px rgba(106,74,47,.12);}
+.field-help{margin-top:.35rem;font-size:.78rem;line-height:1.4;color:#7b6c5b;}
 .admin-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:3000;display:flex;align-items:center;justify-content:center;}
 .admin-modal-content{background:#fff;border-radius:12px;padding:2rem;max-width:700px;width:95%;max-height:85vh;overflow-y:auto;}
 .wide-modal{max-width:800px;}
@@ -94,12 +127,130 @@
 .pm-img-thumb img{width:100%;height:100%;object-fit:cover;}
 .pm-img-thumb .pm-img-del{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;}
 .pm-img-thumb .pm-img-primary-badge{position:absolute;bottom:0;left:0;right:0;background:rgba(106,74,47,.85);color:#fff;font-size:.65rem;font-weight:700;text-align:center;padding:2px 0;letter-spacing:.04em;}
+.pm-variant-row{display:grid;grid-template-columns:56px 1.1fr 1fr 1fr .7fr 1fr auto;gap:.5rem;align-items:end;margin-bottom:.5rem;padding:.6rem;border:1px solid #ece4d8;border-radius:10px;background:#faf7f4;}
+.pm-var-img{width:52px;height:52px;border-radius:8px;border:1.5px dashed #d4c5b0;background:#fff center/cover no-repeat;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:#b0a291;overflow:hidden;flex-shrink:0;position:relative;}
+.pm-var-img.has-img{border-style:solid;}
+.pm-var-img.uploading{opacity:.6;}
+/* Searchable group combobox */
+.pm-combo{position:relative;}
+.pm-combo-input{width:100%;padding:.75rem 2rem .75rem .9rem;border:1.5px solid #ddd6ca;border-radius:12px;background:#fff;font-family:inherit;font-size:.95rem;box-sizing:border-box;}
+.pm-combo-input:focus{outline:none;border-color:var(--admin-primary,#6A4A2F);box-shadow:0 0 0 3px rgba(106,74,47,.12);}
+.pm-combo-clear{position:absolute;top:50%;right:.5rem;transform:translateY(-50%);background:none;border:none;font-size:1.2rem;line-height:1;color:#b0a291;cursor:pointer;display:none;padding:0 .25rem;}
+.pm-combo.has-value .pm-combo-clear{display:block;}
+.pm-combo-list{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:30;margin:0;padding:.3rem;list-style:none;background:#fff;border:1.5px solid #ddd6ca;border-radius:10px;box-shadow:0 8px 24px rgba(43,27,20,.14);max-height:220px;overflow-y:auto;display:none;}
+.pm-combo.open .pm-combo-list{display:block;}
+.pm-combo-opt{padding:.55rem .7rem;border-radius:6px;font-size:.9rem;color:#2B1B14;cursor:pointer;}
+.pm-combo-opt:hover,.pm-combo-opt.active{background:rgba(106,74,47,.1);}
+.pm-combo-opt.pm-combo-create{color:#6A4A2F;font-weight:600;}
+.pm-combo-empty{padding:.55rem .7rem;font-size:.85rem;color:#a39a8d;}
+.pm-variant-row .pm-vf{display:flex;flex-direction:column;}
+.pm-variant-row .pm-vf label{font-size:.7rem;font-weight:600;color:#7b6c5b;margin-bottom:.2rem;}
+.pm-variant-row input{padding:.5rem .6rem;border:1.5px solid #ddd6ca;border-radius:8px;font-size:.85rem;font-family:inherit;width:100%;box-sizing:border-box;}
+.pm-variant-row .pm-var-del{align-self:center;background:none;border:none;color:#c00;font-size:1.3rem;cursor:pointer;line-height:1;padding:0 .3rem;}
+.btn-sm{padding:.4rem .8rem;font-size:.85rem;}
+@media(max-width:640px){.pm-variant-row{grid-template-columns:1fr 1fr;}}
 .pm-img-thumb.uploading::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 24 24' fill='none' stroke='%236A4A2F' stroke-width='2'%3E%3Cpath d='M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83'/%3E%3C/svg%3E") center/28px no-repeat;border-radius:8px;}
 </style>
 
 <script>
 /* ── Product Image Upload helpers ── */
 var _pmFiles = [];   // {file, url, uploaded_url}
+var _pmCategories = [];
+var _pmCategoryLoadPromise = null;
+
+function pmEscapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function pmToggleNewCategoryField(value) {
+  var wrap = document.getElementById('pm-new-category-wrap');
+  var input = document.getElementById('pm-new-category');
+  if (!wrap || !input) return;
+  var show = value === '__other__';
+  wrap.style.display = show ? 'block' : 'none';
+  input.required = show;
+  if (!show) {
+    input.value = '';
+  }
+}
+
+function pmRenderCategoryOptions(selectedValue) {
+  var select = document.getElementById('pm-category');
+  if (!select) return;
+
+  var options = ['<option value="">Select a category</option>'];
+  _pmCategories.forEach(function(category) {
+    options.push('<option value="' + String(category.id) + '">' + pmEscapeHtml(category.name || '') + '</option>');
+  });
+  options.push('<option value="__other__">Other</option>');
+  select.innerHTML = options.join('');
+
+  if (selectedValue) {
+    select.value = String(selectedValue);
+  }
+  pmToggleNewCategoryField(select.value);
+}
+
+async function pmLoadCategories(selectedValue) {
+  if (_pmCategoryLoadPromise) {
+    return _pmCategoryLoadPromise.then(function() {
+      pmRenderCategoryOptions(selectedValue || document.getElementById('pm-category').value);
+    });
+  }
+
+  _pmCategoryLoadPromise = fetch('/api/v1/products/categories')
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      _pmCategories = Array.isArray(data.data) ? data.data : [];
+      pmRenderCategoryOptions(selectedValue || document.getElementById('pm-category').value);
+    })
+    .catch(function() {
+      _pmCategories = [];
+      pmRenderCategoryOptions(selectedValue);
+    })
+    .finally(function() {
+      _pmCategoryLoadPromise = null;
+    });
+
+  return _pmCategoryLoadPromise;
+}
+
+function pmGetSelectedCategoryIds() {
+  var select = document.getElementById('pm-category');
+  if (!select) return [];
+  var value = select.value;
+  if (!value || value === '__other__') return [];
+  var parsed = parseInt(value, 10);
+  return Number.isFinite(parsed) ? [parsed] : [];
+}
+
+function pmGetNewCategoryName() {
+  var select = document.getElementById('pm-category');
+  if (!select || select.value !== '__other__') return '';
+  return (document.getElementById('pm-new-category').value || '').trim();
+}
+
+function pmResetCategory() {
+  var select = document.getElementById('pm-category');
+  if (select) select.value = '';
+  var input = document.getElementById('pm-new-category');
+  if (input) input.value = '';
+  pmToggleNewCategoryField('');
+}
+
+function pmSetSelectedCategory(product) {
+  var categoryId = product && Array.isArray(product.categories) && product.categories.length ? product.categories[0].id : '';
+  pmToggleNewCategoryField('');
+  if (categoryId) {
+    var select = document.getElementById('pm-category');
+    if (select) select.value = String(categoryId);
+  }
+}
 
 function pmHandleDrop(ev) {
   ev.preventDefault();
@@ -216,4 +367,256 @@ function pmLoadExistingImages(urls) {
     document.getElementById('pm-img-preview').appendChild(div);
   });
 }
+
+/* ── Product Variants ── */
+function pmAddVariantRow(v) {
+  v = v || {};
+  var opts = v.option_values || {};
+  var rows = document.getElementById('pm-variant-rows');
+  var row = document.createElement('div');
+  row.className = 'pm-variant-row';
+  if (v.id) row.dataset.variantId = v.id;
+  if (v.image_url) row.dataset.imageUrl = v.image_url;
+  var imgStyle = v.image_url ? ' style="background-image:url(\'' + pmEscapeHtml(v.image_url) + '\')"' : '';
+  var imgCls = 'pm-var-img' + (v.image_url ? ' has-img' : '');
+  row.innerHTML =
+    '<div class="pm-vf"><label>Image</label>' +
+      '<div class="' + imgCls + '"' + imgStyle + ' title="Upload variant image" onclick="this.querySelector(\'input\').click()">' +
+        (v.image_url ? '' : '+') +
+        '<input type="file" accept="image/*" style="display:none" onchange="pmUploadVariantImage(this)">' +
+      '</div>' +
+    '</div>' +
+    '<div class="pm-vf"><label>Material</label><input type="text" class="pm-var-material" placeholder="e.g. Teak" value="' + pmEscapeHtml(opts.Material || '') + '"></div>' +
+    '<div class="pm-vf"><label>Size</label><input type="text" class="pm-var-size" placeholder="e.g. Large" value="' + pmEscapeHtml(opts.Size || '') + '"></div>' +
+    '<div class="pm-vf"><label>Price (₹)</label><input type="number" step="0.01" min="0" class="pm-var-price" placeholder="0.00" value="' + pmEscapeHtml(v.price != null ? v.price : '') + '"></div>' +
+    '<div class="pm-vf"><label>Stock</label><input type="number" min="0" class="pm-var-stock" placeholder="0" value="' + pmEscapeHtml(v.quantity != null ? v.quantity : '') + '"></div>' +
+    '<div class="pm-vf"><label>SKU</label><input type="text" class="pm-var-sku" placeholder="optional" value="' + pmEscapeHtml(v.sku || '') + '"></div>' +
+    '<button type="button" class="pm-var-del" title="Remove variant" onclick="this.parentNode.remove()">&times;</button>';
+  rows.appendChild(row);
+}
+
+/* Upload a variant image via the existing product-upload endpoint; stash the URL on the row. */
+async function pmUploadVariantImage(input) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+  var box = input.closest('.pm-var-img');
+  var row = input.closest('.pm-variant-row');
+  box.classList.add('uploading');
+  var fd = new FormData();
+  fd.append('files', file);
+  var tok = localStorage.getItem('miw_token');
+  try {
+    var r = await fetch('/api/v1/admin/products/uploads', {
+      method: 'POST', headers: { 'Authorization': 'Bearer ' + tok }, body: fd
+    });
+    var d = await r.json();
+    var url = r.ok && d.data && d.data.image_urls && d.data.image_urls[0];
+    if (url) {
+      row.dataset.imageUrl = url;
+      box.classList.add('has-img');
+      box.style.backgroundImage = "url('" + url + "')";
+      // Clear the "+" placeholder text nodes, keep the file input.
+      box.childNodes.forEach(function(n){ if (n.nodeType === 3) n.textContent = ''; });
+    } else {
+      alert('Variant image upload failed.');
+    }
+  } catch (e) {
+    alert('Network error uploading variant image.');
+  } finally {
+    box.classList.remove('uploading');
+  }
+}
+window.pmUploadVariantImage = pmUploadVariantImage;
+
+function pmResetVariants() {
+  var rows = document.getElementById('pm-variant-rows');
+  if (rows) rows.innerHTML = '';
+}
+
+function pmLoadVariants(variants) {
+  pmResetVariants();
+  (variants || []).forEach(function(v) { pmAddVariantRow(v); });
+}
+
+/* Collect variant rows. Skips fully-empty rows. Throws on a row with
+   options/sku but no valid price, so partial data isn't silently dropped. */
+function pmGetVariants() {
+  var out = [];
+  var rows = document.querySelectorAll('#pm-variant-rows .pm-variant-row');
+  rows.forEach(function(row) {
+    var material = row.querySelector('.pm-var-material').value.trim();
+    var size = row.querySelector('.pm-var-size').value.trim();
+    var priceRaw = row.querySelector('.pm-var-price').value.trim();
+    var stockRaw = row.querySelector('.pm-var-stock').value.trim();
+    var sku = row.querySelector('.pm-var-sku').value.trim();
+
+    if (!material && !size && !priceRaw && !stockRaw && !sku) return; // empty row
+
+    var price = parseFloat(priceRaw);
+    if (!Number.isFinite(price) || price <= 0) {
+      throw new Error('Each variant needs a price greater than 0 (check "' + (material || size || sku || 'a variant') + '").');
+    }
+    var options = {};
+    if (material) options.Material = material;
+    if (size) options.Size = size;
+
+    var variant = {
+      price: price,
+      quantity: Number.isFinite(parseInt(stockRaw, 10)) ? parseInt(stockRaw, 10) : 0,
+      option_values: options,
+    };
+    if (sku) variant.sku = sku;
+    if (row.dataset.imageUrl) variant.image_url = row.dataset.imageUrl;
+    if (row.dataset.variantId) variant.id = row.dataset.variantId;
+    out.push(variant);
+  });
+  return out;
+}
+
+window.pmAddVariantRow = pmAddVariantRow;
+
+window.miwProductVariantManager = {
+  reset: pmResetVariants,
+  load: pmLoadVariants,
+  getVariants: pmGetVariants
+};
+
+/* ── Variant group (searchable combobox; create new groups from the admin modal) ── */
+var _pmGroups = [];
+var _pmComboActive = -1;
+
+function pmComboEls() {
+  return {
+    combo: document.getElementById('pm-group-combo'),
+    input: document.getElementById('pm-variant-group-search'),
+    hidden: document.getElementById('pm-variant-group'),
+    list: document.getElementById('pm-group-listbox'),
+    clear: document.getElementById('pm-group-clear')
+  };
+}
+
+function pmLoadGroups() {
+  var tok = localStorage.getItem('miw_token');
+  return fetch('/api/v1/admin/products/groups', { headers: { 'Authorization': 'Bearer ' + tok } })
+    .then(function(r) { return r.json(); })
+    .then(function(d) { _pmGroups = Array.isArray(d.data) ? d.data : []; })
+    .catch(function() { _pmGroups = []; });
+}
+
+function pmComboRender(filter) {
+  var els = pmComboEls();
+  if (!els.list) return;
+  filter = (filter || '').trim();
+  var lower = filter.toLowerCase();
+  var matches = _pmGroups.filter(function(g) { return !lower || g.toLowerCase().indexOf(lower) !== -1; });
+  var hasExact = _pmGroups.some(function(g) { return g.toLowerCase() === lower; });
+  var html = '';
+  if (filter && !hasExact) {
+    html += '<li class="pm-combo-opt pm-combo-create" role="option" data-value="' + pmEscapeHtml(filter) + '">+ Create “' + pmEscapeHtml(filter) + '”</li>';
+  }
+  matches.forEach(function(g) {
+    html += '<li class="pm-combo-opt" role="option" data-value="' + pmEscapeHtml(g) + '">' + pmEscapeHtml(g) + '</li>';
+  });
+  if (!html) html = '<li class="pm-combo-empty">No groups yet — type a name to create one.</li>';
+  els.list.innerHTML = html;
+  _pmComboActive = -1;
+}
+
+function pmComboHighlight(opts) {
+  opts.forEach(function(o, i) { o.classList.toggle('active', i === _pmComboActive); });
+  if (opts[_pmComboActive]) opts[_pmComboActive].scrollIntoView({ block: 'nearest' });
+}
+
+function pmComboOpen() { var e = pmComboEls(); if (e.combo) { e.combo.classList.add('open'); e.input.setAttribute('aria-expanded', 'true'); } }
+function pmComboClose() { var e = pmComboEls(); if (e.combo) { e.combo.classList.remove('open'); e.input.setAttribute('aria-expanded', 'false'); } }
+
+function pmComboSelect(value) {
+  var e = pmComboEls();
+  if (!e.hidden) return;
+  var v = (value || '').trim();
+  e.hidden.value = v;
+  e.input.value = v;
+  e.combo.classList.toggle('has-value', !!v);
+  pmComboClose();
+}
+
+// Canonicalize to an existing group's exact casing so "Tables"/"tables" don't split into two.
+function pmComboSnap() {
+  var e = pmComboEls();
+  if (!e.hidden) return;
+  var v = (e.hidden.value || '').trim();
+  if (!v) return;
+  var canon = _pmGroups.filter(function(g) { return g.toLowerCase() === v.toLowerCase(); })[0];
+  if (canon) { e.hidden.value = canon; if (e.input) e.input.value = canon; }
+}
+
+function pmGetVariantGroup() { pmComboSnap(); var el = document.getElementById('pm-variant-group'); return el ? el.value.trim() : ''; }
+function pmSetVariantGroup(v) { pmComboSelect(v || ''); }
+
+(function initGroupCombo() {
+  var e = pmComboEls();
+  if (!e.input || e.input.dataset.bound) return;
+  e.input.dataset.bound = '1';
+
+  e.input.addEventListener('focus', function() { pmComboRender(e.input.value); pmComboOpen(); });
+  e.input.addEventListener('input', function() {
+    pmComboRender(e.input.value); pmComboOpen();
+    // Typed text commits immediately — no "you must click Create" trap.
+    var v = e.input.value.trim();
+    e.hidden.value = v;
+    e.combo.classList.toggle('has-value', !!v);
+  });
+  // mousedown (not click) so selection fires before the input's blur reverts it
+  e.list.addEventListener('mousedown', function(ev) {
+    var li = ev.target.closest('.pm-combo-opt');
+    if (!li) return;
+    ev.preventDefault();
+    pmComboSelect(li.dataset.value);
+  });
+  e.clear.addEventListener('click', function() { pmComboSelect(''); e.input.focus(); });
+  e.input.addEventListener('keydown', function(ev) {
+    var opts = Array.prototype.slice.call(e.list.querySelectorAll('.pm-combo-opt'));
+    if (ev.key === 'ArrowDown') {
+      ev.preventDefault();
+      if (!e.combo.classList.contains('open')) { pmComboRender(e.input.value); pmComboOpen(); }
+      _pmComboActive = Math.min(_pmComboActive + 1, opts.length - 1); pmComboHighlight(opts);
+    } else if (ev.key === 'ArrowUp') {
+      ev.preventDefault(); _pmComboActive = Math.max(_pmComboActive - 1, 0); pmComboHighlight(opts);
+    } else if (ev.key === 'Enter') {
+      if (e.combo.classList.contains('open')) {
+        ev.preventDefault();
+        var pick = opts[_pmComboActive] || opts[0];
+        if (pick && pick.dataset.value != null) pmComboSelect(pick.dataset.value);
+      }
+    } else if (ev.key === 'Escape') { pmComboClose(); }
+  });
+  // Click outside: keep the typed value, just snap it to an existing group's casing.
+  document.addEventListener('mousedown', function(ev) {
+    if (e.combo && !e.combo.contains(ev.target)) {
+      pmComboSnap();
+      pmComboClose();
+    }
+  });
+}());
+
+window.miwProductGroupManager = {
+  load: pmLoadGroups,
+  get: pmGetVariantGroup,
+  set: pmSetVariantGroup
+};
+
+window.miwProductImageManager = {
+  reset: pmResetImages,
+  getUploadedUrls: pmGetUploadedUrls,
+  loadExisting: pmLoadExistingImages
+};
+
+window.miwProductCategoryManager = {
+  load: pmLoadCategories,
+  reset: pmResetCategory,
+  getSelectedIds: pmGetSelectedCategoryIds,
+  getNewCategoryName: pmGetNewCategoryName,
+  setSelected: pmSetSelectedCategory,
+  toggleNewCategoryField: pmToggleNewCategoryField
+};
 </script>

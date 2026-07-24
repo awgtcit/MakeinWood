@@ -7,12 +7,13 @@
 </div>
 
 <div class="settings-tabs">
-  <button class="stab active" onclick="showSettingsTab('general')">General</button>
-  <button class="stab" onclick="showSettingsTab('shipping')">Shipping</button>
-  <button class="stab" onclick="showSettingsTab('tax')">Tax</button>
-  <button class="stab" onclick="showSettingsTab('policy')">Policies</button>
-  <button class="stab" onclick="showSettingsTab('flags')">Feature Flags</button>
-  <button class="stab" onclick="showSettingsTab('theme')">Theme</button>
+  <button class="stab active" data-tab="general" onclick="showSettingsTab('general')">General</button>
+  <button class="stab" data-tab="shipping" onclick="showSettingsTab('shipping')">Shipping</button>
+  <button class="stab" data-tab="tax" onclick="showSettingsTab('tax')">Tax</button>
+  <button class="stab" data-tab="policy" onclick="showSettingsTab('policy')">Policies</button>
+  <button class="stab" data-tab="flags" onclick="showSettingsTab('flags')">Feature Flags</button>
+  <button class="stab" data-tab="theme" onclick="showSettingsTab('theme')">Theme</button>
+  <button class="stab" data-tab="hero-images" onclick="showSettingsTab('hero-images')">Page Hero Images</button>
 </div>
 
 <!-- General -->
@@ -79,17 +80,340 @@
   <div id="themes-list" style="margin-top:.5rem;"></div>
 </div>
 
+<!-- Page Hero Images -->
+<div id="tab-hero-images" class="settings-panel card" style="display:none;">
+  <h3>Page Hero Images</h3>
+  <p style="color:#666;margin-bottom:1.5rem;">Upload a full-width background image for each page's top banner. Supported: JPG, PNG, WebP — max 8 MB.</p>
+  <div class="hero-copy-card">
+    <h4 style="margin:0 0 .75rem;">Shop Top Banner Text</h4>
+    <p style="color:#666;margin:0 0 1rem;font-size:.88rem;">Edit the two lines shown at the top of Shop category pages. Use <strong>{category}</strong> in the title.</p>
+    <div class="form-group" style="max-width:620px;">
+      <label for="s-shop_promo_title_template">Title Template</label>
+      <input type="text" id="s-shop_promo_title_template" placeholder="{category} Collection">
+    </div>
+    <div class="form-group" style="max-width:620px;">
+      <label for="s-shop_promo_subtitle_template">Subtitle Template</label>
+      <input type="text" id="s-shop_promo_subtitle_template" placeholder="Premium handcrafted pieces in this category">
+    </div>
+    <button type="button" class="btn btn-primary" onclick="saveShopPromoTexts()">Save Shop Banner Text</button>
+    <div id="shop-copy-msg" style="margin-top:.6rem;font-size:.85rem;"></div>
+  </div>
+  <div class="hero-copy-card" style="margin-top:1rem;">
+    <h4 style="margin:0 0 .75rem;">Shop Offers Text</h4>
+    <p style="color:#666;margin:0 0 1rem;font-size:.88rem;">Edit the three offer cards and the deal strip text. Placeholders: <strong>{name}</strong>, <strong>{discount}</strong>.</p>
+    <div class="form-group" style="max-width:620px;">
+      <label for="s-shop_offer_title_template">Offer Card Title Template</label>
+      <input type="text" id="s-shop_offer_title_template" placeholder="{name} Offer">
+    </div>
+    <div class="form-group" style="max-width:620px;">
+      <label for="s-shop_offer_subtitle_template">Offer Card Subtitle Template</label>
+      <input type="text" id="s-shop_offer_subtitle_template" placeholder="Explore our collection">
+    </div>
+    <div class="form-group" style="max-width:620px;">
+      <label for="s-shop_offer_button_label">Offer Card Button Label</label>
+      <input type="text" id="s-shop_offer_button_label" placeholder="Click to More">
+    </div>
+    <div class="form-group" style="max-width:620px;">
+      <label for="s-shop_offer_badges_csv">Offer Badges (comma separated)</label>
+      <input type="text" id="s-shop_offer_badges_csv" placeholder="New Arrivals,Trending,Best Seller">
+    </div>
+    <div class="form-group" style="max-width:620px;">
+      <label for="s-shop_deal_title_template">Deal Title Template</label>
+      <input type="text" id="s-shop_deal_title_template" placeholder="{name} - Up to {discount}% Off">
+    </div>
+    <div class="form-group" style="max-width:620px;">
+      <label for="s-shop_deal_subtitle">Deal Subtitle</label>
+      <input type="text" id="s-shop_deal_subtitle" placeholder="Handcrafted to order, limited availability">
+    </div>
+    <div class="form-group" style="max-width:620px;">
+      <label for="s-shop_deal_cta_label">Deal Button Label</label>
+      <input type="text" id="s-shop_deal_cta_label" placeholder="Shop the Deal ->">
+    </div>
+    <button type="button" class="btn btn-primary" onclick="saveShopOfferTexts()">Save Shop Offers Text</button>
+    <div id="shop-offers-msg" style="margin-top:.6rem;font-size:.85rem;"></div>
+  </div>
+  <div class="hero-copy-card" style="margin-top:1rem;">
+    <h4 style="margin:0 0 .75rem;">Offer Card 1</h4>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-1-title">Title</label><input type="text" id="s-offer-card-1-title" placeholder="Custom Furniture Offer"></div>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-1-subtitle">Subtitle</label><input type="text" id="s-offer-card-1-subtitle" placeholder="Tables, shelves & wardrobes"></div>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-1-badge">Badge</label><input type="text" id="s-offer-card-1-badge" placeholder="New Arrivals"></div>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-1-button">Button Label</label><input type="text" id="s-offer-card-1-button" placeholder="Click to More"></div>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-1-discount">Offer Percentage (%)</label><input type="number" id="s-offer-card-1-discount" min="0" max="90" step="1" placeholder="15"></div>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-1-start">Start Date & Time</label><input type="datetime-local" id="s-offer-card-1-start"></div>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-1-end">End Date & Time</label><input type="datetime-local" id="s-offer-card-1-end"></div>
+    <div class="form-group" style="max-width:620px;">
+      <label for="s-offer-card-1-status">Status</label>
+      <select id="s-offer-card-1-status">
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+    <div class="form-group offer-product-picker-group" style="max-width:620px;">
+      <label for="s-offer-card-1-products-trigger">Selected Products</label>
+      <button type="button" class="offer-picker-trigger" id="s-offer-card-1-products-trigger" onclick="toggleProductPicker(1)">Select products</button>
+      <div class="offer-picker-panel" id="s-offer-card-1-products-panel" hidden>
+        <input type="text" class="offer-picker-search" id="s-offer-card-1-products-search" placeholder="Search by name or SKU" oninput="filterProductOptions(1)">
+        <div class="offer-picker-options" id="s-offer-card-1-products-options"></div>
+      </div>
+      <input type="hidden" id="s-offer-card-1-products" value="">
+      <input type="hidden" id="s-offer-card-1-created-by" value="">
+      <input type="hidden" id="s-offer-card-1-created-at" value="">
+    </div>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-1-bg">Background Image URL</label><input type="text" id="s-offer-card-1-bg" placeholder="/static/images/products/..."></div>
+    <div class="offer-card-meta" id="s-offer-card-1-meta">
+      <div>Created by: <span id="s-offer-card-1-meta-created-by">-</span></div>
+      <div>Created at: <span id="s-offer-card-1-meta-created-at">-</span></div>
+      <div>Updated at: <span id="s-offer-card-1-meta-updated-at">-</span></div>
+    </div>
+    <label class="btn btn-sm upload-btn-inline">
+      Upload Background
+      <input type="file" accept="image/jpeg,image/png,image/webp" class="file-hidden" onchange="uploadOfferCardImage(1,this)">
+    </label>
+    <div id="offer-card-1-msg" style="margin-top:.5rem;font-size:.85rem;"></div>
+  </div>
+  <div class="hero-copy-card" style="margin-top:1rem;">
+    <h4 style="margin:0 0 .75rem;">Offer Card 2</h4>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-2-title">Title</label><input type="text" id="s-offer-card-2-title" placeholder="Home Decor Offer"></div>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-2-subtitle">Subtitle</label><input type="text" id="s-offer-card-2-subtitle" placeholder="Wall art, clocks & accents"></div>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-2-badge">Badge</label><input type="text" id="s-offer-card-2-badge" placeholder="Trending"></div>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-2-button">Button Label</label><input type="text" id="s-offer-card-2-button" placeholder="Click to More"></div>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-2-discount">Offer Percentage (%)</label><input type="number" id="s-offer-card-2-discount" min="0" max="90" step="1" placeholder="20"></div>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-2-start">Start Date & Time</label><input type="datetime-local" id="s-offer-card-2-start"></div>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-2-end">End Date & Time</label><input type="datetime-local" id="s-offer-card-2-end"></div>
+    <div class="form-group" style="max-width:620px;">
+      <label for="s-offer-card-2-status">Status</label>
+      <select id="s-offer-card-2-status">
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+    <div class="form-group offer-product-picker-group" style="max-width:620px;">
+      <label for="s-offer-card-2-products-trigger">Selected Products</label>
+      <button type="button" class="offer-picker-trigger" id="s-offer-card-2-products-trigger" onclick="toggleProductPicker(2)">Select products</button>
+      <div class="offer-picker-panel" id="s-offer-card-2-products-panel" hidden>
+        <input type="text" class="offer-picker-search" id="s-offer-card-2-products-search" placeholder="Search by name or SKU" oninput="filterProductOptions(2)">
+        <div class="offer-picker-options" id="s-offer-card-2-products-options"></div>
+      </div>
+      <input type="hidden" id="s-offer-card-2-products" value="">
+      <input type="hidden" id="s-offer-card-2-created-by" value="">
+      <input type="hidden" id="s-offer-card-2-created-at" value="">
+    </div>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-2-bg">Background Image URL</label><input type="text" id="s-offer-card-2-bg" placeholder="/static/images/products/..."></div>
+    <div class="offer-card-meta" id="s-offer-card-2-meta">
+      <div>Created by: <span id="s-offer-card-2-meta-created-by">-</span></div>
+      <div>Created at: <span id="s-offer-card-2-meta-created-at">-</span></div>
+      <div>Updated at: <span id="s-offer-card-2-meta-updated-at">-</span></div>
+    </div>
+    <label class="btn btn-sm upload-btn-inline">
+      Upload Background
+      <input type="file" accept="image/jpeg,image/png,image/webp" class="file-hidden" onchange="uploadOfferCardImage(2,this)">
+    </label>
+    <div id="offer-card-2-msg" style="margin-top:.5rem;font-size:.85rem;"></div>
+  </div>
+  <div class="hero-copy-card" style="margin-top:1rem;">
+    <h4 style="margin:0 0 .75rem;">Offer Card 3</h4>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-3-title">Title</label><input type="text" id="s-offer-card-3-title" placeholder="CNC Creations Offer"></div>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-3-subtitle">Subtitle</label><input type="text" id="s-offer-card-3-subtitle" placeholder="Precision-routed designs"></div>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-3-badge">Badge</label><input type="text" id="s-offer-card-3-badge" placeholder="Best Seller"></div>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-3-button">Button Label</label><input type="text" id="s-offer-card-3-button" placeholder="Click to More"></div>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-3-discount">Offer Percentage (%)</label><input type="number" id="s-offer-card-3-discount" min="0" max="90" step="1" placeholder="25"></div>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-3-start">Start Date & Time</label><input type="datetime-local" id="s-offer-card-3-start"></div>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-3-end">End Date & Time</label><input type="datetime-local" id="s-offer-card-3-end"></div>
+    <div class="form-group" style="max-width:620px;">
+      <label for="s-offer-card-3-status">Status</label>
+      <select id="s-offer-card-3-status">
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+    <div class="form-group offer-product-picker-group" style="max-width:620px;">
+      <label for="s-offer-card-3-products-trigger">Selected Products</label>
+      <button type="button" class="offer-picker-trigger" id="s-offer-card-3-products-trigger" onclick="toggleProductPicker(3)">Select products</button>
+      <div class="offer-picker-panel" id="s-offer-card-3-products-panel" hidden>
+        <input type="text" class="offer-picker-search" id="s-offer-card-3-products-search" placeholder="Search by name or SKU" oninput="filterProductOptions(3)">
+        <div class="offer-picker-options" id="s-offer-card-3-products-options"></div>
+      </div>
+      <input type="hidden" id="s-offer-card-3-products" value="">
+      <input type="hidden" id="s-offer-card-3-created-by" value="">
+      <input type="hidden" id="s-offer-card-3-created-at" value="">
+    </div>
+    <div class="form-group" style="max-width:620px;"><label for="s-offer-card-3-bg">Background Image URL</label><input type="text" id="s-offer-card-3-bg" placeholder="/static/images/products/..."></div>
+    <div class="offer-card-meta" id="s-offer-card-3-meta">
+      <div>Created by: <span id="s-offer-card-3-meta-created-by">-</span></div>
+      <div>Created at: <span id="s-offer-card-3-meta-created-at">-</span></div>
+      <div>Updated at: <span id="s-offer-card-3-meta-updated-at">-</span></div>
+    </div>
+    <label class="btn btn-sm upload-btn-inline">
+      Upload Background
+      <input type="file" accept="image/jpeg,image/png,image/webp" class="file-hidden" onchange="uploadOfferCardImage(3,this)">
+    </label>
+    <div id="offer-card-3-msg" style="margin-top:.5rem;font-size:.85rem;"></div>
+  </div>
+  <div style="margin-top:1rem;">
+    <button type="button" class="btn btn-primary" onclick="saveOfferCardsConfig()">Save Offer Card Config</button>
+    <div id="offer-cards-msg" style="margin-top:.6rem;font-size:.85rem;"></div>
+  </div>
+  <hr style="margin:1.3rem 0;border:none;border-top:1px solid #e9dfcf;">
+  <div id="hero-images-grid" style="display:grid;gap:1.5rem;"></div>
+</div>
+
 <style>
-.page-header{margin-bottom:1.5rem;}
-.settings-tabs{display:flex;gap:0;margin-bottom:1.5rem;flex-wrap:wrap;}
-.stab{padding:.6rem 1.2rem;border:none;background:#e8e0d0;cursor:pointer;font-weight:600;transition:.2s;font-size:.9rem;}
-.stab:first-child{border-radius:8px 0 0 8px;}
-.stab:last-child{border-radius:0 8px 8px 0;}
-.stab.active{background:var(--admin-primary,#6A4A2F);color:#fff;}
-.card{background:#fff;border-radius:12px;padding:2rem;box-shadow:0 1px 3px rgba(0,0,0,.08);}
-.form-group{margin-bottom:1rem;max-width:400px;}
-.form-group label{display:block;font-weight:600;margin-bottom:.25rem;font-size:.85rem;}
-.form-group input,.form-group select{width:100%;padding:.5rem;border:1px solid #ddd;border-radius:6px;}
+.page-header{margin-bottom:1.4rem;}
+.page-header h1{font-size:1.7rem;letter-spacing:-.01em;color:#1f2a37;margin:0;}
+
+.settings-tabs{display:flex;gap:.55rem;margin-bottom:1.2rem;flex-wrap:wrap;}
+.stab{
+  padding:.62rem 1.05rem;
+  border:1px solid #dccdb8;
+  background:#f6eee2;
+  color:#5a4430;
+  border-radius:999px;
+  cursor:pointer;
+  font-weight:700;
+  transition:all .18s ease;
+  font-size:.84rem;
+  letter-spacing:.02em;
+}
+.stab:hover{transform:translateY(-1px);border-color:#b99d7b;}
+.stab.active{background:var(--admin-primary,#6A4A2F);border-color:var(--admin-primary,#6A4A2F);color:#fff;box-shadow:0 6px 16px rgba(106,74,47,.26);}
+
+.settings-panel{margin-top:.2rem;}
+.card{
+  background:#fff;
+  border-radius:16px;
+  padding:1.6rem;
+  box-shadow:0 10px 24px rgba(26,32,44,.07);
+  border:1px solid #ebe3d6;
+}
+
+.settings-panel h3{margin:0 0 .85rem;color:#2c1f15;}
+.settings-panel p{line-height:1.45;}
+
+.form-group{margin-bottom:.95rem;max-width:420px;}
+.form-group label{display:block;font-weight:700;margin-bottom:.28rem;font-size:.82rem;color:#4a3828;}
+.form-group input,.form-group select{
+  width:100%;
+  padding:.58rem .68rem;
+  border:1px solid #d8c9b6;
+  border-radius:9px;
+  background:#fff;
+  font-size:.9rem;
+  transition:border-color .15s,box-shadow .15s;
+}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:#7a5b3f;box-shadow:0 0 0 3px rgba(122,91,63,.12);}
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.35rem;
+  padding:.56rem .95rem;
+  border-radius:9px;
+  border:1px solid #cdb89b;
+  background:#f4ead9;
+  color:#4a3828;
+  font-weight:700;
+  font-size:.88rem;
+  cursor:pointer;
+  transition:all .16s ease;
+  text-decoration:none;
+}
+.btn:hover{transform:translateY(-1px);}
+.btn-primary{background:#6A4A2F;border-color:#6A4A2F;color:#fff;box-shadow:0 6px 14px rgba(106,74,47,.2);}
+.btn-primary:hover{background:#7a5738;border-color:#7a5738;}
+.btn-sm{padding:.42rem .8rem;font-size:.82rem;}
+.upload-btn-inline{cursor:pointer;}
+.file-hidden{display:none;}
+
+.offer-product-picker-group{position:relative;}
+.offer-picker-trigger{
+  width:100%;
+  text-align:left;
+  border:1px solid #cbb79d;
+  border-radius:10px;
+  padding:.6rem .7rem;
+  background:#fff;
+  color:#3d2d1f;
+  font-weight:600;
+  cursor:pointer;
+}
+.offer-picker-trigger:focus{outline:none;border-color:#7a5b3f;box-shadow:0 0 0 3px rgba(122,91,63,.12);}
+.offer-picker-panel{
+  margin-top:.45rem;
+  border:1px solid #dbcab4;
+  background:#fffdfa;
+  border-radius:10px;
+  padding:.55rem;
+  box-shadow:0 10px 24px rgba(26,32,44,.11);
+  max-height:280px;
+  overflow:auto;
+}
+.offer-picker-search{
+  width:100%;
+  border:1px solid #d7c5ae;
+  border-radius:8px;
+  padding:.5rem .65rem;
+  margin-bottom:.45rem;
+  font-size:.85rem;
+}
+.offer-picker-options{display:flex;flex-direction:column;gap:.3rem;}
+.offer-picker-options .offer-picker-option{display:flex;justify-content:space-between;align-items:center;padding:.45rem .55rem;border-radius:8px;cursor:pointer;border:1px solid transparent;}
+.offer-picker-options .offer-picker-option:hover{background:#f6ede0;}
+.offer-picker-options .offer-picker-option:has(input:checked){background:#f8f1e5;border-color:#d9c5aa;}
+.offer-picker-main{display:flex;align-items:center;gap:.6rem;min-width:0;flex:1;}
+.offer-picker-check{display:flex;align-items:center;justify-content:center;margin-left:.55rem;}
+.offer-picker-check input{width:16px;height:16px;accent-color:#7a5b3f;cursor:pointer;}
+.offer-picker-thumb{width:34px;height:34px;min-width:34px;border-radius:8px;object-fit:cover;border:1px solid #ddcfbd;background:#efe7da;}
+.offer-picker-thumb-fallback{display:flex;align-items:center;justify-content:center;font-weight:700;color:#806649;font-size:.74rem;}
+.offer-picker-meta{display:flex;flex-direction:column;line-height:1.2;min-width:0;}
+.offer-picker-name{font-size:.82rem;font-weight:700;color:#3f2e1f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px;}
+.offer-picker-id{font-size:.72rem;color:#816f5a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px;}
+.offer-picker-empty{padding:.4rem .2rem;font-size:.8rem;color:#85725e;}
+.offer-card-meta{
+  margin:.5rem 0 .75rem;
+  padding:.5rem .65rem;
+  border:1px dashed #dccbb4;
+  border-radius:8px;
+  background:#fffaf3;
+  font-size:.78rem;
+  color:#6e5b48;
+  line-height:1.45;
+}
+
+#tab-hero-images{background:linear-gradient(180deg,#fff 0%,#fffefb 100%);}
+#tab-hero-images > p:first-of-type{font-size:.9rem;color:#6f6457;}
+
+#tab-hero-images .hero-copy-card{
+  background:#fbf7f1;
+  border:1px solid #eadfce;
+  border-radius:12px;
+  padding:1rem 1rem .9rem;
+  margin-top:1rem;
+}
+#tab-hero-images .hero-copy-card h4{margin:0 0 .7rem;color:#3e2b1c;font-size:.98rem;}
+#tab-hero-images .hero-copy-card p{margin:0 0 .9rem;color:#6f6457;font-size:.86rem;}
+
+#tab-hero-images .hero-copy-card .form-group{max-width:620px;}
+
+#tab-hero-images .hero-copy-card:nth-of-type(3),
+#tab-hero-images .hero-copy-card:nth-of-type(4),
+#tab-hero-images .hero-copy-card:nth-of-type(5){
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:.7rem 1rem;
+  align-items:end;
+}
+#tab-hero-images .hero-copy-card:nth-of-type(3) h4,
+#tab-hero-images .hero-copy-card:nth-of-type(4) h4,
+#tab-hero-images .hero-copy-card:nth-of-type(5) h4,
+#tab-hero-images .hero-copy-card:nth-of-type(3) > label,
+#tab-hero-images .hero-copy-card:nth-of-type(4) > label,
+#tab-hero-images .hero-copy-card:nth-of-type(5) > label{
+  grid-column:1 / -1;
+}
+
+#tab-hero-images hr{margin:1.2rem 0;border:none;border-top:1px solid #eadfce;}
+
 .flag-row{display:flex;justify-content:space-between;align-items:center;padding:.75rem 0;border-bottom:1px solid #f0f0f0;}
 .flag-row:last-child{border:none;}
 .toggle{position:relative;width:44px;height:24px;}
@@ -98,20 +422,39 @@
 .toggle .slider:before{content:"";position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s;}
 .toggle input:checked+.slider{background:var(--admin-primary,#6A4A2F);}
 .toggle input:checked+.slider:before{transform:translateX(20px);}
+
 .theme-card{background:#f9f6f0;padding:1rem;border-radius:8px;margin-bottom:.75rem;display:flex;justify-content:space-between;align-items:center;}
+.hero-img-card{background:#f9f6f0;padding:1.05rem;border-radius:10px;border:1px solid #eadfce;}
+
+@media (max-width: 900px){
+  #tab-hero-images .hero-copy-card:nth-of-type(3),
+  #tab-hero-images .hero-copy-card:nth-of-type(4),
+  #tab-hero-images .hero-copy-card:nth-of-type(5){grid-template-columns:1fr;}
+  .settings-tabs{gap:.4rem;}
+  .offer-picker-name,.offer-picker-id{max-width:180px;}
+}
 </style>
 
 <script>
 const token=localStorage.getItem('miw_token');
 const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
-const settingsKeys=['store_name','store_email','store_phone','store_currency','store_country','free_shipping_threshold','default_shipping_rate','tax_rate','return_window_days','exchange_window_days'];
+const settingsKeys=['store_name','store_email','store_phone','store_currency','store_country','free_shipping_threshold','default_shipping_rate','tax_rate','return_window_days','exchange_window_days','shop_promo_title_template','shop_promo_subtitle_template','shop_offer_title_template','shop_offer_subtitle_template','shop_offer_button_label','shop_offer_badges_csv','shop_deal_title_template','shop_deal_subtitle','shop_deal_cta_label','shop_offer_cards_json'];
+const offerPickerState={products:[],selected:{1:[],2:[],3:[]}};
 
-document.addEventListener('DOMContentLoaded',()=>{loadSettings();loadFlags();loadThemes();});
+document.addEventListener('DOMContentLoaded',()=>{
+  loadSettings();
+  loadFlags();
+  loadThemes();
+  loadHeroImages();
+  loadOfferPickerProducts();
+  document.addEventListener('click',handlePickerOutsideClick);
+});
 
 function showSettingsTab(tab){
   document.querySelectorAll('.stab').forEach(b=>b.classList.remove('active'));
   document.querySelectorAll('.settings-panel').forEach(p=>p.style.display='none');
-  event.target.classList.add('active');
+  const btn=document.querySelector(`.stab[data-tab="${tab}"]`);
+  if(btn) btn.classList.add('active');
   document.getElementById('tab-'+tab).style.display='block';
 }
 
@@ -211,6 +554,532 @@ async function activateTheme(id){
     loadThemes();
     alert('Theme activated! Reload the storefront to see changes.');
   }catch(e){alert('Activation failed.');}
+}
+
+const HERO_PAGES=[
+  {key:'home',label:'Home'},
+  {key:'shop',label:'Shop'},
+  {key:'about',label:'About'},
+  {key:'services',label:'Services'},
+  {key:'contact',label:'Contact'},
+];
+
+function renderHeroImagesGrid(settings={}){
+  const grid=document.getElementById('hero-images-grid');
+  if(!grid) return;
+  grid.innerHTML=HERO_PAGES.map(p=>{
+    const url=settings[`hero_bg_${p.key}`]||'';
+    return `
+      <div class="hero-img-card" id="hero-card-${p.key}">
+        <h4 style="margin:0 0 .75rem;">${p.label} Page</h4>
+        ${url?`<img src="${url}" style="width:100%;max-height:160px;object-fit:cover;border-radius:6px;margin-bottom:.75rem;" alt="${p.label} hero">
+                <div style="font-size:.8rem;color:#888;margin-bottom:.75rem;">${url}</div>`
+             :'<div style="height:80px;background:#f0ece3;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:.85rem;margin-bottom:.75rem;">No image set</div>'}
+        <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;">
+          <label class="btn btn-sm" style="cursor:pointer;padding:.4rem .9rem;background:#6A4A2F;color:#fff;border-radius:6px;">
+            Add Image
+            <input type="file" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="uploadHeroImage('${p.key}',this)">
+          </label>
+          ${url?`<button class="btn btn-sm" style="background:#c00;color:#fff;border:none;border-radius:6px;padding:.4rem .9rem;cursor:pointer;" onclick="removeHeroImage('${p.key}')">Remove</button>`:''}
+        </div>
+        <div id="hero-msg-${p.key}" style="margin-top:.5rem;font-size:.85rem;"></div>
+      </div>`;
+  }).join('');
+}
+
+function getDefaultOfferCards(){
+  return [
+    {title:'Custom Furniture Offer',subtitle:'Tables, shelves & wardrobes',badge:'New Arrivals',button_label:'Click to More',bg_image_url:'',product_ids:[],discount_percent:15,start_at:'',end_at:'',is_active:false,status:'inactive',created_by:'',created_at:'',updated_at:''},
+    {title:'Home Decor Offer',subtitle:'Wall art, clocks & accents',badge:'Trending',button_label:'Click to More',bg_image_url:'',product_ids:[],discount_percent:20,start_at:'',end_at:'',is_active:false,status:'inactive',created_by:'',created_at:'',updated_at:''},
+    {title:'CNC Creations Offer',subtitle:'Precision-routed designs',badge:'Best Seller',button_label:'Click to More',bg_image_url:'',product_ids:[],discount_percent:25,start_at:'',end_at:'',is_active:false,status:'inactive',created_by:'',created_at:'',updated_at:''},
+  ];
+}
+
+function parseOfferPercent(value){
+  const parsed=Number.parseInt(String(value||'').replace('%','').trim(),10);
+  if(!Number.isFinite(parsed)) return 0;
+  return Math.min(90,Math.max(0,parsed));
+}
+
+function toDateTimeLocalValue(value){
+  if(!value) return '';
+  const parsed=new Date(value);
+  if(Number.isNaN(parsed.getTime())) return '';
+  const pad=(n)=>String(n).padStart(2,'0');
+  const year=parsed.getFullYear();
+  const month=pad(parsed.getMonth()+1);
+  const day=pad(parsed.getDate());
+  const hour=pad(parsed.getHours());
+  const minute=pad(parsed.getMinutes());
+  return `${year}-${month}-${day}T${hour}:${minute}`;
+}
+
+function toIsoDateTimeValue(value){
+  if(!value) return '';
+  const parsed=new Date(value);
+  if(Number.isNaN(parsed.getTime())) return '';
+  return parsed.toISOString();
+}
+
+function formatMetaDate(value){
+  if(!value) return '-';
+  const parsed=new Date(value);
+  if(Number.isNaN(parsed.getTime())) return value;
+  return parsed.toLocaleString();
+}
+
+function setOfferCardMetaDisplay(cardIndex, card){
+  const setText=(suffix,text)=>{
+    const el=document.getElementById(`s-offer-card-${cardIndex}-meta-${suffix}`);
+    if(el) el.textContent=text;
+  };
+  setText('created-by',card.created_by||'-');
+  setText('created-at',formatMetaDate(card.created_at));
+  setText('updated-at',formatMetaDate(card.updated_at));
+}
+
+function escapeHtml(value){
+  return String(value||'')
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
+}
+
+function getCardProductHiddenInput(cardIndex){
+  return document.getElementById(`s-offer-card-${cardIndex}-products`);
+}
+
+function getProductTrigger(cardIndex){
+  return document.getElementById(`s-offer-card-${cardIndex}-products-trigger`);
+}
+
+function getProductPanel(cardIndex){
+  return document.getElementById(`s-offer-card-${cardIndex}-products-panel`);
+}
+
+function getProductSearchInput(cardIndex){
+  return document.getElementById(`s-offer-card-${cardIndex}-products-search`);
+}
+
+function getProductOptionsContainer(cardIndex){
+  return document.getElementById(`s-offer-card-${cardIndex}-products-options`);
+}
+
+function getSelectedProductIds(cardIndex){
+  return offerPickerState.selected[cardIndex]||[];
+}
+
+function setSelectedProductIds(cardIndex, productIds){
+  const seen=new Set();
+  const safeIds=(Array.isArray(productIds)?productIds:[])
+    .map(v=>String(v||'').trim())
+    .filter(v=>v && !seen.has(v) && (seen.add(v), true))
+    .slice(0,50);
+  offerPickerState.selected[cardIndex]=safeIds;
+
+  const hidden=getCardProductHiddenInput(cardIndex);
+  if(hidden) hidden.value=safeIds.join(',');
+  updateProductTriggerText(cardIndex);
+  renderProductOptions(cardIndex);
+}
+
+function updateProductTriggerText(cardIndex){
+  const selected=getSelectedProductIds(cardIndex);
+  const trigger=getProductTrigger(cardIndex);
+  if(!trigger) return;
+  if(!selected.length){
+    trigger.textContent='Select products';
+    return;
+  }
+  const names=selected.slice(0,2).map(id=>offerPickerState.products.find(p=>p.id===id)?.name||id);
+  const extra=selected.length>2?` +${selected.length-2} more`:'';
+  trigger.textContent=`${names.join(', ')}${extra}`;
+}
+
+function renderProductOptions(cardIndex){
+  const container=getProductOptionsContainer(cardIndex);
+  if(!container) return;
+
+  const search=(getProductSearchInput(cardIndex)?.value||'').trim().toLowerCase();
+  const selectedSet=new Set(getSelectedProductIds(cardIndex));
+  const products=offerPickerState.products.filter(p=>{
+    if(!search) return true;
+    return (`${p.name} ${p.sku}`).toLowerCase().includes(search);
+  });
+
+  if(!products.length){
+    container.innerHTML='<div class="offer-picker-empty">No products found.</div>';
+    return;
+  }
+
+  container.innerHTML=products.map(p=>{
+    const checked=selectedSet.has(p.id)?'checked':'';
+    const thumb=p.image
+      ? `<img src="${escapeHtml(p.image)}" alt="" class="offer-picker-thumb">`
+      : `<div class="offer-picker-thumb offer-picker-thumb-fallback">${escapeHtml((p.name||'P').slice(0,1).toUpperCase())}</div>`;
+    return `
+      <label class="offer-picker-option">
+        <span class="offer-picker-main">
+          ${thumb}
+          <span class="offer-picker-meta">
+            <span class="offer-picker-name">${escapeHtml(p.name||'Unnamed Product')}</span>
+            <span class="offer-picker-id">${escapeHtml(p.sku || 'No SKU')}</span>
+          </span>
+        </span>
+        <span class="offer-picker-check">
+          <input type="checkbox" ${checked} onchange="toggleOfferProductSelection(${cardIndex},'${escapeHtml(p.id)}',this.checked)">
+        </span>
+      </label>
+    `;
+  }).join('');
+}
+
+function toggleOfferProductSelection(cardIndex, productId, checked){
+  const selected=[...getSelectedProductIds(cardIndex)];
+  const existingIndex=selected.indexOf(productId);
+  if(checked && existingIndex===-1){
+    selected.push(productId);
+  }
+  if(!checked && existingIndex!==-1){
+    selected.splice(existingIndex,1);
+  }
+  setSelectedProductIds(cardIndex,selected);
+}
+
+function toggleProductPicker(cardIndex){
+  const panel=getProductPanel(cardIndex);
+  if(!panel) return;
+  const isHidden=panel.hasAttribute('hidden');
+  [1,2,3].forEach(i=>{if(i!==cardIndex) getProductPanel(i)?.setAttribute('hidden','hidden');});
+  if(isHidden){
+    panel.removeAttribute('hidden');
+    renderProductOptions(cardIndex);
+    getProductSearchInput(cardIndex)?.focus();
+  }else{
+    panel.setAttribute('hidden','hidden');
+  }
+}
+
+function filterProductOptions(cardIndex){
+  renderProductOptions(cardIndex);
+}
+
+function handlePickerOutsideClick(event){
+  [1,2,3].forEach(i=>{
+    const panel=getProductPanel(i);
+    const trigger=getProductTrigger(i);
+    if(!panel || panel.hasAttribute('hidden')) return;
+    if(panel.contains(event.target) || trigger?.contains(event.target)) return;
+    panel.setAttribute('hidden','hidden');
+  });
+}
+
+async function loadOfferPickerProducts(){
+  try{
+    const maxItems=300;
+    let page=1;
+    let items=[];
+    while(items.length<maxItems){
+      const r=await fetch(`/api/v1/admin/products?page=${page}&limit=100&sort=name&order=asc`,{headers});
+      const d=await r.json();
+      if(!r.ok) break;
+      const batch=Array.isArray(d.data)?d.data:[];
+      items=items.concat(batch);
+      if(batch.length<100) break;
+      page+=1;
+    }
+    offerPickerState.products=items.slice(0,maxItems).map(p=>({
+      id:String(p.id||''),
+      name:String(p.name||'Unnamed Product'),
+      sku:String(p.sku||''),
+      image:p.primary_image||''
+    })).filter(p=>p.id);
+  }catch(e){
+    offerPickerState.products=[];
+  }
+  [1,2,3].forEach(i=>{
+    updateProductTriggerText(i);
+    renderProductOptions(i);
+  });
+}
+
+function hydrateOfferCardInputs(cards){
+  const normalized=(Array.isArray(cards)&&cards.length?cards:getDefaultOfferCards()).slice(0,3);
+  while(normalized.length<3) normalized.push({title:'',subtitle:'',badge:'',button_label:'Click to More',bg_image_url:'',product_ids:[],discount_percent:0,start_at:'',end_at:'',is_active:false,status:'inactive',created_by:'',created_at:'',updated_at:''});
+  normalized.forEach((card,idx)=>{
+    const i=idx+1;
+    const set=(suffix,val)=>{const el=document.getElementById(`s-offer-card-${i}-${suffix}`);if(el)el.value=val||'';};
+    set('title',card.title||'');
+    set('subtitle',card.subtitle||'');
+    set('badge',card.badge||'');
+    set('button',card.button_label||'');
+    set('bg',card.bg_image_url||'');
+    set('discount',parseOfferPercent(card.discount_percent));
+    set('start',toDateTimeLocalValue(card.start_at));
+    set('end',toDateTimeLocalValue(card.end_at));
+    set('status',card.is_active || String(card.status||'').toLowerCase()==='active'?'active':'inactive');
+    set('created-by',card.created_by||'');
+    set('created-at',card.created_at||'');
+    setSelectedProductIds(i,Array.isArray(card.product_ids)?card.product_ids:[]);
+    setOfferCardMetaDisplay(i,card);
+  });
+}
+
+function collectOfferCardsFromInputs(){
+  const cards=[];
+  for(let i=1;i<=3;i++){
+    const get=(suffix)=>((document.getElementById(`s-offer-card-${i}-${suffix}`)?.value)||'').trim();
+    const productIds=getSelectedProductIds(i).slice(0,50);
+    const status=get('status')==='active'?'active':'inactive';
+    const startAt=toIsoDateTimeValue(get('start'));
+    const endAt=toIsoDateTimeValue(get('end'));
+    if(startAt && endAt && new Date(endAt).getTime()<=new Date(startAt).getTime()){
+      throw new Error(`Offer Card ${i}: end date/time must be later than start date/time.`);
+    }
+    cards.push({
+      title:get('title'),
+      subtitle:get('subtitle'),
+      badge:get('badge'),
+      button_label:get('button')||'Click to More',
+      bg_image_url:get('bg'),
+      product_ids:productIds,
+      discount_percent:parseOfferPercent(get('discount')),
+      start_at:startAt,
+      end_at:endAt,
+      is_active:status==='active',
+      status,
+      created_by:get('created-by'),
+      created_at:get('created-at'),
+    });
+  }
+  return cards;
+}
+
+async function loadHeroImages(){
+  renderHeroImagesGrid({});
+  try{
+    const r=await fetch('/api/v1/admin/settings',{headers});
+    const d=await r.json();
+    const grouped=d.data||{};
+    const flat={};
+    Object.values(grouped).forEach(items=>{
+      if(Array.isArray(items)){
+        items.forEach(s=>{
+          if(s?.setting_key) flat[s.setting_key]=s.setting_value||'';
+        });
+      }
+    });
+    renderHeroImagesGrid(flat);
+    const titleInput=document.getElementById('s-shop_promo_title_template');
+    const subtitleInput=document.getElementById('s-shop_promo_subtitle_template');
+    const offerTitleInput=document.getElementById('s-shop_offer_title_template');
+    const offerSubInput=document.getElementById('s-shop_offer_subtitle_template');
+    const offerBtnInput=document.getElementById('s-shop_offer_button_label');
+    const offerBadgesInput=document.getElementById('s-shop_offer_badges_csv');
+    const dealTitleInput=document.getElementById('s-shop_deal_title_template');
+    const dealSubInput=document.getElementById('s-shop_deal_subtitle');
+    const dealCtaInput=document.getElementById('s-shop_deal_cta_label');
+    if(titleInput) titleInput.value=flat.shop_promo_title_template||'';
+    if(subtitleInput) subtitleInput.value=flat.shop_promo_subtitle_template||'';
+    if(offerTitleInput) offerTitleInput.value=flat.shop_offer_title_template||'';
+    if(offerSubInput) offerSubInput.value=flat.shop_offer_subtitle_template||'';
+    if(offerBtnInput) offerBtnInput.value=flat.shop_offer_button_label||'';
+    if(offerBadgesInput) offerBadgesInput.value=flat.shop_offer_badges_csv||'';
+    if(dealTitleInput) dealTitleInput.value=flat.shop_deal_title_template||'';
+    if(dealSubInput) dealSubInput.value=flat.shop_deal_subtitle||'';
+    if(dealCtaInput) dealCtaInput.value=flat.shop_deal_cta_label||'';
+
+    let cards = getDefaultOfferCards();
+    if(flat.shop_offer_cards_json){
+      try{
+        const parsed=JSON.parse(flat.shop_offer_cards_json);
+        if(Array.isArray(parsed)) cards=parsed;
+      }catch(e){}
+    }
+    hydrateOfferCardInputs(cards);
+  }catch(e){}
+}
+
+async function saveShopPromoTexts(){
+  const title=(document.getElementById('s-shop_promo_title_template')?.value||'').trim();
+  const subtitle=(document.getElementById('s-shop_promo_subtitle_template')?.value||'').trim();
+  const msg=document.getElementById('shop-copy-msg');
+
+  if(msg){
+    msg.style.color='#666';
+    msg.textContent='Saving...';
+  }
+
+  try{
+    const payload={};
+    if(title) payload.shop_promo_title_template=title;
+    if(subtitle) payload.shop_promo_subtitle_template=subtitle;
+
+    if(!Object.keys(payload).length){
+      if(msg){
+        msg.style.color='#c00';
+        msg.textContent='Please enter at least one value.';
+      }
+      return;
+    }
+
+    const r=await fetch('/api/v1/admin/settings',{method:'PATCH',headers,body:JSON.stringify(payload)});
+    const d=await r.json();
+    if(r.ok){
+      if(msg){
+        msg.style.color='green';
+        msg.textContent='Shop banner text saved.';
+      }
+      loadHeroImages();
+    }else if(msg){
+      msg.style.color='#c00';
+      msg.textContent=d.error?.message||'Save failed.';
+    }
+  }catch(e){
+    if(msg){
+      msg.style.color='#c00';
+      msg.textContent='Network error.';
+    }
+  }
+}
+
+async function saveShopOfferTexts(){
+  const payload={};
+  const fields=[
+    'shop_offer_title_template',
+    'shop_offer_subtitle_template',
+    'shop_offer_button_label',
+    'shop_offer_badges_csv',
+    'shop_deal_title_template',
+    'shop_deal_subtitle',
+    'shop_deal_cta_label',
+  ];
+  fields.forEach(k=>{
+    const value=(document.getElementById('s-'+k)?.value||'').trim();
+    if(value) payload[k]=value;
+  });
+
+  const msg=document.getElementById('shop-offers-msg');
+  if(msg){
+    msg.style.color='#666';
+    msg.textContent='Saving...';
+  }
+
+  if(!Object.keys(payload).length){
+    if(msg){
+      msg.style.color='#c00';
+      msg.textContent='Please enter at least one value.';
+    }
+    return;
+  }
+
+  try{
+    const r=await fetch('/api/v1/admin/settings',{method:'PATCH',headers,body:JSON.stringify(payload)});
+    const d=await r.json();
+    if(r.ok){
+      if(msg){
+        msg.style.color='green';
+        msg.textContent='Shop offers text saved.';
+      }
+      loadHeroImages();
+    }else if(msg){
+      msg.style.color='#c00';
+      msg.textContent=d.error?.message||'Save failed.';
+    }
+  }catch(e){
+    if(msg){
+      msg.style.color='#c00';
+      msg.textContent='Network error.';
+    }
+  }
+}
+
+async function saveOfferCardsConfig(){
+  const msg=document.getElementById('offer-cards-msg');
+  if(msg){msg.style.color='#666';msg.textContent='Saving...';}
+  try{
+    const cards=collectOfferCardsFromInputs();
+    const payload={shop_offer_cards_json:JSON.stringify(cards)};
+    const r=await fetch('/api/v1/admin/settings',{method:'PATCH',headers,body:JSON.stringify(payload)});
+    const d=await r.json();
+    if(r.ok){
+      if(msg){msg.style.color='green';msg.textContent='Offer card configuration saved.';}
+      loadHeroImages();
+    }else if(msg){
+      msg.style.color='#c00';
+      msg.textContent=d.error?.message||'Save failed.';
+    }
+  }catch(e){
+    if(msg){msg.style.color='#c00';msg.textContent=e?.message||'Network error.';}
+  }
+}
+
+async function uploadOfferCardImage(cardIndex,input){
+  const file=input?.files?.[0];
+  if(!file) return;
+  const msg=document.getElementById(`offer-card-${cardIndex}-msg`);
+  if(msg){msg.style.color='#666';msg.textContent='Uploading...';}
+  const fd=new FormData();
+  fd.append('files',file);
+  try{
+    const r=await fetch('/api/v1/admin/products/uploads',{method:'POST',headers:{'Authorization':'Bearer '+token},body:fd});
+    const d=await r.json();
+    const url=d?.data?.image_urls?.[0]||'';
+    if(r.ok&&url){
+      const bgInput=document.getElementById(`s-offer-card-${cardIndex}-bg`);
+      if(bgInput) bgInput.value=url;
+      if(msg){msg.style.color='green';msg.textContent='Background image uploaded.';}
+    }else if(msg){
+      msg.style.color='#c00';
+      msg.textContent=d.error?.message||'Upload failed.';
+    }
+  }catch(e){
+    if(msg){msg.style.color='#c00';msg.textContent='Network error.';}
+  }
+}
+
+async function uploadHeroImage(page,input){
+  const file=input.files[0];
+  if(!file)return;
+  const msg=document.getElementById('hero-msg-'+page);
+  msg.style.color='#666';
+  msg.textContent='Uploading...';
+  const fd=new FormData();
+  fd.append('page',page);
+  fd.append('image',file);
+  try{
+    const r=await fetch('/api/v1/admin/settings/hero-image',{method:'POST',headers:{'Authorization':'Bearer '+token},body:fd});
+    const d=await r.json();
+    if(r.ok){
+      msg.style.color='green';
+      msg.textContent='Image uploaded successfully!';
+      loadHeroImages();
+    }else{
+      msg.style.color='#c00';
+      msg.textContent=d.error?.message||'Upload failed.';
+    }
+  }catch(e){msg.style.color='#c00';msg.textContent='Network error.';}
+}
+
+async function removeHeroImage(page){
+  if(!confirm(`Remove the hero image for the ${page} page?`))return;
+  const msg=document.getElementById('hero-msg-'+page);
+  msg.style.color='#666';
+  msg.textContent='Removing...';
+  try{
+    const r=await fetch(`/api/v1/admin/settings/hero-image/${page}`,{method:'DELETE',headers});
+    const d=await r.json();
+    if(r.ok){
+      msg.style.color='green';
+      msg.textContent='Image removed.';
+      loadHeroImages();
+    }else{
+      msg.style.color='#c00';
+      msg.textContent=d.error?.message||'Removal failed.';
+    }
+  }catch(e){msg.style.color='#c00';msg.textContent='Network error.';}
 }
 </script>
 {% endblock %}

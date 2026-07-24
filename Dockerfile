@@ -1,4 +1,4 @@
-FROM python:3.11-slim
+FROM python:3.14-slim
 
 # Install ODBC Driver 17
 RUN apt-get update && \
@@ -23,6 +23,9 @@ RUN adduser --disabled-password --gecos '' appuser && chown -R appuser:appuser /
 USER appuser
 
 EXPOSE 8000
+
+# Run migrations on startup, then launch the app (invoked via sh, no +x needed).
+ENTRYPOINT ["/bin/sh", "/app/docker-entrypoint.sh"]
 
 # Gunicorn production server
 CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "4", "--threads", "2", "--timeout", "120", "wsgi:app"]
